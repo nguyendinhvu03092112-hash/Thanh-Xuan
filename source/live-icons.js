@@ -1,0 +1,64 @@
+// Approved sculpture supplies the silhouette. The two state badges signal live activity.
+(function initTXKLiveIcons() {
+    const LIVE_BADGES = {
+        audio: '<svg class="live-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14v-4M10 17V7M14 16V8M18 14v-4"/></svg>',
+        sync: '<svg class="live-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9a7.5 7.5 0 0 0-13-3L4 8m0-4v4h4m-3 7a7.5 7.5 0 0 0 13 3l2-2m0 4v-4h-4"/></svg>'
+    };
+
+    function semanticKindFromImg(img) {
+        const src = img.getAttribute('src') || '';
+        if (/\/home\.webp/.test(src)) return 'home';
+        if (/\/(shelf|open-book|folio|draft)\.webp/.test(src)) return 'library';
+        if (/\/hourglass\.webp/.test(src)) return 'chronicle';
+        if (/\/(journal|heart|ribbon)\.webp/.test(src)) return 'journal';
+        if (/\/(nib|write|ink)\.webp/.test(src)) return 'studio';
+        if (/\/(wave|dawn|world|photo)\.webp/.test(src)) return 'ocean';
+        if (/\/search\.webp/.test(src)) return 'search';
+        if (/\/music\.webp/.test(src)) return 'audio';
+        if (/\/(saved|pearl)\.webp/.test(src)) return 'backup';
+        if (/\/(moon|portrait)\.webp/.test(src)) return 'profile';
+        return '';
+    }
+
+    function enhanceSculpturalIcons(root = document) {
+        const imgs = root.querySelectorAll(':is(button, a) img:is(.sculpture, .action-illustration)');
+        for (const img of imgs) {
+            if (img.closest('.live-icon')) continue;
+            const host = img.closest('a, button');
+            const kind = host.dataset.liveIcon || semanticKindFromImg(img);
+            if (!kind) continue;
+            host.dataset.liveIcon = kind;
+            const wrap = document.createElement('span');
+            wrap.className = 'live-icon';
+            img.before(wrap);
+            wrap.append(img);
+            if (!img.alt) wrap.setAttribute('aria-hidden', 'true');
+            if (LIVE_BADGES[kind]) wrap.insertAdjacentHTML('beforeend', LIVE_BADGES[kind]);
+        }
+    }
+
+    // Drive audio live-icons from real playback state
+    function setLiveAudioActive(playing, energy = 0) {
+        document.documentElement.toggleAttribute('data-audio-live', Boolean(playing));
+        if (playing) {
+            document.documentElement.style.setProperty('--audio-live-energy', energy.toFixed(3));
+        } else {
+            document.documentElement.style.removeProperty('--audio-live-energy');
+        }
+    }
+
+    function setLiveSyncActive(syncing) {
+        document.documentElement.toggleAttribute('data-sync-live', Boolean(syncing));
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => enhanceSculpturalIcons(document), { once: true });
+    } else {
+        enhanceSculpturalIcons(document);
+    }
+
+    globalThis.txkEnhanceLiveIcons = enhanceSculpturalIcons;
+    globalThis.txkSetLiveAudioState = setLiveAudioActive;
+    globalThis.txkSetLiveSyncState = setLiveSyncActive;
+    globalThis.TXK_LIVE_GLYPHS = LIVE_BADGES;
+})();
