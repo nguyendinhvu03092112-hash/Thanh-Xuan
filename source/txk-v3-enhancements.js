@@ -245,22 +245,23 @@
   function ensureInlineEditBar() {
     let bar = document.getElementById('txk-inline-edit-bar');
     if (bar) return bar;
-    const article = document.querySelector('#reader-scroll-area .reader-article') || document.getElementById('reader-body')?.parentElement;
-    if (!article) return null;
+    const modal = document.getElementById('reader-modal');
+    if (!modal) return null;
     bar = document.createElement('div');
     bar.id = 'txk-inline-edit-bar';
+    bar.className = 'txk-inline-floating-pill';
     bar.hidden = true;
     bar.innerHTML = `
       <div class="txk-inline-edit-status">
         <span class="txk-inline-edit-dot" aria-hidden="true"></span>
-        <span>Chế độ sửa chữ trực tiếp trên trình đọc</span>
+        <span>Sửa trực tiếp · Bấm đoạn bất kỳ</span>
       </div>
       <div class="txk-inline-edit-actions">
         <button type="button" class="txk-inline-cancel-btn" id="txk-inline-cancel">Hủy</button>
-        <button type="button" class="txk-inline-save-btn" id="txk-inline-save">Lưu thay đổi</button>
+        <button type="button" class="txk-inline-save-btn" id="txk-inline-save">Lưu · Ctrl+S</button>
       </div>
     `;
-    article.insertBefore(bar, article.firstChild);
+    modal.appendChild(bar);
     bar.querySelector('#txk-inline-cancel').addEventListener('click', () => exitInlineReaderEdit(false));
     bar.querySelector('#txk-inline-save').addEventListener('click', saveInlineReaderEdit);
     return bar;
@@ -270,15 +271,38 @@
     try { localStorage.removeItem(INLINE_DRAFT_KEY); } catch {}
   }
 
-  function enterInlineReaderEdit() {
+  function getEditableBlocks(bodyEl) {
+    if (!bodyEl) return [];
+    const blocks = [...bodyEl.querySelectorAll('p, blockquote, h2, h3, .reader-para')];
+    return blocks.length ? blocks : [bodyEl];
+  }
+
+  function collectInlineContent() {
+    const bodyEl = document.getElementById('reader-body');
+    const blocks = getEditableBlocks(bodyEl);
+    if (blocks.length === 1 && blocks[0] === bodyEl) {
+      return (bodyEl.innerText || '').replace(/\r/g, '').trim();
+    }
+    return blocks
+      .map(el => (el.innerText || '').replace(/\r/g, '').trim())
+      .filter(Boolean)
+      .join('\n\n');
+  }
+
+  function enterInlineReaderEdit(focusTarget = null) {
     const state = globalThis.txkGetReaderState?.();
     if (!state?.isAdmin || !state?.chapter) {
       if (typeof showToast === 'function') showToast('Chỉ tài khoản Quản trị mới có thể sửa chữ trực tiếp.', 'warning');
       return;
     }
+    if (inlineEditing) {
+      if (focusTarget?.focus) focusTarget.focus({ preventScroll: true });
+      return;
+    }
     setZenMode(false);
     hideHighlightPopover();
     inlineEditing = true;
+    document.getElementById('reader-modal')?.classList.add('txk-in-place-editing');
     const btn = document.getElementById('reader-inline-edit-btn');
     if (btn) {
       btn.classList.add('is-editing');
@@ -287,47 +311,36 @@
     const bar = ensureInlineEditBar();
     if (bar) bar.hidden = false;
 
-    let initialTitle = state.chapter.title || '';
-    let initialContent = state.chapter.content || '';
-    try {
-      const saved = JSON.parse(localStorage.getItem(INLINE_DRAFT_KEY) || 'null');
-      if (saved && saved.chapterId === state.chapter.id && saved.content && saved.content !== initialContent) {
-        if (window.confirm('Phát hiện bản sửa dở dang vừa lưu tự động của chương này. Khôi phục lại nhé?')) {
-          initialTitle = saved.title || initialTitle;
-          initialContent = saved.content;
-        } else {
-          clearInlineBackup();
-        }
-      }
-    } catch {}
-
     const titleEl = document.getElementById('reader-main-title');
     if (titleEl) {
-      titleEl.innerHTML = `<input id="txk-inline-title-field" class="txk-inline-title-input" type="text" value="${escapeAttr(initialTitle)}" aria-label="Tiêu đề chương">`;
+      titleEl.setAttribute('contenteditable', 'true');
+      titleEl.setAttribute('spellcheck', 'true');
+      titleEl.classList.add('txk-inplace-editable');
     }
     const bodyEl = document.getElementById('reader-body');
-    if (bodyEl) {
-      bodyEl.innerHTML = `<textarea id="txk-inline-prose-field" class="txk-inline-prose-editor" aria-label="Nội dung chương"></textarea>`;
-      const area = document.getElementById('txk-inline-prose-field');
-      if (area) {
-        area.value = initialContent;
-        const autoSize = () => {
-          area.style.height = 'auto';
-          area.style.height = Math.max(380, Math.min(2400, area.scrollHeight + 36)) + 'px';
-        };
-        autoSize();
-        area.addEventListener('input', autoSize);
-        if (!window.matchMedia('(pointer: coarse)').matches) {
-          area.focus({ preventScroll: true });
-        }
-      }
+    const blocks = getEditableBlocks(bodyEl);
+    for (const block of blocks) {
+      block.setAttribute('contenteditable', 'true');
+      block.setAttribute('spellcheck', 'true');
+      block.classList.add('txk-inplace-editable');
+    }
+
+    const target = focusTarget || blocks[0] || titleEl;
+    if (target && !window.matchMedia('(pointer: coarse)').matches) {
+      target.focus({ preventScroll: true });
+    }
+    if (typeof showToast === 'function') {
+      showToast('Đã bật sửa trực tiếp tại chỗ — bấm vào đoạn bất kỳ để gõ, Ctrl+S để lưu.');
     }
     scheduleLivePillUpdate();
   }
 
   function exitInlineReaderEdit(saved) {
+    const scrollArea = document.getElementById('reader-scroll-area');
+    const prevScroll = scrollArea ? scrollArea.scrollTop : 0;
     inlineEditing = false;
     clearInlineBackup();
+    document.getElementById('reader-modal')?.classList.remove('txk-in-place-editing');
     const btn = document.getElementById('reader-inline-edit-btn');
     if (btn) {
       btn.classList.remove('is-editing');
@@ -335,25 +348,42 @@
     }
     const bar = document.getElementById('txk-inline-edit-bar');
     if (bar) bar.hidden = true;
+
+    const titleEl = document.getElementById('reader-main-title');
+    if (titleEl) {
+      titleEl.removeAttribute('contenteditable');
+      titleEl.classList.remove('txk-inplace-editable');
+    }
+    const bodyEl = document.getElementById('reader-body');
+    for (const block of getEditableBlocks(bodyEl)) {
+      block.removeAttribute('contenteditable');
+      block.classList.remove('txk-inplace-editable');
+    }
+
     if (!saved) {
       const state = globalThis.txkGetReaderState?.();
-      const titleEl = document.getElementById('reader-main-title');
       if (titleEl && state?.chapter) titleEl.textContent = state.chapter.title;
       if (typeof renderReaderBody === 'function') renderReaderBody();
     }
+    if (scrollArea) requestAnimationFrame(() => { scrollArea.scrollTop = prevScroll; });
     scheduleLivePillUpdate();
   }
 
   async function saveInlineReaderEdit() {
     const saveBtn = document.getElementById('txk-inline-save');
-    const titleVal = document.getElementById('txk-inline-title-field')?.value;
-    const proseVal = document.getElementById('txk-inline-prose-field')?.value;
+    const scrollArea = document.getElementById('reader-scroll-area');
+    const prevScroll = scrollArea ? scrollArea.scrollTop : 0;
+    const titleVal = (document.getElementById('reader-main-title')?.innerText || '').trim();
+    const proseVal = collectInlineContent();
     if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Đang lưu…'; }
     try {
       const ok = await globalThis.txkSaveInlineReaderEdit?.(proseVal, titleVal);
-      if (ok) exitInlineReaderEdit(true);
+      if (ok) {
+        exitInlineReaderEdit(true);
+        if (scrollArea) requestAnimationFrame(() => { scrollArea.scrollTop = prevScroll; });
+      }
     } finally {
-      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Lưu thay đổi'; }
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Lưu · Ctrl+S'; }
     }
   }
 
@@ -362,9 +392,20 @@
     else enterInlineReaderEdit();
   };
 
+  // Admin double-click directly on any paragraph in Reader to edit right in place!
+  document.addEventListener('dblclick', e => {
+    if (inlineEditing) return;
+    const state = globalThis.txkGetReaderState?.();
+    if (!state?.isAdmin || !state?.chapter) return;
+    const target = e.target?.closest?.('#reader-body p, #reader-body blockquote, #reader-main-title');
+    if (!target) return;
+    enterInlineReaderEdit(target);
+  });
+
   let inlineBackupTimer = 0;
   document.addEventListener('input', e => {
-    if (e.target && (e.target.id === 'txk-inline-prose-field' || e.target.id === 'txk-inline-title-field')) {
+    if (!inlineEditing) return;
+    if (e.target?.closest?.('#reader-body, #reader-main-title')) {
       clearTimeout(inlineBackupTimer);
       inlineBackupTimer = setTimeout(() => {
         const state = globalThis.txkGetReaderState?.();
@@ -372,8 +413,8 @@
         try {
           localStorage.setItem(INLINE_DRAFT_KEY, JSON.stringify({
             chapterId: state.chapter.id,
-            title: document.getElementById('txk-inline-title-field')?.value || '',
-            content: document.getElementById('txk-inline-prose-field')?.value || '',
+            title: (document.getElementById('reader-main-title')?.innerText || '').trim(),
+            content: collectInlineContent(),
             at: Date.now()
           }));
         } catch {}
@@ -773,7 +814,7 @@
     if (!pillParts || pillDismissed) { pill.hidden = true; return; }
 
     const readerOpen = document.getElementById('reader-modal')?.classList.contains('open');
-    const inlineActive = Boolean(document.getElementById('txk-inline-prose-field'));
+    const inlineActive = inlineEditing;
     const audioLive = document.documentElement.hasAttribute('data-audio-live');
 
     if (isSyncingLive) {
@@ -1293,7 +1334,7 @@
       }
       const readerOpen = document.getElementById('reader-modal')?.classList.contains('open');
       if (!readerOpen) return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && document.getElementById('txk-inline-prose-field')) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && inlineEditing) {
         e.preventDefault();
         document.getElementById('txk-inline-save')?.click();
         return;

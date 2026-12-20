@@ -1,0 +1,162 @@
+/* ============================================================================
+   THANH XUÂN KÝ V10 — NATIVE APP-FEEL LIQUID GLASS, 3D ICONS & SPRING MOTION
+   Pure GPU (transform/opacity), zero CPU feDisplacementMap, zero lag.
+   ============================================================================ */
+
+/* 1. Real 3D Imagen Icons: glossy depth + live-action micro-lift */
+.txk-3d-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: middle;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 3px 6px rgba(10, 32, 52, 0.22));
+  transition: transform 260ms cubic-bezier(0.22, 1.25, 0.36, 1);
+  will-change: transform;
+}
+.txk-3d-icon--lg {
+  width: 28px;
+  height: 28px;
+}
+:is(button, a):hover > .txk-3d-icon,
+:is(button, a):hover .txk-3d-icon {
+  transform: translateY(-1.5px) scale(1.1) rotate(-3deg);
+}
+:is(button, a):active > .txk-3d-icon,
+:is(button, a):active .txk-3d-icon {
+  transform: scale(0.92);
+}
+
+/* Streak badge container for 3D crystal flame */
+#txk-streak-card .txk-streak-badge {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 8px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(232, 245, 252, 0.9)) !important;
+  border: 1px solid rgba(27, 120, 146, 0.22) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 14px -8px rgba(14, 52, 78, 0.28) !important;
+  color: #0d2438 !important;
+  font-weight: 750;
+}
+
+/* 2. True Glossy Apple Liquid Glass Capsules (Hero Navbar & Reader) */
+.masthead[data-surface="scene"] .mast-nav[data-optic="dock"],
+.masthead[data-surface="scene"] .mast-actions[data-optic="dock"] {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.22), rgba(186, 224, 248, 0.12) 55%, rgba(255, 255, 255, 0.18)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(12, 34, 58, 0.18),
+    0 14px 34px -14px rgba(4, 14, 30, 0.45) !important;
+  backdrop-filter: blur(16px) saturate(1.65) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.65) !important;
+}
+.masthead[data-surface="scene"] .mast-nav a[aria-current="page"],
+.masthead[data-surface="scene"] .mast-nav a.is-active {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.16)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 6px 16px -8px rgba(4, 16, 32, 0.4) !important;
+}
+
+/* 3. Native-App Spring Transitions (Pure GPU transform + opacity) */
+.modal-overlay,
+#reader-modal,
+#story-detail-modal,
+#bookmarks-modal,
+#account-modal,
+#command-modal {
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), visibility 280ms ease !important;
+}
+#reader-modal.open .reader-article,
+#story-detail-modal.open .modal-card,
+#bookmarks-modal.open .modal-card,
+#account-modal.open .modal-card {
+  animation: txk-app-spring-in 360ms cubic-bezier(0.22, 1.12, 0.36, 1) both;
+}
+#txk-companion-drawer:not([hidden]) {
+  animation: txk-drawer-slide-in 320ms cubic-bezier(0.22, 1.12, 0.36, 1) both;
+}
+#txk-constellation-modal:not([hidden]) .txk-v7-shell,
+#txk-time-letter-modal:not([hidden]) .txk-v7-shell {
+  animation: txk-app-spring-in 340ms cubic-bezier(0.22, 1.12, 0.36, 1) both;
+}
+
+@keyframes txk-app-spring-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.975); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes txk-drawer-slide-in {
+  from { opacity: 0; transform: translate3d(28px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Tactile native-app button & card spring press */
+:is(.v9-front-actions button, .txk-afterglow-btn, .txk-constellation-trigger, .studio-os-nav-btn, .mast-nav a, .mast-actions button, #txk-live-action-pill button) {
+  transition: transform 220ms cubic-bezier(0.22, 1.25, 0.36, 1), background-color 180ms ease, box-shadow 220ms ease !important;
+}
+:is(.v9-front-actions button, .txk-afterglow-btn, .txk-constellation-trigger, .studio-os-nav-btn, #txk-live-action-pill button):active {
+  transform: scale(0.96) !important;
+}
+
+/* Frontispiece buttons with 3D icons */
+.v9-front-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 4. True In-Place Click-to-Edit Admin Reader (Zero textarea takeover, zero color loss) */
+#txk-inline-edit-bar.txk-inline-floating-pill {
+  position: fixed;
+  top: max(74px, calc(env(safe-area-inset-top) + 68px));
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 162;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 14px;
+  border-radius: 999px;
+  background: rgba(248, 252, 255, 0.94);
+  color: #0d2438;
+  border: 1px solid rgba(27, 120, 146, 0.28);
+  box-shadow: inset 0 1px 0 #ffffff, 0 14px 32px -12px rgba(10, 32, 54, 0.32);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  animation: txk-app-spring-in 260ms cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+#txk-inline-edit-bar.txk-inline-floating-pill[hidden] {
+  display: none !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #txk-inline-edit-bar.txk-inline-floating-pill {
+  background: rgba(16, 40, 63, 0.94);
+  color: #f5f9ff;
+  border-color: rgba(139, 180, 207, 0.45);
+}
+.txk-inplace-editable {
+  border-radius: 10px;
+  padding: 4px 8px;
+  margin-inline: -8px;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+  cursor: text;
+}
+.txk-inplace-editable:hover {
+  background: color-mix(in srgb, #2d8ca8 8%, transparent);
+}
+.txk-inplace-editable:focus {
+  outline: none;
+  background: color-mix(in srgb, #2d8ca8 12%, transparent);
+  box-shadow: 0 0 0 2px rgba(27, 120, 146, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .txk-3d-icon,
+  #reader-modal.open .reader-article,
+  #txk-companion-drawer:not([hidden]),
+  #txk-constellation-modal:not([hidden]) .txk-v7-shell,
+  #txk-inline-edit-bar.txk-inline-floating-pill {
+    animation: none !important;
+    transition: none !important;
+  }
+}

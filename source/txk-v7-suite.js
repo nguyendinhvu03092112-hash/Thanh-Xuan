@@ -106,8 +106,12 @@
   function setReaderMood(mood) {
     const modal = document.getElementById('reader-modal');
     if (!modal) return;
-    for (const m of MOODS) modal.classList.remove(`txk-mood-${m}`);
-    if (MOODS.includes(mood)) modal.classList.add(`txk-mood-${mood}`);
+    const nextClass = MOODS.includes(mood) ? `txk-mood-${mood}` : '';
+    for (const m of MOODS) {
+      const cls = `txk-mood-${m}`;
+      if (cls !== nextClass && modal.classList.contains(cls)) modal.classList.remove(cls);
+    }
+    if (nextClass && !modal.classList.contains(nextClass)) modal.classList.add(nextClass);
   }
   globalThis.txkSetReaderMood = setReaderMood;
 
@@ -133,6 +137,9 @@
     }
 
     const hasNext = state.index < (state.story.chapters?.length || 0) - 1;
+    const renderKey = `${state.chapter.id}:${info.mood}:${hasNext}`;
+    if (card.dataset.renderedKey === renderKey) return;
+    card.dataset.renderedKey = renderKey;
     card.innerHTML = `
       <div class="txk-afterglow-top">
         <span class="txk-afterglow-eyebrow">✦ Dư âm chương truyện</span>
@@ -550,7 +557,11 @@
     const ltr = document.getElementById('txk-time-letter-modal');
     if (ltr && !ltr.hidden) { ltr.hidden = true; e.stopImmediatePropagation(); return; }
     const star = document.getElementById('txk-constellation-modal');
-    if (star && !star.hidden) { star.hidden = true; e.stopImmediatePropagation(); }
+    if (star && !star.hidden) {
+      if (typeof globalThis.txkV9CloseConstellation === 'function') globalThis.txkV9CloseConstellation();
+      else star.hidden = true;
+      e.stopImmediatePropagation();
+    }
   }, true);
 
   function bootV7() {

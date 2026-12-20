@@ -12,7 +12,7 @@ globalThis.txkRenderAISettings=box=>{
  form.querySelector('[data-disconnect]').onclick=()=>{request?.abort();config=null;apiKey='';status.textContent='Đã ngắt; trở về tra cứu ngoại tuyến.';};box.append(section);
 };
 globalThis.txkAskConfiguredAI=async(input,out)=>{
- if(!config||!globalThis.txkIsAdmin?.())return false;
+ if(!config||!globalThis.txkIsAdmin?.()||!Number.isInteger(input?.index)||input.index<0)return false;
  request?.abort();const controller=new AbortController();request=controller;
  const status=document.createElement('p');status.textContent='Đang hỏi AI đã cấu hình…';out.prepend(status);
  const safe=TXKV9Knowledge.allowed(input.story,input.index),hits=TXKV9Knowledge.passages(safe,input.selected||input.query);

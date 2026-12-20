@@ -109,7 +109,7 @@
 
     card.innerHTML = `
       <div class="txk-streak-meta">
-        <span class="txk-streak-badge" aria-hidden="true">${streak > 0 ? `✦ ${streak}` : '✦'}</span>
+        <span class="txk-streak-badge" aria-hidden="true"><img class="txk-3d-icon txk-3d-icon--lg" src="assets/art/v10-streak.webp" alt="" width="28" height="28" loading="lazy" decoding="async"><span>${streak > 0 ? streak : '0'}</span></span>
         <div>
           <p class="txk-streak-title">${escapeHtml(titleText)}</p>
           <p class="txk-streak-sub">${escapeHtml(subText)}</p>
