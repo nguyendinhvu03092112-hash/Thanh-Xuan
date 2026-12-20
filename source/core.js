@@ -1234,10 +1234,6 @@
             }
             for (const separation of source.matchAll(/\r?\n[ \t]*\r?\n(?:[ \t]*\r?\n)*/g)) {
                 addPart(offset, separation.index);
-                const newlineCount = (separation[0].match(/\n/g) || []).length;
-                if (newlineCount >= 3 && blocks.length && !blocks[blocks.length - 1].isSceneGap) {
-                    blocks.push({ start: separation.index, text: '', isPS: false, isSceneGap: true });
-                }
                 offset = separation.index + separation[0].length;
             }
             addPart(offset, source.length);
@@ -1267,63 +1263,13 @@
             return index >= 0 ? { start: index, end: index + quote.length } : null;
         }
 
-        function renderLiteraryDividerSVG(kind = 'scene', uid = 0) {
-            const p = `txk-div-${kind}-${uid}`;
-            if (kind === 'major') {
-                return `<svg class="literary-ornament-svg literary-ornament-svg--major" viewBox="0 0 360 22" fill="none" focusable="false" aria-hidden="true">`
-                    + `<defs>`
-                    + `<linearGradient id="${p}-l" x1="8" y1="11" x2="146" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="0.55" stop-color="currentColor" stop-opacity="0.52"/><stop offset="1" stop-color="currentColor" stop-opacity="0.92"/></linearGradient>`
-                    + `<linearGradient id="${p}-r" x1="214" y1="11" x2="352" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0.92"/><stop offset="0.45" stop-color="currentColor" stop-opacity="0.52"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>`
-                    + `</defs>`
-                    + `<path d="M8 11H146" stroke="url(#${p}-l)" stroke-width="0.9" stroke-linecap="round"/>`
-                    + `<path d="M214 11H352" stroke="url(#${p}-r)" stroke-width="0.9" stroke-linecap="round"/>`
-                    + `<path class="ornament-accent-stroke" d="M68 14H142M218 14H292" stroke-width="0.5" stroke-opacity="0.45" stroke-linecap="round"/>`
-                    + `<circle class="ornament-accent-fill" cx="154" cy="11" r="1.25"/>`
-                    + `<circle class="ornament-accent-fill" cx="206" cy="11" r="1.25"/>`
-                    + `<path d="M164 11C169 11 172 7.2 175.5 7.2C177.2 7.2 178.4 8.7 179.4 11C178.4 13.3 177.2 14.8 175.5 14.8C172 14.8 169 11 164 11Z" stroke="currentColor" stroke-width="0.78" stroke-opacity="0.72"/>`
-                    + `<path d="M196 11C191 11 188 7.2 184.5 7.2C182.8 7.2 181.6 8.7 180.6 11C181.6 13.3 182.8 14.8 184.5 14.8C188 14.8 191 11 196 11Z" stroke="currentColor" stroke-width="0.78" stroke-opacity="0.72"/>`
-                    + `<path class="ornament-diamond-outline" d="M180 3.4L186.6 11L180 18.6L173.4 11Z" stroke="currentColor" stroke-width="0.95"/>`
-                    + `<path class="ornament-accent-fill" d="M180 7L183.1 11L180 15L176.9 11Z"/>`
-                    + `</svg>`;
-            }
-            return `<svg class="literary-ornament-svg literary-ornament-svg--scene" viewBox="0 0 280 16" fill="none" focusable="false" aria-hidden="true">`
-                + `<defs>`
-                + `<linearGradient id="${p}-l" x1="10" y1="8" x2="118" y2="8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="0.55" stop-color="currentColor" stop-opacity="0.46"/><stop offset="1" stop-color="currentColor" stop-opacity="0.88"/></linearGradient>`
-                + `<linearGradient id="${p}-r" x1="162" y1="8" x2="270" y2="8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0.88"/><stop offset="0.45" stop-color="currentColor" stop-opacity="0.46"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>`
-                + `</defs>`
-                + `<path d="M10 8H118" stroke="url(#${p}-l)" stroke-width="0.82" stroke-linecap="round"/>`
-                + `<path d="M162 8H270" stroke="url(#${p}-r)" stroke-width="0.82" stroke-linecap="round"/>`
-                + `<circle class="ornament-accent-fill" cx="127" cy="8" r="1.15"/>`
-                + `<circle class="ornament-accent-fill" cx="153" cy="8" r="1.15"/>`
-                + `<path class="ornament-diamond-outline" d="M140 2.6L145.4 8L140 13.4L134.6 8Z" stroke="currentColor" stroke-width="0.9"/>`
-                + `<path class="ornament-accent-fill" d="M140 5.5L142.5 8L140 10.5L137.5 8Z"/>`
-                + `</svg>`;
-        }
-
-        function classifyLiterarySeparator(text) {
-            const trimmed = (text || '').trim();
-            if (!trimmed || trimmed.length > 36) return null;
-            if (/^(?:={3,}|—{3,}|—(?:\s+—){2,}|\*{3}\s+\*{3}|[❖❦❧§](?:\s*[❖❦❧§])*)$/.test(trimmed)) return 'major';
-            if (/^(?:-{3,}|\*{3,}|_{3,}|~{3,}|–{3,}|(?:[\*\-–—•·✦✧◦]\s+){2,}[\*\-–—•·✦✧◦]|[✦✧•·]{2,}|[✦✧])$/.test(trimmed)) return 'scene';
-            return null;
-        }
-
         function renderLiteraryProseHTML(source, { formats = [], marks = [], search = null, dropCap = true } = {}) {
             if (typeof source !== 'string' || !source) return '';
             const allFormats = [...txValidFormats(formats, source), ...txMarkdownFormats(source)];
             let dropCapPlaced = !dropCap;
-            let lastWasDivider = false;
-            let dividerUid = 0;
             const blocks = proseBlocks(source);
             return blocks.map((block, blockIndex) => {
-                const { start, text, isPS, isSceneGap } = block;
-                if (isSceneGap) {
-                    const nextBlock = blocks[blockIndex + 1];
-                    const nextIsSep = nextBlock && (nextBlock.isSceneGap || classifyLiterarySeparator(nextBlock.text));
-                    if (lastWasDivider || !nextBlock || nextIsSep) return '';
-                    lastWasDivider = true;
-                    return `<div class="literary-fleuron literary-divider literary-divider--scene" role="separator" aria-hidden="true">${renderLiteraryDividerSVG('scene', ++dividerUid)}</div>`;
-                }
+                const { start, text, isPS } = block;
                 const end = start + text.length;
                 const relevant = marks.filter(range => range.end > start && range.start < end);
                 const activeSearch = search?.end > start && search.start < end ? search : null;
@@ -1336,15 +1282,11 @@
                     return relevant.some(range => edge >= range.start && edge < range.end) ? `<mark class="reader-highlight-mark">${value}</mark>` : value;
                 }).join('');
                 if (isPS) {
-                    lastWasDivider = false;
                     return `<blockquote class="author-aside literary-postscript" data-start="${start}">${content}</blockquote>`;
                 }
-                const sepKind = classifyLiterarySeparator(text);
-                if (sepKind) {
-                    lastWasDivider = true;
-                    return `<p class="literary-fleuron literary-divider literary-divider--${sepKind}" role="separator" data-start="${start}"><span class="tx-markup-token" aria-hidden="true">${content}</span>${renderLiteraryDividerSVG(sepKind, ++dividerUid)}</p>`;
+                if (/^\s*(?:---|\*\*\*|___|\*\s+\*\s+\*|~{3,})\s*$/.test(text)) {
+                    return `<p class="literary-fleuron" role="separator" data-start="${start}"><span class="tx-markup-token" aria-hidden="true">${content}</span></p>`;
                 }
-                lastWasDivider = false;
                 const heading = /^(#{2,4})[ \t]+([^\n]+)$/.exec(text);
                 if (heading) {
                     return `<p class="v9-md-heading literary-subheading" role="heading" aria-level="${heading[1].length}" data-md-prefix="${heading[1].length + 1}" data-start="${start}">${content}</p>`;

@@ -17,72 +17,6 @@
   <link rel="stylesheet" href="source/shell.css">
   <link rel="stylesheet" href="source/workspace.css">
   <style>:root{--world-pearl:#EBF3FB;--world-light:#C76DC0;--world-sky:#A8ADE1;--world-water:#68586F;--world-deep:#5F4F86}</style>
-  <style id="txk-audio-perf-style">
-    /* Zero-lag GPU compositor isolation for Mini Player & subtle realistic audio-reactive shimmer */
-    #txk-mini-player {
-      contain: layout style;
-      isolation: isolate;
-      transform: translateZ(0);
-    }
-    #txk-audio-spectrum {
-      contain: strict;
-      will-change: transform;
-      transform: translateZ(0);
-    }
-    #txk-mini-player::after {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: inherit;
-      pointer-events: none;
-      border: 1px solid rgba(214, 186, 128, 0.52);
-      box-shadow: 0 0 18px -4px rgba(154, 214, 238, 0.42), inset 0 1px 0 rgba(255, 250, 235, 0.35);
-      opacity: 0;
-      will-change: opacity;
-      transition: opacity 220ms ease-out;
-    }
-    #txk-mini-player.txk-audio-breathing::after {
-      opacity: var(--txk-mp-glow, 0.22);
-    }
-    #txk-mp-toggle {
-      will-change: transform;
-      transition: transform 240ms cubic-bezier(.22, 1, .36, 1), background-color 200ms ease;
-    }
-    #txk-mini-player.txk-audio-breathing #txk-mp-toggle {
-      transform: scale(var(--txk-mp-pulse, 1));
-    }
-    /* Isolate live audio glyph animation to the tiny icon itself (never :root) */
-    [data-live-icon="audio"] .live-glyph path {
-      transform-box: fill-box;
-      transform-origin: center;
-      transition: transform 140ms ease-out;
-    }
-    .txk-audio-glyph-active .live-glyph path {
-      transform: scaleY(var(--txk-glyph-scale, 1));
-    }
-    /* Whisper-soft realistic light shimmer on Hero halo & Reader ornament while audio plays */
-    .hero-stage-halo.txk-ambient-shimmer {
-      will-change: opacity, transform;
-      opacity: var(--txk-halo-opacity, 0.92);
-      transform: scale(var(--txk-halo-scale, 1));
-      transition: opacity 320ms ease-out, transform 360ms ease-out;
-    }
-    .reader-article .reader-ornament.txk-ambient-shimmer {
-      will-change: opacity;
-      opacity: var(--txk-orn-opacity, 0.92);
-      transition: opacity 300ms ease-out;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #txk-mini-player::after,
-      #txk-mini-player.txk-audio-breathing #txk-mp-toggle,
-      .hero-stage-halo.txk-ambient-shimmer,
-      .reader-article .reader-ornament.txk-ambient-shimmer,
-      .txk-audio-glyph-active .live-glyph path {
-        transition: none !important;
-        transform: none !important;
-      }
-    }
-  </style>
 </head>
 <body data-scene="aurora-dream" data-hero-tone="night">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-definitions" aria-hidden="true">
@@ -1159,7 +1093,7 @@
             <p id="reader-part-label" class="reading-meta"></p>
             <h1 id="reader-main-title" tabindex="-1"></h1>
             <p id="reader-meta-pill" class="reading-meta"></p>
-            <span class="reader-ornament" aria-hidden="true"><svg class="literary-ornament-svg literary-ornament-svg--frontispiece" viewBox="0 0 240 16" fill="none" focusable="false" aria-hidden="true"><defs><linearGradient id="txk-front-fade" x1="22" y1="8" x2="236" y2="8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0.88"/><stop offset="0.52" stop-color="currentColor" stop-opacity="0.46"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="ornament-diamond-outline" d="M8 2.4L13.6 8L8 13.6L2.4 8Z" stroke="currentColor" stroke-width="0.95"/><path class="ornament-accent-fill" d="M8 5.4L10.6 8L8 10.6L5.4 8Z"/><circle class="ornament-accent-fill" cx="19.5" cy="8" r="1.15"/><path d="M25 8H236" stroke="url(#txk-front-fade)" stroke-width="0.9" stroke-linecap="round"/><path class="ornament-accent-stroke" d="M25 10.6H96" stroke-width="0.55" stroke-opacity="0.45" stroke-linecap="round"/></svg></span>
+            <span class="reader-ornament" aria-hidden="true"></span>
             <p id="reader-author-note"></p>
             <button type="button" id="chapter-soundtrack-btn" class="chapter-soundtrack-control" aria-expanded="false" aria-pressed="false" aria-controls="reader-soundtrack-embed" onclick="toggleChapterSoundtrack()" hidden>
               <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-soundtrack-label>Bật nhạc nền</span>
@@ -1170,7 +1104,6 @@
           <div id="reader-soundtrack-embed" class="soundtrack-embed tx-inline-player hidden"></div>
           <div id="tx-reader-cue-controls" class="tx-reader-cues" hidden></div>
           <div id="reader-body" class="reader-body"></div>
-          <div class="reader-chapter-end" role="separator" aria-hidden="true"><svg class="literary-ornament-svg literary-ornament-svg--colophon" viewBox="0 0 360 22" fill="none" focusable="false" aria-hidden="true"><defs><linearGradient id="txk-end-l" x1="8" y1="11" x2="146" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="0.58" stop-color="currentColor" stop-opacity="0.48"/><stop offset="1" stop-color="currentColor" stop-opacity="0.9"/></linearGradient><linearGradient id="txk-end-r" x1="214" y1="11" x2="352" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0.9"/><stop offset="0.42" stop-color="currentColor" stop-opacity="0.48"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="M8 11H146" stroke="url(#txk-end-l)" stroke-width="0.85" stroke-linecap="round"/><path d="M214 11H352" stroke="url(#txk-end-r)" stroke-width="0.85" stroke-linecap="round"/><path class="ornament-accent-stroke" d="M74 13.8H142M218 13.8H286" stroke-width="0.5" stroke-opacity="0.42" stroke-linecap="round"/><circle class="ornament-accent-fill" cx="154" cy="11" r="1.25"/><circle class="ornament-accent-fill" cx="206" cy="11" r="1.25"/><path d="M164 11L171.5 6.8L174 11L171.5 15.2Z" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.65"/><path d="M196 11L188.5 6.8L186 11L188.5 15.2Z" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.65"/><path class="ornament-diamond-outline" d="M180 3.2L187.4 11L180 18.8L172.6 11Z" stroke="currentColor" stroke-width="0.95"/><path class="ornament-accent-fill" d="M180 6.8L183.4 11L180 15.2L176.6 11Z"/></svg></div>
           <section id="tx-related" class="tx-related" hidden></section>
           <nav class="chapter-navigation" aria-label="Chuyển chương">
             <button id="reader-prev-btn" class="chapter-step" onclick="navigateReaderChapter(-1)"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg><span>Chương trước<strong id="reader-prev-title"></strong></span></button>
@@ -1219,147 +1152,6 @@
   <script defer src="source/core.js"></script>
   <script defer src="source/studio-os.js"></script>
 
-  <script id="txk-audio-perf-patch">
-  (function () {
-    'use strict';
-    let userLoopOverride = null;
-    let lastLivePlaying = null;
-    let lastPaintMs = 0;
-    let smoothEnergy = 0;
-    let ambientPhase = 0;
-
-    function isMusicAudio(el) {
-      return Boolean(el && el.tagName === 'AUDIO' && !el.dataset.txkArchiveAmbience);
-    }
-
-    function applyPreferredLoop(audioEl) {
-      if (!isMusicAudio(audioEl)) return;
-      const shouldLoop = userLoopOverride === null ? true : Boolean(userLoopOverride);
-      if (audioEl.loop !== shouldLoop) audioEl.loop = shouldLoop;
-      const repeatBtn = document.getElementById('txk-mp-repeat');
-      if (repeatBtn) repeatBtn.setAttribute('aria-pressed', String(audioEl.loop));
-    }
-
-    // Automatically enable seamless loop on foreground chapter/music audio unless user turned it off
-    document.addEventListener('play', function (e) {
-      if (isMusicAudio(e.target)) applyPreferredLoop(e.target);
-    }, true);
-
-    document.addEventListener('loadedmetadata', function (e) {
-      if (isMusicAudio(e.target)) applyPreferredLoop(e.target);
-    }, true);
-
-    function installAudioPerfPatch() {
-      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-      const miniPlayer = document.getElementById('txk-mini-player');
-      const heroHalo = document.querySelector('.hero-stage-halo');
-      const readerOrnament = document.querySelector('.reader-article .reader-ornament');
-
-      // Ensure repeat button toggles smoothly while respecting user preference
-      if (typeof globalThis.txkMiniPlayerRepeat === 'function' && !globalThis.txkMiniPlayerRepeat.__txkPatched) {
-        const origRepeat = globalThis.txkMiniPlayerRepeat;
-        const wrappedRepeat = function () {
-          const audios = [...document.querySelectorAll('audio')].filter(isMusicAudio);
-          const current = audios.find(a => !a.paused) || audios[0] || null;
-          const nextLoop = current ? !current.loop : (userLoopOverride === null ? false : !userLoopOverride);
-          userLoopOverride = nextLoop;
-          origRepeat();
-          for (const a of audios) a.loop = nextLoop;
-          const repeatBtn = document.getElementById('txk-mp-repeat');
-          if (repeatBtn) repeatBtn.setAttribute('aria-pressed', String(nextLoop));
-        };
-        wrappedRepeat.__txkPatched = true;
-        globalThis.txkMiniPlayerRepeat = wrappedRepeat;
-      }
-
-      // Sync existing audio elements to default loop ON
-      for (const a of document.querySelectorAll('audio')) applyPreferredLoop(a);
-
-      // CRITICAL LAG FIX:
-      // Replace :root (--audio-live-energy on <html> 60fps full-DOM style recalc)
-      // with throttled (~20fps) GPU-composited local micro-shimmer on isolated elements only.
-      document.documentElement.style.removeProperty('--audio-live-energy');
-
-      globalThis.txkSetLiveAudioState = function txkOptimizedLiveAudioState(playing, energy) {
-        const isLive = Boolean(playing);
-        if (lastLivePlaying !== isLive) {
-          lastLivePlaying = isLive;
-          document.documentElement.toggleAttribute('data-audio-live', isLive);
-          if (miniPlayer) miniPlayer.classList.toggle('txk-audio-breathing', isLive);
-          if (heroHalo) heroHalo.classList.toggle('txk-ambient-shimmer', isLive);
-          if (readerOrnament) readerOrnament.classList.toggle('txk-ambient-shimmer', isLive);
-          if (!isLive) {
-            smoothEnergy = 0;
-            if (miniPlayer) {
-              miniPlayer.style.removeProperty('--txk-mp-glow');
-              miniPlayer.style.removeProperty('--txk-mp-pulse');
-            }
-            if (heroHalo) {
-              heroHalo.style.removeProperty('--txk-halo-opacity');
-              heroHalo.style.removeProperty('--txk-halo-scale');
-            }
-            if (readerOrnament) readerOrnament.style.removeProperty('--txk-orn-opacity');
-            for (const el of document.querySelectorAll('.txk-audio-glyph-active')) {
-              el.classList.remove('txk-audio-glyph-active');
-              el.style.removeProperty('--txk-glyph-scale');
-            }
-          }
-        }
-        if (!isLive || document.hidden || (reducedMotion && reducedMotion.matches)) return;
-
-        // Throttle reactive visual updates to ~20fps (50ms) to keep scroll & glass silky smooth
-        const now = performance.now();
-        if (now - lastPaintMs < 50) return;
-        lastPaintMs = now;
-
-        const raw = Number.isFinite(energy) ? Math.max(0, Math.min(1, energy)) : 0.18;
-        smoothEnergy = smoothEnergy * 0.72 + raw * 0.28;
-        ambientPhase += 0.14 + smoothEnergy * 0.22;
-        const breathe = (Math.sin(ambientPhase) + 1) * 0.5; // 0..1 organic slow wave
-
-        // Restrained, realistic glow & micro-pulse (never harsh or distracting)
-        const glow = (0.14 + smoothEnergy * 0.42 + breathe * 0.12).toFixed(3);
-        const pulse = (1 + smoothEnergy * 0.045 + breathe * 0.012).toFixed(4);
-
-        if (miniPlayer && !miniPlayer.hidden) {
-          miniPlayer.style.setProperty('--txk-mp-glow', glow);
-          miniPlayer.style.setProperty('--txk-mp-pulse', pulse);
-        }
-
-        // Subtle moonlight/water shimmer on Hero halo (only when Reader is not covering screen)
-        const readerOpen = document.getElementById('reader-modal')?.classList.contains('open');
-        if (heroHalo && !readerOpen) {
-          heroHalo.style.setProperty('--txk-halo-opacity', (0.84 + smoothEnergy * 0.12 + breathe * 0.04).toFixed(3));
-          heroHalo.style.setProperty('--txk-halo-scale', (1 + smoothEnergy * 0.022 + breathe * 0.008).toFixed(4));
-        } else if (readerOrnament && readerOpen) {
-          readerOrnament.style.setProperty('--txk-orn-opacity', (0.82 + smoothEnergy * 0.14 + breathe * 0.04).toFixed(3));
-        }
-
-        // Update only active audio icon badge locally (zero :root invalidation)
-        const activeIcons = document.querySelectorAll('[data-live-icon="audio"][aria-pressed="true"]');
-        if (activeIcons.length) {
-          const scale = (0.76 + smoothEnergy * 0.36 + breathe * 0.08).toFixed(3);
-          for (const icon of activeIcons) {
-            icon.classList.add('txk-audio-glyph-active');
-            icon.style.setProperty('--txk-glyph-scale', scale);
-          }
-        }
-      };
-
-      // Also sync Mini Player repeat indicator on initial load
-      const repeatBtn = document.getElementById('txk-mp-repeat');
-      if (repeatBtn && userLoopOverride === null) {
-        repeatBtn.setAttribute('aria-pressed', 'true');
-      }
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', installAudioPerfPatch, { once: true });
-    } else {
-      installAudioPerfPatch();
-    }
-    window.addEventListener('load', installAudioPerfPatch, { once: true });
-  })();
-  </script>
 </body>
 </html>
+
