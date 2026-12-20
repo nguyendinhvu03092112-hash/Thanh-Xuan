@@ -111,6 +111,7 @@
   }
 
   function stepAuraCanvas(now) {
+    auraRaf = 0; return; /* V10.1 zero-lag: disable continuous canvas loop */
     if (!auraActive || !musicFxEnabled || ecoPerf || document.hidden || (reducedMotion && reducedMotion.matches)) {
       auraRaf = 0;
       if (auraCtx && auraCanvas) auraCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -1234,7 +1235,7 @@
       compBtn.className = 'reader-tool';
       compBtn.title = 'Trợ lý đọc chương (G)';
       compBtn.setAttribute('aria-label', 'Trợ lý đọc');
-      compBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.2L20 11l-5.8 1.8L12 19l-2.2-6.2L4 11l5.8-1.8L12 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Trợ lý</span>';
+      compBtn.innerHTML = '<img class="txk-3d-icon" src="assets/art/v10-ai-spark.webp" alt="" width="18" height="18" loading="lazy" decoding="async"><span>Trợ lý</span>';
       compBtn.addEventListener('click', () => globalThis.txkToggleCompanion());
       toolGroup.insertBefore(compBtn, toolGroup.firstChild);
     }

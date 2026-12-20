@@ -54,7 +54,7 @@
       active = cover;
     }, { passive: true });
 
-    document.addEventListener('pointermove', e => {
+    /* V10.1 zero-lag tilt */ if (false) document.addEventListener('pointermove', e => {
       if (!active || isDisabled()) return;
       const r = active.getBoundingClientRect();
       const nx = ((e.clientX - r.left) / Math.max(1, r.width)) * 2 - 1;

@@ -47,8 +47,10 @@ globalThis.txkV9Constellation = (story, index = -1) => {
     return `<circle cx="${x}" cy="${y}" r="22" fill="transparent"/><ellipse cx="${x}" cy="${y + 15}" rx="20" ry="5" fill="#000" opacity=".2"/><circle class="v9-orb-halo ${active ? 'is-current' : ''}" cx="${x}" cy="${y}" r="29" fill="url(#v9-orb-${color})" opacity=".18"/><circle cx="${x}" cy="${y}" r="17" fill="url(#v9-orb-${color})" stroke="#d9f5ff" stroke-opacity=".6"/><ellipse cx="${x - 5}" cy="${y - 8}" rx="7" ry="3.5" fill="#fff" opacity=".7" transform="rotate(-25 ${x - 5} ${y - 8})"/><path d="M${x - 6} ${y + 9}q9 4 16-5" stroke="#eafaff" fill="none" opacity=".55"/>`;
   }
   const nodes = points.map(p => {
-    const num = p.ch.sourceNumber ?? p.ch.number ?? (p.i + 1);
-    return `<g role="button" tabindex="0" data-ch="${p.i}" aria-label="Chương ${esc(num)}: ${esc(p.ch.title)}">${orb(p.x, p.y, p.i === index ? 'gold' : complete[p.ch.id] ? 'aqua' : 'silver', p.i === index)}<text class="txk-star-label" x="${p.x}" y="${p.y + 42}" text-anchor="middle">Ch.${esc(num)}</text></g>`;
+    const rawNum = String(p.ch.sourceNumber ?? p.ch.number ?? '').trim();
+    const label = rawNum ? `Ch.${rawNum}` : (p.i === 0 ? 'Mở đầu' : `Ch.${p.i + 1}`);
+    const num = rawNum || (p.i === 0 ? 'Mở đầu' : String(p.i + 1));
+    return `<g role="button" tabindex="0" data-ch="${p.i}" aria-label="Chương ${esc(num)}: ${esc(p.ch.title)}">${orb(p.x, p.y, p.i === index ? 'gold' : complete[p.ch.id] ? 'aqua' : 'silver', p.i === index)}<text class="txk-star-label" x="${p.x}" y="${p.y + 42}" text-anchor="middle">${esc(label)}</text></g>`;
   }).join('');
 
   const origin = points[safeIdx];
