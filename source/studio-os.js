@@ -67,7 +67,7 @@ globalThis.parseStudioRoute = parseStudioRoute;
     let savedPageScrollY = 0;
     let suppressHashSync = false;
     let splitPreviewEnabled = Boolean(readLocal('txk_studio_split_preview', true));
-    let sidebarCollapsed = Boolean(readLocal('txk_studio_sidebar_collapsed', false));
+    let sidebarCollapsed = false; // Fresh session starts expanded; explicit toggle still works.
     let studioEditorFontPx = Math.max(16, Math.min(26, Number(readLocal('txk_studio_editor_px', 19)) || 19));
     let pendingInspectedBackupFile = null;
     let backupInspectionSequence = 0;
@@ -1050,6 +1050,7 @@ globalThis.parseStudioRoute = parseStudioRoute;
                 </ul>
             </div>
         `;
+        globalThis.txkRenderAISettings?.(box);
     }
 
     function syncStudioLivePreview() {
@@ -1106,7 +1107,7 @@ globalThis.parseStudioRoute = parseStudioRoute;
             for (const modeBtn of host.querySelectorAll('[data-os-mode-switch]')) {
                 if (studioOSMode === 'connected') {
                     modeBtn.hidden = false;
-                    modeBtn.textContent = 'Bản nháp Thiết bị (Local)';
+                    modeBtn.textContent = 'Bản nháp cục bộ';
                 } else if (canUseConnectedAdmin()) {
                     modeBtn.hidden = false;
                     modeBtn.textContent = 'Chuyển sang Studio Xuất bản';

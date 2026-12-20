@@ -914,6 +914,7 @@
             const story = storyById(detailStoryId);
             if (!story) { closeModal('story-detail-modal'); return; }
             const container = byId('story-detail-content');
+            container.dataset.storyId = story.id;
             stopSoundtrackPlayer(byId('story-soundtrack-player'));
             const track = getSoundtrack(story);
             const hasCast = Boolean(castForStory(story));
@@ -5242,6 +5243,7 @@ function initEditorialControls() {
         // TXK V3 ENHANCEMENT BRIDGE (Reader Inline Edit, Highlight Popover, Companion, Smart Cues)
         // =========================================================================
         globalThis.txkIsAdmin = () => isAdminUser();
+        globalThis.txkGetStoryById = id => storyById(id) || null;
         globalThis.txkNavigateReaderChapter = delta => navigateReaderChapter(delta);
         globalThis.txkGetReaderState = () => ({
             story: readerStory || null,

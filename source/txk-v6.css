@@ -123,7 +123,7 @@
   border-color: #1d6b80;
   box-shadow: 0 4px 14px -6px rgba(24, 96, 118, 0.28);
 }
-#reader-modal[data-reader-theme="midnight"] .txk-preset-btn {
+#reader-modal.reader-theme-midnight .txk-preset-btn {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(164, 212, 236, 0.18);
 }
@@ -292,4 +292,75 @@
 
 body:has(#txk-mini-player:not([hidden])) #txk-scrub-sheet {
   bottom: calc(max(14px, env(safe-area-inset-bottom)) + 128px);
+}
+
+
+/* === V8 STREAK CARD LIGHT EDITORIAL RIBBON === */
+#txk-streak-card {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(255, 253, 249, 0.92) !important;
+  border: 1px solid rgba(16, 38, 58, 0.12) !important;
+  box-shadow: 0 8px 24px -16px rgba(15, 36, 56, 0.14) !important;
+  color: #10263a !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: visible;
+}
+#txk-streak-card .txk-streak-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+#txk-streak-card .txk-streak-title {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #10263a !important;
+}
+#txk-streak-card .txk-streak-sub {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: rgba(16, 38, 58, 0.72) !important;
+  opacity: 1 !important;
+}
+#txk-streak-card .txk-streak-days {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+#txk-streak-card .txk-streak-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 22px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: rgba(16, 38, 58, 0.68) !important;
+  opacity: 1 !important;
+}
+#txk-streak-card .txk-streak-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: rgba(16, 38, 58, 0.1);
+  border: 1px solid rgba(16, 38, 58, 0.24);
+}
+#txk-streak-card .txk-streak-day.is-done .txk-streak-dot {
+  background: linear-gradient(135deg, #1b7892, #e2b356);
+  border-color: transparent;
+}
+#txk-streak-card #txk-streak-letter-btn {
+  flex: 0 0 auto;
 }

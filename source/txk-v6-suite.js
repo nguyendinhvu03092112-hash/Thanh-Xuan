@@ -289,6 +289,8 @@
       b.setAttribute('aria-pressed', String(b.dataset.scrubMode === scrubMode));
     });
 
+    const chTabBtn = sheet.querySelector('button[data-scrub-mode="chapter"]');
+    if (chTabBtn) chTabBtn.disabled = chapters.length <= 1;
     if (scrubMode === 'chapter' && chapters.length > 1) {
       range.min = '0';
       range.max = String(chapters.length - 1);
@@ -396,14 +398,21 @@
     submitBtn.insertAdjacentElement('beforebegin', btn);
   }
 
-  // Close scrub sheet & preview modal on Escape or Reader close
+  // Close scrub sheet & preview modal on Escape (capture phase so Studio/Reader stays open)
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    const scrub = document.getElementById('txk-scrub-sheet');
-    if (scrub && !scrub.hidden) scrub.hidden = true;
     const prev = document.getElementById('txk-preview-modal');
-    if (prev && !prev.hidden) prev.hidden = true;
-  });
+    if (prev && !prev.hidden) {
+      prev.hidden = true;
+      e.stopImmediatePropagation();
+      return;
+    }
+    const scrub = document.getElementById('txk-scrub-sheet');
+    if (scrub && !scrub.hidden) {
+      scrub.hidden = true;
+      e.stopImmediatePropagation();
+    }
+  }, true);
 
   function bootV6() {
     if (v6Mounted) return;

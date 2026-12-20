@@ -804,6 +804,7 @@
       const area = document.getElementById('reader-scroll-area');
       const maxScroll = area ? Math.max(1, area.scrollHeight - area.clientHeight) : 1;
       const pct = area ? Math.max(0, Math.min(100, Math.round((area.scrollTop / maxScroll) * 100))) : 0;
+      if (area && area.scrollTop < 120 && !audioLive) { pill.hidden = true; return; }
       const offset = RING_CIRCUM - (pct / 100) * RING_CIRCUM;
       const state = globalThis.txkGetReaderState?.();
       const words = state?.chapter?.content ? state.chapter.content.trim().split(/\s+/).length : 0;
@@ -813,9 +814,9 @@
       pillParts.ring.style.display = '';
       pillParts.fill.style.strokeDashoffset = offset.toFixed(1);
       pillParts.bars.hidden = !audioLive;
-      pillParts.text.textContent = `${pct}% · ~${remMins} phút`;
+      pillParts.text.textContent = `${pct}% · ~${remMins}p`;
       pillParts.btnSave.hidden = true;
-      pillParts.btnComp.hidden = false;
+      pillParts.btnComp.hidden = true;
       pillParts.btnShare.hidden = false;
       pillParts.btnClose.hidden = false;
       return;
@@ -857,9 +858,10 @@
     let hoveredIdx = -1;
     let scrubRaf = 0;
     let pendingX = 0;
+    let cachedRect = null;
 
     function moveLensToX(clientX) {
-      const rect = nav.getBoundingClientRect();
+      const rect = cachedRect || nav.getBoundingClientRect();
       const itemW = Math.max(44, (rect.width - 8) / tabs.length);
       const clamped = Math.max(4, Math.min(rect.width - itemW - 4, clientX - rect.left - itemW / 2));
       lens.style.width = `${itemW.toFixed(1)}px`;
@@ -877,13 +879,16 @@
       moved = false;
       startX = e.clientX;
       hoveredIdx = -1;
-      nav.classList.add('is-scrubbing');
-      try { nav.setPointerCapture(e.pointerId); } catch {}
+      cachedRect = nav.getBoundingClientRect();
     });
 
     nav.addEventListener('pointermove', e => {
       if (!dragging) return;
-      if (Math.abs(e.clientX - startX) > 7) moved = true;
+      if (!moved && Math.abs(e.clientX - startX) > 7) {
+        moved = true;
+        nav.classList.add('is-scrubbing');
+        try { nav.setPointerCapture(e.pointerId); } catch {}
+      }
       if (!moved) return;
       pendingX = e.clientX;
       if (!scrubRaf) {
@@ -960,7 +965,7 @@
       const act = btn.dataset.heroQuick;
       if (act === 'resume' && typeof resumeMainChronicle === 'function') resumeMainChronicle();
       else if (act === 'library') document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' });
-      else if (act === 'ocean') document.getElementById('floating-ocean-dock')?.click();
+      else if (act === 'ocean') (document.getElementById('ocean-dock-trigger') || document.getElementById('floating-ocean-dock'))?.click();
       else if (act === 'bookmarks' && typeof openBookmarksModal === 'function') openBookmarksModal('bookmarks');
       else if (act === 'search' && typeof openCommandPalette === 'function') openCommandPalette();
     });
@@ -1044,6 +1049,18 @@
       }
     }, { passive: true });
 
+    function resetSwipe() {
+      if (!tracking) return;
+      tracking = false;
+      prevPill.classList.remove('is-visible');
+      nextPill.classList.remove('is-visible');
+      if (article) {
+        article.style.transition = 'transform 180ms ease-out';
+        article.style.transform = '';
+        setTimeout(() => { if (article) article.style.transition = ''; }, 190);
+      }
+    }
+    area.addEventListener('touchcancel', resetSwipe, { passive: true });
     area.addEventListener('touchend', () => {
       if (!tracking) return;
       tracking = false;
@@ -1065,7 +1082,7 @@
     // Tap center of Reader page to toggle Zen Mode
     area.addEventListener('click', e => {
       if (inlineEditing) return;
-      if (e.target.closest('a, button, input, textarea, select, .reader-highlight-mark, #reader-notes-card, #txk-inline-edit-bar')) return;
+      if (e.target.closest('a, button, input, textarea, select, .reader-highlight-mark, #reader-notes-card, #txk-inline-edit-bar, #txk-afterglow-card, #reader-soundtrack-embed, #tx-reader-cue-controls, .chapter-navigation, .reader-frontispiece')) return;
       if (window.getSelection?.().toString().trim()) return;
       const yRatio = e.clientY / Math.max(1, window.innerHeight);
       const xRatio = e.clientX / Math.max(1, window.innerWidth);
@@ -1242,7 +1259,7 @@
     injectStudioQuickTools();
     renderSmartCuePanel();
     initMobileLiquidTabBar();
-    initSlimHeroLiquidStrip();
+    // V8: removed #txk-hero-liquid-strip to eliminate dark glass clutter on Hero
     initReaderMobileGestures();
     renderLiveActionPill();
 
@@ -1253,6 +1270,7 @@
         if (!readerModal.classList.contains('open')) {
           setZenMode(false);
           hideHighlightPopover();
+          if (inlineEditing) exitInlineReaderEdit(false);
         } else {
           pillDismissed = false;
         }

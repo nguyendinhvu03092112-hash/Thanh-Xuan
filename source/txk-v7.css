@@ -1,0 +1,379 @@
+/* ============================================================================
+   THANH XUÂN KÝ — V7 BEYOND A WEBSITE (SIGNATURE LIQUID & EMOTIONAL SUITE)
+   1. Living Book Covers (Pure-GPU 3D Tilt + Pearl-Gold Light Sweep)
+   2. Liquid Magnetic Dock + Live Icon Micro-Halo
+   3. Emotional Color Transition (4 Moods × 4 Reader Paper Themes)
+   4. Chapter Afterglow Card (Dư âm chương truyện)
+   5. Letters Across Time Modal (Thư xuyên thời gian)
+   6. Memory Constellation SVG Star-Map Modal (Chòm sao ký ức)
+   ============================================================================ */
+
+/* 1. LIVING BOOK COVERS (Desktop fine pointer only, pauses on scroll & eco) */
+@media (hover: hover) and (pointer: fine) {
+  .book-cover:not(.book-3d-front .book-cover) {
+    transform: perspective(900px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0);
+    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    backface-visibility: hidden;
+  }
+  .book-cover:not(.book-3d-front .book-cover) .book-face::after,
+  .book-cover.text-cover > .txk-cover-sheen,
+  .book-cover.unavailable-cover > .txk-cover-sheen {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(
+      118deg,
+      transparent 34%,
+      rgba(255, 248, 224, 0.14) 44%,
+      rgba(255, 244, 206, 0.34) 50%,
+      rgba(220, 240, 250, 0.12) 56%,
+      transparent 66%
+    );
+    opacity: 0;
+    transform: translate3d(-42%, 0, 0);
+    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+    will-change: transform, opacity;
+  }
+  .book-cover:not(.book-3d-front .book-cover):hover .book-face::after,
+  .book-cover.text-cover:hover > .txk-cover-sheen,
+  .book-cover.unavailable-cover:hover > .txk-cover-sheen {
+    opacity: 1;
+    transform: translate3d(42%, 0, 0);
+  }
+  html.txk-is-scrolling .book-cover,
+  html[data-txk-perf="eco"] .book-cover {
+    transform: none !important;
+    transition: none !important;
+  }
+  html.txk-is-scrolling .book-cover .book-face::after,
+  html[data-txk-perf="eco"] .book-cover .book-face::after {
+    opacity: 0 !important;
+    will-change: auto;
+  }
+}
+
+/* 2. LIQUID MAGNETIC DOCK & ACTIVE LIVE ICON MICRO-HALO */
+@media (hover: hover) and (pointer: fine) {
+  .mast-nav :is(a, button),
+  .spatial-rail :is(a, button) {
+    transition: transform 320ms cubic-bezier(0.22, 1.45, 0.36, 1), scale 140ms ease, background-color 180ms ease;
+  }
+  .mast-nav :is(a, button).is-magnetic,
+  .spatial-rail :is(a, button).is-magnetic {
+    transition-duration: 90ms, 100ms, 180ms;
+  }
+  html.txk-is-scrolling :is(.mast-nav, .spatial-rail) :is(a, button),
+  html[data-txk-perf="eco"] :is(.mast-nav, .spatial-rail) :is(a, button) {
+    transform: none !important;
+  }
+}
+.live-icon { isolation: isolate; }
+.live-icon::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  transform: scale(0.86);
+  background: radial-gradient(circle, rgba(244, 214, 148, 0.44) 0%, rgba(56, 152, 184, 0.2) 55%, transparent 74%);
+  transition: opacity 240ms ease, transform 300ms cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+:is(a, button)[aria-current] > .live-icon::before,
+html[data-audio-live] [data-live-icon="audio"] > .live-icon::before,
+html[data-sync-live] [data-live-icon="sync"] > .live-icon::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 3. EMOTIONAL COLOR TRANSITION (Scoped to #reader-modal, zero :root writes) */
+#reader-modal.txk-mood-combat  { --txk-mood-accent: #b84a39; --txk-mood-end: #e28b5b; --txk-mood-aura: rgba(196, 78, 56, 0.11); }
+#reader-modal.txk-mood-emotion { --txk-mood-accent: #9c5b6e; --txk-mood-end: #e0b384; --txk-mood-aura: rgba(182, 108, 130, 0.11); }
+#reader-modal.txk-mood-mystery { --txk-mood-accent: #3d5a80; --txk-mood-end: #7ca5c8; --txk-mood-aura: rgba(58, 92, 136, 0.12); }
+#reader-modal.txk-mood-lyrical { --txk-mood-accent: #2c7a7b; --txk-mood-end: #d8c290; --txk-mood-aura: rgba(56, 146, 138, 0.10); }
+
+#reader-modal.reader-theme-midnight.txk-mood-combat  { --txk-mood-accent: #e5836e; --txk-mood-aura: rgba(218, 94, 68, 0.15); }
+#reader-modal.reader-theme-midnight.txk-mood-emotion { --txk-mood-accent: #df9cb0; --txk-mood-aura: rgba(212, 128, 152, 0.14); }
+#reader-modal.reader-theme-midnight.txk-mood-mystery { --txk-mood-accent: #8cb4e0; --txk-mood-aura: rgba(96, 142, 204, 0.16); }
+#reader-modal.reader-theme-midnight.txk-mood-lyrical { --txk-mood-accent: #7ecbc2; --txk-mood-aura: rgba(88, 186, 174, 0.14); }
+
+#reader-modal[class*="txk-mood-"] #reader-progress {
+  background: linear-gradient(90deg, var(--txk-mood-accent), var(--txk-mood-end));
+}
+#reader-modal[class*="txk-mood-"] .literary-ornament-svg .ornament-accent-fill { fill: var(--txk-mood-accent); }
+#reader-modal[class*="txk-mood-"] .literary-ornament-svg .ornament-accent-stroke { stroke: var(--txk-mood-accent); }
+#reader-modal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 68% 36% at 50% 0%, var(--txk-mood-aura, transparent), transparent 72%),
+    radial-gradient(ellipse 46% 55% at 0% 50%, var(--txk-mood-aura, transparent), transparent 70%),
+    radial-gradient(ellipse 46% 55% at 100% 50%, var(--txk-mood-aura, transparent), transparent 70%);
+  transition: opacity 720ms ease;
+}
+#reader-modal[class*="txk-mood-"]::before { opacity: 1; }
+html[data-txk-perf="eco"] #reader-modal::before { display: none !important; }
+
+/* 4. CHAPTER AFTERGLOW CARD (Dư âm chương truyện) */
+#txk-afterglow-card {
+  margin: 28px auto 22px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(14px) saturate(1.45);
+  -webkit-backdrop-filter: blur(14px) saturate(1.45);
+  border: 1px solid rgba(24, 62, 92, 0.14);
+  box-shadow: 0 16px 38px -18px rgba(14, 38, 60, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  contain: layout style;
+}
+#reader-modal.reader-theme-midnight #txk-afterglow-card {
+  background: rgba(16, 29, 44, 0.76);
+  border-color: rgba(164, 212, 236, 0.18);
+  color: #e8f2fa;
+}
+.txk-afterglow-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.txk-afterglow-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+.txk-afterglow-mood {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(24, 96, 118, 0.12);
+  color: var(--txk-mood-accent, #16596e);
+}
+.txk-afterglow-quote {
+  margin: 0 0 16px;
+  padding-left: 14px;
+  border-left: 2.5px solid var(--txk-mood-accent, #c79a48);
+  font-family: Georgia, "Newsreader", serif;
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+.txk-afterglow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.txk-afterglow-btn {
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(24, 62, 92, 0.18);
+  background: rgba(255, 255, 255, 0.78);
+  color: #133146;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+.txk-afterglow-btn:hover { transform: translateY(-1px); background: #ffffff; }
+.txk-afterglow-btn--primary {
+  background: linear-gradient(135deg, #165c72, #227992);
+  color: #ffffff;
+  border-color: transparent;
+}
+.txk-afterglow-btn--primary:hover { background: linear-gradient(135deg, #124d60, #1c6a80); }
+.txk-afterglow-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+#reader-modal.reader-theme-midnight .txk-afterglow-btn:not(.txk-afterglow-btn--primary) {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(164, 212, 236, 0.22);
+  color: #e4f0fa;
+}
+
+/* 5. LETTERS ACROSS TIME MODAL (Thư xuyên thời gian) */
+#txk-time-letter-modal,
+#txk-constellation-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(10, 22, 36, 0.62);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+#txk-constellation-modal { z-index: 200; }
+#txk-time-letter-modal { z-index: 205; }
+#txk-time-letter-modal[hidden],
+#txk-constellation-modal[hidden] { display: none !important; }
+
+.txk-v7-shell {
+  width: min(680px, 100%);
+  max-height: 88vh;
+  border-radius: 22px;
+  background: linear-gradient(165deg, #fcfdff 0%, #f3f7fb 100%);
+  color: #13283c;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 28px 70px -20px rgba(6, 18, 32, 0.5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.txk-v7-shell--sky {
+  width: min(860px, 100%);
+  background: radial-gradient(ellipse at 30% 15%, #162b46 0%, #0b1626 65%, #070e1a 100%);
+  color: #eaf3fb;
+  border-color: rgba(142, 206, 236, 0.22);
+}
+.txk-v7-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(20, 54, 82, 0.1);
+}
+.txk-v7-shell--sky .txk-v7-head { border-bottom-color: rgba(142, 206, 236, 0.16); }
+.txk-v7-head h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+.txk-v7-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 18px 0;
+}
+.txk-v7-tabs button {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 54, 82, 0.16);
+  background: transparent;
+  color: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.txk-v7-tabs button[aria-pressed="true"] {
+  background: #165c72;
+  color: #ffffff;
+  border-color: transparent;
+}
+.txk-v7-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px 22px;
+  display: grid;
+  gap: 12px;
+}
+.txk-letter-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.txk-letter-presets button {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 54, 82, 0.18);
+  background: #ffffff;
+  color: #16334a;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.txk-letter-presets button[aria-pressed="true"] {
+  background: rgba(22, 92, 114, 0.14);
+  border-color: #165c72;
+}
+.txk-letter-card {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 54, 82, 0.12);
+  animation: txkLetterUnseal 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes txkLetterUnseal {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 6. MEMORY CONSTELLATION SVG STAR-MAP */
+.txk-constellation-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.78rem;
+  opacity: 0.86;
+}
+.txk-constellation-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 45%, rgba(44, 92, 138, 0.22), rgba(7, 14, 26, 0.6));
+  border: 1px solid rgba(142, 206, 236, 0.16);
+}
+.txk-star-node { cursor: pointer; }
+.txk-star-node:hover circle.txk-star-core,
+.txk-star-node:focus circle.txk-star-core {
+  r: 7.5;
+}
+#txk-star-tooltip {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(142, 206, 236, 0.2);
+  font-size: 0.84rem;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.txk-constellation-trigger {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 179, 86, 0.42);
+  background: linear-gradient(135deg, rgba(22, 92, 114, 0.14), rgba(226, 179, 86, 0.18));
+  color: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+
+/* V8: Prominent Memory Constellation card docked right under Reader TOC header */
+#txk-toc-constellation-btn.txk-toc-constellation-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  margin: 0;
+  border-radius: 14px;
+  border: 1px solid color-mix(in oklab, #e2b356 48%, transparent);
+  background: linear-gradient(135deg, rgba(22, 92, 114, 0.14), rgba(226, 179, 86, 0.2));
+  text-align: left;
+}
+#txk-toc-constellation-btn.txk-toc-constellation-card > span:first-child {
+  display: grid;
+  gap: 1px;
+}
+#txk-toc-constellation-btn.txk-toc-constellation-card strong {
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+#txk-toc-constellation-btn.txk-toc-constellation-card small {
+  font-size: 0.72rem;
+  font-weight: 500;
+  opacity: 0.78;
+}
