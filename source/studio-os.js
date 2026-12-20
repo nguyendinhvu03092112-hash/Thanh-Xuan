@@ -618,6 +618,8 @@ globalThis.parseStudioRoute = parseStudioRoute;
     function renderLocalAudioStudio() {
         const box = byId('atelier-os-audio');
         if (!box) return;
+        box.classList.remove('hidden');
+        box.hidden = false;
         dockLocalAudioFields('write');
         const draft = typeof atelierDraft !== 'undefined' ? atelierDraft : null;
         const bodyText = byId('atelier-body')?.value || draft?.body || '';
@@ -1311,7 +1313,10 @@ globalThis.parseStudioRoute = parseStudioRoute;
             navigateStudioOS(requestedSection, { forceLocal: false, storyId: preselectStoryId });
             return;
         }
-        navigateStudioOS(requestedSection, { forceLocal: true, storyId: preselectStoryId });
+        if (typeof showToast === 'function') {
+            showToast('Studio Xuất bản chỉ dành cho tài khoản Quản trị. Hãy đăng nhập để tiếp tục.', 'info');
+        }
+        if (typeof openAccountModal === 'function') openAccountModal(true);
     };
 
     globalThis.openLocalStudio = async function migratedOpenLocalStudio(storyId) {

@@ -1,8 +1,9 @@
-// Approved sculpture supplies the silhouette. The two state badges signal live activity.
+// Approved sculpture supplies the silhouette. V4 Live Icons add tactile spring motion & live status badges.
 (function initTXKLiveIcons() {
     const LIVE_BADGES = {
         audio: '<svg class="live-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14v-4M10 17V7M14 16V8M18 14v-4"/></svg>',
-        sync: '<svg class="live-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9a7.5 7.5 0 0 0-13-3L4 8m0-4v4h4m-3 7a7.5 7.5 0 0 0 13 3l2-2m0 4v-4h-4"/></svg>'
+        sync: '<svg class="live-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9a7.5 7.5 0 0 0-13-3L4 8m0-4v4h4m-3 7a7.5 7.5 0 0 0 13 3l2-2m0 4v-4h-4"/></svg>',
+        studio: '<span class="live-status-dot live-status-dot--studio" aria-hidden="true"></span>'
     };
 
     function semanticKindFromImg(img) {
@@ -37,18 +38,24 @@
         }
     }
 
-    // Drive audio live-icons from real playback state
+    let _lastLive = null;
     function setLiveAudioActive(playing, energy = 0) {
-        document.documentElement.toggleAttribute('data-audio-live', Boolean(playing));
-        if (playing) {
-            document.documentElement.style.setProperty('--audio-live-energy', energy.toFixed(3));
-        } else {
+        const active = Boolean(playing);
+        if (_lastLive !== active) {
+            _lastLive = active;
+            document.documentElement.toggleAttribute('data-audio-live', active);
             document.documentElement.style.removeProperty('--audio-live-energy');
+        }
+        if (typeof globalThis.txkOnAudioEnergyFrame === 'function') {
+            globalThis.txkOnAudioEnergyFrame(active, energy);
         }
     }
 
     function setLiveSyncActive(syncing) {
         document.documentElement.toggleAttribute('data-sync-live', Boolean(syncing));
+        if (typeof globalThis.txkOnSyncLiveState === 'function') {
+            globalThis.txkOnSyncLiveState(Boolean(syncing));
+        }
     }
 
     if (document.readyState === 'loading') {

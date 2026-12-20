@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="source/foundation.css">
   <link rel="stylesheet" href="source/shell.css">
   <link rel="stylesheet" href="source/workspace.css">
+  <link rel="stylesheet" href="source/txk-v3.css">
+  <link rel="stylesheet" href="source/txk-v6.css">
   <style>:root{--world-pearl:#EBF3FB;--world-light:#C76DC0;--world-sky:#A8ADE1;--world-water:#68586F;--world-deep:#5F4F86}</style>
 </head>
 <body data-scene="aurora-dream" data-hero-tone="night">
@@ -69,7 +71,7 @@
         </nav>
         <div class="mast-actions" data-optic="dock">
           <button type="button" id="mobile-command" aria-label="Điều hướng nhanh" onclick="openCommandPalette()"><img class="sculpture" src="assets/art/search.webp" width="100" height="100" alt="" decoding="async"></button>
-          <button id="nav-publish-btn" type="button" aria-label="Studio" onclick="handleStudioAccess()"><img class="action-illustration" src="assets/art/nib.webp" width="152" height="152" alt="" decoding="async"><span>Studio</span></button>
+          <button id="nav-publish-btn" class="hidden" type="button" aria-label="Studio" onclick="handleStudioAccess()"><img class="action-illustration" src="assets/art/nib.webp" width="152" height="152" alt="" decoding="async"><span>Studio</span></button>
           <button id="account-nav-btn" aria-label="Tài khoản" onclick="openAccountModal()" class="mast-account">
             <img class="sculpture" src="assets/art/portrait.webp" width="100" height="100" alt="" decoding="async"><span id="account-nav-label">Tài khoản</span>
           </button>
@@ -1093,7 +1095,7 @@
             <p id="reader-part-label" class="reading-meta"></p>
             <h1 id="reader-main-title" tabindex="-1"></h1>
             <p id="reader-meta-pill" class="reading-meta"></p>
-            <span class="reader-ornament" aria-hidden="true"></span>
+            <span class="reader-ornament" aria-hidden="true"><svg class="literary-ornament-svg literary-ornament-svg--frontispiece" viewBox="0 0 240 16" fill="none" focusable="false" aria-hidden="true"><defs><linearGradient id="txk-front-fade" x1="22" y1="8" x2="236" y2="8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0.88"/><stop offset="0.52" stop-color="currentColor" stop-opacity="0.46"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="ornament-diamond-outline" d="M8 2.4L13.6 8L8 13.6L2.4 8Z" stroke="currentColor" stroke-width="0.95"/><path class="ornament-accent-fill" d="M8 5.4L10.6 8L8 10.6L5.4 8Z"/><circle class="ornament-accent-fill" cx="19.5" cy="8" r="1.15"/><path d="M25 8H236" stroke="url(#txk-front-fade)" stroke-width="0.9" stroke-linecap="round"/><path class="ornament-accent-stroke" d="M25 10.6H96" stroke-width="0.55" stroke-opacity="0.45" stroke-linecap="round"/></svg></span>
             <p id="reader-author-note"></p>
             <button type="button" id="chapter-soundtrack-btn" class="chapter-soundtrack-control" aria-expanded="false" aria-pressed="false" aria-controls="reader-soundtrack-embed" onclick="toggleChapterSoundtrack()" hidden>
               <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-soundtrack-label>Bật nhạc nền</span>
@@ -1104,6 +1106,7 @@
           <div id="reader-soundtrack-embed" class="soundtrack-embed tx-inline-player hidden"></div>
           <div id="tx-reader-cue-controls" class="tx-reader-cues" hidden></div>
           <div id="reader-body" class="reader-body"></div>
+          <div class="reader-chapter-end" role="separator" aria-hidden="true"><svg class="literary-ornament-svg literary-ornament-svg--colophon" viewBox="0 0 360 22" fill="none" focusable="false" aria-hidden="true"><defs><linearGradient id="txk-end-l" x1="8" y1="11" x2="146" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="0.58" stop-color="currentColor" stop-opacity="0.48"/><stop offset="1" stop-color="currentColor" stop-opacity="0.9"/></linearGradient><linearGradient id="txk-end-r" x1="214" y1="11" x2="352" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0.9"/><stop offset="0.42" stop-color="currentColor" stop-opacity="0.48"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="M8 11H146" stroke="url(#txk-end-l)" stroke-width="0.85" stroke-linecap="round"/><path d="M214 11H352" stroke="url(#txk-end-r)" stroke-width="0.85" stroke-linecap="round"/><path class="ornament-accent-stroke" d="M74 13.8H142M218 13.8H286" stroke-width="0.5" stroke-opacity="0.42" stroke-linecap="round"/><circle class="ornament-accent-fill" cx="154" cy="11" r="1.25"/><circle class="ornament-accent-fill" cx="206" cy="11" r="1.25"/><path d="M164 11L171.5 6.8L174 11L171.5 15.2Z" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.65"/><path d="M196 11L188.5 6.8L186 11L188.5 15.2Z" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.65"/><path class="ornament-diamond-outline" d="M180 3.2L187.4 11L180 18.8L172.6 11Z" stroke="currentColor" stroke-width="0.95"/><path class="ornament-accent-fill" d="M180 6.8L183.4 11L180 15.2L176.6 11Z"/></svg></div>
           <section id="tx-related" class="tx-related" hidden></section>
           <nav class="chapter-navigation" aria-label="Chuyển chương">
             <button id="reader-prev-btn" class="chapter-step" onclick="navigateReaderChapter(-1)"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg><span>Chương trước<strong id="reader-prev-title"></strong></span></button>
@@ -1151,7 +1154,8 @@
   <script defer src="source/live-icons.js"></script>
   <script defer src="source/core.js"></script>
   <script defer src="source/studio-os.js"></script>
-
+  <script defer src="source/txk-v3-enhancements.js"></script>
+  <script defer src="source/txk-v6-suite.js"></script>
 </body>
 </html>
 

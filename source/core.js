@@ -455,7 +455,8 @@
             chapters.forEach((chapter, index) => {
                 const path = String(chapter.part || '').split(/\s+›\s+/u).map(x => x.trim()).filter(Boolean);
                 let shared = 0;
-                while (shared < path.length && path[shared] === previous[shared]) shared++;
+                const normPart = s => String(s || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
+                while (shared < path.length && previous[shared] !== undefined && normPart(path[shared]) === normPart(previous[shared])) shared++;
                 stack = stack.slice(0, shared + 1);
                 for (let level = shared; level < path.length; level++) {
                     const node = { title: path[level], key: `${index}:${level}`, children: [] };
@@ -886,9 +887,11 @@
 
         function syncPermissionUI() {
             const admin = isAdminUser();
-            ['timeline-admin-btn', 'reader-admin-next-write', 'reader-admin-edit-btn'].forEach(id => {
-                byId(id).classList.toggle('hidden', !admin);
+            ['nav-publish-btn', 'timeline-admin-btn', 'reader-admin-next-write', 'reader-admin-edit-btn', 'reader-inline-edit-btn'].forEach(id => {
+                const el = byId(id);
+                if (el) el.classList.toggle('hidden', !admin);
             });
+            document.documentElement.toggleAttribute('data-txk-admin', admin);
             const label = byId('account-nav-label');
             label.textContent = admin ? 'Quản trị' : currentUser?.name?.slice(0, 13) || 'Tài khoản';
         }
@@ -1234,6 +1237,10 @@
             }
             for (const separation of source.matchAll(/\r?\n[ \t]*\r?\n(?:[ \t]*\r?\n)*/g)) {
                 addPart(offset, separation.index);
+                const newlineCount = (separation[0].match(/\n/g) || []).length;
+                if (newlineCount >= 3 && blocks.length && !blocks[blocks.length - 1].isSceneGap) {
+                    blocks.push({ start: separation.index, text: '', isPS: false, isSceneGap: true });
+                }
                 offset = separation.index + separation[0].length;
             }
             addPart(offset, source.length);
@@ -1263,13 +1270,63 @@
             return index >= 0 ? { start: index, end: index + quote.length } : null;
         }
 
+        function renderLiteraryDividerSVG(kind = 'scene', uid = 0) {
+            const p = `txk-div-${kind}-${uid}`;
+            if (kind === 'major') {
+                return `<svg class="literary-ornament-svg literary-ornament-svg--major" viewBox="0 0 360 22" fill="none" focusable="false" aria-hidden="true">`
+                    + `<defs>`
+                    + `<linearGradient id="${p}-l" x1="8" y1="11" x2="146" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="0.55" stop-color="currentColor" stop-opacity="0.52"/><stop offset="1" stop-color="currentColor" stop-opacity="0.92"/></linearGradient>`
+                    + `<linearGradient id="${p}-r" x1="214" y1="11" x2="352" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0.92"/><stop offset="0.45" stop-color="currentColor" stop-opacity="0.52"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>`
+                    + `</defs>`
+                    + `<path d="M8 11H146" stroke="url(#${p}-l)" stroke-width="0.9" stroke-linecap="round"/>`
+                    + `<path d="M214 11H352" stroke="url(#${p}-r)" stroke-width="0.9" stroke-linecap="round"/>`
+                    + `<path class="ornament-accent-stroke" d="M68 14H142M218 14H292" stroke-width="0.5" stroke-opacity="0.45" stroke-linecap="round"/>`
+                    + `<circle class="ornament-accent-fill" cx="154" cy="11" r="1.25"/>`
+                    + `<circle class="ornament-accent-fill" cx="206" cy="11" r="1.25"/>`
+                    + `<path d="M164 11C169 11 172 7.2 175.5 7.2C177.2 7.2 178.4 8.7 179.4 11C178.4 13.3 177.2 14.8 175.5 14.8C172 14.8 169 11 164 11Z" stroke="currentColor" stroke-width="0.78" stroke-opacity="0.72"/>`
+                    + `<path d="M196 11C191 11 188 7.2 184.5 7.2C182.8 7.2 181.6 8.7 180.6 11C181.6 13.3 182.8 14.8 184.5 14.8C188 14.8 191 11 196 11Z" stroke="currentColor" stroke-width="0.78" stroke-opacity="0.72"/>`
+                    + `<path class="ornament-diamond-outline" d="M180 3.4L186.6 11L180 18.6L173.4 11Z" stroke="currentColor" stroke-width="0.95"/>`
+                    + `<path class="ornament-accent-fill" d="M180 7L183.1 11L180 15L176.9 11Z"/>`
+                    + `</svg>`;
+            }
+            return `<svg class="literary-ornament-svg literary-ornament-svg--scene" viewBox="0 0 280 16" fill="none" focusable="false" aria-hidden="true">`
+                + `<defs>`
+                + `<linearGradient id="${p}-l" x1="10" y1="8" x2="118" y2="8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="0.55" stop-color="currentColor" stop-opacity="0.46"/><stop offset="1" stop-color="currentColor" stop-opacity="0.88"/></linearGradient>`
+                + `<linearGradient id="${p}-r" x1="162" y1="8" x2="270" y2="8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0.88"/><stop offset="0.45" stop-color="currentColor" stop-opacity="0.46"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient>`
+                + `</defs>`
+                + `<path d="M10 8H118" stroke="url(#${p}-l)" stroke-width="0.82" stroke-linecap="round"/>`
+                + `<path d="M162 8H270" stroke="url(#${p}-r)" stroke-width="0.82" stroke-linecap="round"/>`
+                + `<circle class="ornament-accent-fill" cx="127" cy="8" r="1.15"/>`
+                + `<circle class="ornament-accent-fill" cx="153" cy="8" r="1.15"/>`
+                + `<path class="ornament-diamond-outline" d="M140 2.6L145.4 8L140 13.4L134.6 8Z" stroke="currentColor" stroke-width="0.9"/>`
+                + `<path class="ornament-accent-fill" d="M140 5.5L142.5 8L140 10.5L137.5 8Z"/>`
+                + `</svg>`;
+        }
+
+        function classifyLiterarySeparator(text) {
+            const trimmed = (text || '').trim();
+            if (!trimmed || trimmed.length > 36) return null;
+            if (/^(?:={3,}|—{3,}|—(?:\s+—){2,}|\*{3}\s+\*{3}|[❖❦❧§](?:\s*[❖❦❧§])*)$/.test(trimmed)) return 'major';
+            if (/^(?:-{3,}|\*{3,}|_{3,}|~{3,}|–{3,}|(?:[\*\-–—•·✦✧◦]\s+){2,}[\*\-–—•·✦✧◦]|[✦✧•·]{2,}|[✦✧])$/.test(trimmed)) return 'scene';
+            return null;
+        }
+
         function renderLiteraryProseHTML(source, { formats = [], marks = [], search = null, dropCap = true } = {}) {
             if (typeof source !== 'string' || !source) return '';
             const allFormats = [...txValidFormats(formats, source), ...txMarkdownFormats(source)];
             let dropCapPlaced = !dropCap;
+            let lastWasDivider = false;
+            let dividerUid = 0;
             const blocks = proseBlocks(source);
             return blocks.map((block, blockIndex) => {
-                const { start, text, isPS } = block;
+                const { start, text, isPS, isSceneGap } = block;
+                if (isSceneGap) {
+                    const nextBlock = blocks[blockIndex + 1];
+                    const nextIsSep = nextBlock && (nextBlock.isSceneGap || classifyLiterarySeparator(nextBlock.text));
+                    if (lastWasDivider || !nextBlock || nextIsSep) return '';
+                    lastWasDivider = true;
+                    return `<div class="literary-fleuron literary-divider literary-divider--scene" role="separator" aria-hidden="true">${renderLiteraryDividerSVG('scene', ++dividerUid)}</div>`;
+                }
                 const end = start + text.length;
                 const relevant = marks.filter(range => range.end > start && range.start < end);
                 const activeSearch = search?.end > start && search.start < end ? search : null;
@@ -1279,14 +1336,19 @@
                 const content = bounds.slice(0, -1).map((edge, index) => {
                     const value = txStyledText(source.slice(edge, bounds[index + 1]), blockFormats.filter(f => edge >= f.start && edge < f.end));
                     if (activeSearch && edge >= activeSearch.start && edge < activeSearch.end) return `<mark class="reader-search-mark">${value}</mark>`;
-                    return relevant.some(range => edge >= range.start && edge < range.end) ? `<mark class="reader-highlight-mark">${value}</mark>` : value;
+                    const hlRange = relevant.find(range => edge >= range.start && edge < range.end);
+                    return hlRange ? `<mark class="reader-highlight-mark" data-hl-start="${hlRange.start}" data-hl-end="${hlRange.end}" tabindex="0" title="Chạm để bỏ tô vàng hoặc xuất ảnh">${value}</mark>` : value;
                 }).join('');
                 if (isPS) {
+                    lastWasDivider = false;
                     return `<blockquote class="author-aside literary-postscript" data-start="${start}">${content}</blockquote>`;
                 }
-                if (/^\s*(?:---|\*\*\*|___|\*\s+\*\s+\*|~{3,})\s*$/.test(text)) {
-                    return `<p class="literary-fleuron" role="separator" data-start="${start}"><span class="tx-markup-token" aria-hidden="true">${content}</span></p>`;
+                const sepKind = classifyLiterarySeparator(text);
+                if (sepKind) {
+                    lastWasDivider = true;
+                    return `<p class="literary-fleuron literary-divider literary-divider--${sepKind}" role="separator" data-start="${start}"><span class="tx-markup-token" aria-hidden="true">${content}</span>${renderLiteraryDividerSVG(sepKind, ++dividerUid)}</p>`;
                 }
+                lastWasDivider = false;
                 const heading = /^(#{2,4})[ \t]+([^\n]+)$/.exec(text);
                 if (heading) {
                     return `<p class="v9-md-heading literary-subheading" role="heading" aria-level="${heading[1].length}" data-md-prefix="${heading[1].length + 1}" data-start="${start}">${content}</p>`;
@@ -1296,7 +1358,8 @@
                 const isQuoteBlock = /^>\s+\S/.test(text) || (!dropCapPlaced && blockIndex === 0 && text.length < 220 && /^[“"«].+[”"»]$/.test(text));
                 const isDateline = !isDialogue && text.length < 96 && /^(?:Đà Nẵng|Hà Nội|Sài Gòn|TP\.?\s*HCM|Huế|Hội An|Ngày\s+\d{1,2}|Tháng\s+\d{1,2}|Mùa\s+\p{L}+|\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})\b.*[,—–:-]/iu.test(text);
                 const isVerse = !isDialogue && lines.length >= 3 && lines.length <= 16 && lines.every(l => l.trim().length > 0 && l.trim().length <= 64);
-                const canDropCap = !dropCapPlaced && !isDialogue && !isQuoteBlock && !isDateline && !isVerse && text.length >= 48 && /^\p{L}/u.test(text);
+                const isSectionLead = /^(?:CHƯƠNG|PHẦN|QUYỂN|HỒI|LỜI\s+MỞ\s+ĐẦU|NGOẠI\s+TRUYỆN|PHỤ\s+LỤC|TẬP)\b/iu.test(text) || (text.length <= 120 && text === text.toLocaleUpperCase('vi') && /\p{L}/u.test(text));
+                const canDropCap = !dropCapPlaced && !isDialogue && !isQuoteBlock && !isDateline && !isVerse && !isSectionLead && text.length >= 48 && /^\p{L}/u.test(text);
                 if (canDropCap) dropCapPlaced = true;
                 const classes = [
                     'literary-paragraph',
@@ -1857,16 +1920,19 @@
 
         function getSoundtrack(story, chapter) {
             const demo = chapter ? DEFAULT_CHAPTER_SOUNDTRACKS[chapter.id] : null;
-            if(txAudioData(chapter?.uploadedAudio)) return {url:new URL(chapter.uploadedAudio),source:{provider:'audio'},title:chapter.soundtrackTitle||'Nhạc của chương'};
+            if (txAudioData(chapter?.uploadedAudio)) {
+                return { url: new URL(chapter.uploadedAudio), source: { provider: 'audio' }, title: chapter.soundtrackTitle || 'Nhạc của chương', sourceKind: 'chapter-upload' };
+            }
+            const allowStoryFallback = !chapter || !chapter.disableStorySoundtrack;
             const tracks = [
-                [chapter?.soundtrackUrl || chapter?.soundtrack?.url, chapter?.soundtrackTitle || chapter?.soundtrack?.title],
-                [story?.soundtrackUrl || story?.soundtrack?.url, story?.soundtrackTitle || story?.soundtrack?.title],
-                [demo?.url, demo?.title]
+                [chapter?.soundtrackUrl || chapter?.soundtrack?.url, chapter?.soundtrackTitle || chapter?.soundtrack?.title, 'chapter'],
+                ...(allowStoryFallback ? [[story?.soundtrackUrl || story?.soundtrack?.url, story?.soundtrackTitle || story?.soundtrack?.title, 'story']] : []),
+                ...(allowStoryFallback ? [[demo?.url, demo?.title, 'demo']] : [])
             ];
-            for (const [address, name] of tracks) {
+            for (const [address, name, sourceKind] of tracks) {
                 const url = soundtrackURL(address);
                 const source = url && describeSoundtrack(url);
-                if (source) return { url, source, title: (typeof name === 'string' && name.trim()) || source.title || 'Nhạc nền' };
+                if (source) return { url, source, title: (typeof name === 'string' && name.trim()) || source.title || 'Nhạc nền', sourceKind };
             }
             return null;
         }
@@ -1911,7 +1977,7 @@
                 soundtrackVolumes.set(audio, volume);
                 audio.volume = 0;
                 audio.controls = true;
-                audio.loop = repeat;
+                audio.loop = repeat !== false;
                 audio.preload = 'none';
                 audio.setAttribute('aria-label', title);
                 audio.src = url.protocol === 'data:' ? txAudioPlaybackURL(url.href) : url.href;
@@ -2724,9 +2790,19 @@
             byId('chap-number').value = highest + 1;
         }
 
-        function updateWordCount() {
-            txSyncEditor();
-            byId('chap-word-count').textContent = `${wholeNumber.format(countWords(byId('chap-content').value))} từ`;
+        let txWordCountTimer = 0;
+        function updateWordCount(immediate = false) {
+            const run = () => {
+                txWordCountTimer = 0;
+                txSyncEditor();
+                const out = byId('chap-word-count');
+                const field = byId('chap-content');
+                if (out && field) out.textContent = `${wholeNumber.format(countWords(field.value))} từ`;
+                if (typeof globalThis.txkOnManuscriptChanged === 'function') globalThis.txkOnManuscriptChanged();
+            };
+            clearTimeout(txWordCountTimer);
+            if (immediate) run();
+            else txWordCountTimer = setTimeout(run, 160);
         }
 
         function editChapter(storyId, index) {
@@ -2750,6 +2826,8 @@
             byId('chap-note').value = chapter.note || '';
             byId('chap-soundtrack-title').value = chapter.soundtrackTitle || chapter.soundtrack?.title || '';
             byId('chap-soundtrack-url').value = chapter.soundtrackUrl || chapter.soundtrack?.url || '';
+            const disChk = byId('chap-disable-story-soundtrack');
+            if (disChk) disChk.checked = Boolean(chapter.disableStorySoundtrack);
             byId('chap-content').value = chapter.content;
             txLoadChapterEditor(chapter);
             identifyStudioTrack('chap', false);
@@ -2791,11 +2869,17 @@
                 showToast('Hãy dùng link tệp âm thanh, video YouTube hoặc Spotify.', 'warning');
                 return;
             }
+            const rawPart = byId('chap-part').value.trim();
+            const canonicalPart = typeof globalThis.txkCanonicalizePart === 'function'
+                ? globalThis.txkCanonicalizePart(storyById(storyId), rawPart)
+                : rawPart;
+            if (canonicalPart && canonicalPart !== rawPart) byId('chap-part').value = canonicalPart;
             const chapter = {
                 id: chapterId || newId('ch'), title, content, number: Number(byId('chap-number').value),
-                date: byId('chap-date').value || getTodayISO(), part: byId('chap-part').value.trim(),
+                date: byId('chap-date').value || getTodayISO(), part: canonicalPart,
                 note: byId('chap-note').value.trim(), soundtrackTitle: byId('chap-soundtrack-title').value.trim(), soundtrackUrl: url,
                 soundtrack: url ? { title: byId('chap-soundtrack-title').value.trim(), url } : null,
+                disableStorySoundtrack: Boolean(byId('chap-disable-story-soundtrack')?.checked),
                 formats: txValidFormats(txEditorFormats, content), musicCues: txReadCues(), uploadedAudio: txUploadedAudio,
                 chapterKind: byId('tx-chapter-kind').value
             };
@@ -4010,19 +4094,142 @@
             throw new Error('Vui lòng chọn file Word (.docx) hoặc văn bản (.txt).');
         }
 
+        function txkCanonicalizePart(story, rawPart) {
+            const clean = String(rawPart || '').trim().replace(/\s+/g, ' ');
+            if (!clean) return '';
+            const norm = s => String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
+            const existingParts = [...new Set((story?.chapters || []).map(c => String(c.part || '').trim()).filter(Boolean))];
+            if (!existingParts.length) return clean;
+            const targetNorm = norm(clean);
+            // 1. Exact case-insensitive match
+            const exact = existingParts.find(p => norm(p) === targetNorm);
+            if (exact) return exact;
+            // 2. Match by Quyển/Phần number (e.g. "Quyển 1" -> "QUYỂN 1: KHỞI NGUYÊN")
+            const volMatch = targetNorm.match(/^(quyển|phần|tập|hồi)\s*(\d+|[ivxlcdm]+)\b/iu);
+            if (volMatch) {
+                const keyPrefix = `${volMatch[1]} ${volMatch[2]}`;
+                const byPrefix = existingParts.find(p => norm(p).startsWith(keyPrefix));
+                if (byPrefix) return byPrefix;
+            }
+            // 3. Match existing casing convention (e.g., if existing parts are UPPERCASE)
+            const upperCount = existingParts.filter(p => p === p.toLocaleUpperCase('vi')).length;
+            if (upperCount >= Math.ceil(existingParts.length / 2)) return clean.toLocaleUpperCase('vi');
+            return clean;
+        }
+        globalThis.txkCanonicalizePart = txkCanonicalizePart;
+
+        function txkSmartParseWordManuscript(rawText, fileName, story) {
+            const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+            let detectedPart = '';
+            let detectedNumber = null;
+            let detectedTitle = '';
+            const consumedIndices = new Set();
+
+            const volRe = /^\s*(?:QUYỂN|PHẦN|TẬP)\s*(\d+|[IVXLCDM]+)\s*(?:[:–—.-]\s*(.+))?$/iu;
+            const chapRe = /^\s*(?:CHƯƠNG|HỒI|CH\.?)\s*(\d+)\s*(?:[:–—.-]\s*(.+))?$/iu;
+
+            let scannedNonEmpty = 0;
+            for (let i = 0; i < lines.length && scannedNonEmpty < 5; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                scannedNonEmpty++;
+
+                const vm = !detectedPart && line.length <= 110 && line.match(volRe);
+                if (vm) {
+                    detectedPart = line.replace(/\s+/g, ' ').trim();
+                    consumedIndices.add(i);
+                    continue;
+                }
+                const cm = detectedNumber === null && line.length <= 140 && line.match(chapRe);
+                if (cm) {
+                    detectedNumber = Number(cm[1]);
+                    if (cm[2] && cm[2].trim()) detectedTitle = cm[2].trim();
+                    consumedIndices.add(i);
+                    continue;
+                }
+                // If chapter number was found on previous line without title, next short line is the title
+                if (detectedNumber !== null && !detectedTitle && line.length <= 110 && !/^[-–—―“"]/.test(line)) {
+                    detectedTitle = line;
+                    consumedIndices.add(i);
+                    break;
+                }
+                break;
+            }
+
+            // Fallback to filename if title or number missing
+            const baseName = String(fileName || '').replace(/\.(docx|txt|md)$/i, '').trim();
+            if (!detectedTitle) {
+                const fm = baseName.match(chapRe);
+                if (fm) {
+                    if (detectedNumber === null) detectedNumber = Number(fm[1]);
+                    detectedTitle = (fm[2] || '').trim() || baseName;
+                } else {
+                    detectedTitle = baseName;
+                }
+            } else {
+                // Ensure any leftover "Chương X:" prefix is stripped from title
+                detectedTitle = detectedTitle.replace(/^\s*(?:CHƯƠNG|HỒI|CH\.?)\s*\d+\s*[:–—.-]?\s*/iu, '').trim() || detectedTitle;
+            }
+
+            // Match existing story's title casing convention (UPPERCASE if majority of chapters are UPPERCASE)
+            const existingTitles = (story?.chapters || []).map(c => String(c.title || '').trim()).filter(Boolean);
+            if (existingTitles.length) {
+                const upperTitles = existingTitles.filter(t => t === t.toLocaleUpperCase('vi') && /\p{L}/u.test(t)).length;
+                if (upperTitles >= Math.ceil(existingTitles.length / 2)) {
+                    detectedTitle = detectedTitle.toLocaleUpperCase('vi');
+                }
+            }
+
+            // Canonicalize part against existing story parts (or inherit latest chapter's part if omitted)
+            let canonicalPart = detectedPart ? txkCanonicalizePart(story, detectedPart) : '';
+            if (!canonicalPart && story?.chapters?.length) {
+                const lastWithPart = [...story.chapters].reverse().find(c => String(c.part || '').trim());
+                if (lastWithPart) canonicalPart = lastWithPart.part.trim();
+            }
+
+            // Build cleaned body prose (strip consumed header lines & leading blank lines)
+            const bodyLines = lines.filter((_, idx) => !consumedIndices.has(idx));
+            while (bodyLines.length && !bodyLines[0].trim()) bodyLines.shift();
+            const cleanedBody = bodyLines.join('\n').trim();
+
+            return {
+                part: canonicalPart,
+                number: detectedNumber,
+                title: detectedTitle,
+                body: cleanedBody || String(rawText || '').trim(),
+                strippedHeaders: consumedIndices.size
+            };
+        }
+        globalThis.txkSmartParseWordManuscript = txkSmartParseWordManuscript;
+
         async function loadSingleWordIntoChapterTextarea(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
             try {
                 const source = await readManuscriptFile(file);
                 const rawText = source.text;
-                document.getElementById('chap-content').value = rawText;
-                const draft = {content:rawText}; txAttachFormats([draft],source.hints.txParagraphs || []); txEditorFormats=draft.formats||[]; txEditorText=rawText;
-                if (!document.getElementById('chap-title').value.trim()) {
-                    document.getElementById('chap-title').value = file.name.replace(/\.(docx|txt|md)$/i, '');
-                }
-                updateWordCount();
-                showToast(`Đã nạp ${countWords(rawText).toLocaleString('vi-VN')} chữ từ "${file.name}" vào khung soạn thảo!`, 'success');
+                const storyId = byId('chap-story-select')?.value;
+                const story = storyById(storyId);
+                const parsed = txkSmartParseWordManuscript(rawText, file.name, story);
+
+                byId('chap-content').value = parsed.body;
+                const draft = { content: parsed.body };
+                txAttachFormats([draft], source.hints.txParagraphs || []);
+                txEditorFormats = draft.formats || [];
+                txEditorText = parsed.body;
+
+                if (parsed.title) byId('chap-title').value = parsed.title;
+                if (parsed.number !== null && Number.isFinite(parsed.number)) byId('chap-number').value = parsed.number;
+                if (parsed.part) byId('chap-part').value = parsed.part;
+
+                updateWordCount(true);
+                if (typeof globalThis.txkOnManuscriptLoaded === 'function') globalThis.txkOnManuscriptLoaded(parsed);
+                const summaryBits = [
+                    `${countWords(parsed.body).toLocaleString('vi-VN')} chữ`,
+                    parsed.number !== null ? `Chương ${parsed.number}` : null,
+                    parsed.part ? parsed.part : null
+                ].filter(Boolean).join(' · ');
+                showToast(`Đã tự tách bản thảo thông minh: ${summaryBits}`, 'success');
             } catch (err) {
                 showToast(err.message || 'Không thể đọc file Word.', 'warning');
             }
@@ -5031,4 +5238,124 @@ function initEditorialControls() {
 
         startApplication().catch(error => { console.error('Khởi động Thanh Xuân Ký:', error); showToast('Không khởi động được thư viện. Hãy tải lại trang.', 'warning'); });
 
-  
+        // =========================================================================
+        // TXK V3 ENHANCEMENT BRIDGE (Reader Inline Edit, Highlight Popover, Companion, Smart Cues)
+        // =========================================================================
+        globalThis.txkIsAdmin = () => isAdminUser();
+        globalThis.txkNavigateReaderChapter = delta => navigateReaderChapter(delta);
+        globalThis.txkGetReaderState = () => ({
+            story: readerStory || null,
+            chapter: readerChapter || null,
+            index: typeof readerIndex === 'number' ? readerIndex : -1,
+            isAdmin: isAdminUser(),
+            highlights: Array.isArray(highlights) ? highlights : [],
+            cast: readerStory ? castForStory(readerStory) : null,
+            track: readerStory && readerChapter ? getSoundtrack(readerStory, readerChapter) : null
+        });
+
+        globalThis.txkRemoveHighlightRange = function txkRemoveHighlightRange(start, end) {
+            if (!readerStory || !readerChapter) return false;
+            const s = Number(start), e = Number(end);
+            const next = highlights.filter(entry => !(isChapterEntry(entry, readerStory, readerChapter, readerIndex) && Number(entry.start) === s && Number(entry.end) === e));
+            if (next.length === highlights.length) return false;
+            if (!saveReaderList(HIGHLIGHTS_KEY, next)) return false;
+            highlights = next;
+            const area = byId('reader-scroll-area');
+            const y = area ? area.scrollTop : 0;
+            renderReaderBody();
+            if (area) area.scrollTop = y;
+            updateBookmarkBadges();
+            showToast('Đã bỏ tô vàng đoạn trích.');
+            return true;
+        };
+
+        globalThis.txkOpenQuoteCardText = function txkOpenQuoteCardText(text) {
+            if (!text || !readerStory || !readerChapter) return;
+            currentSelection = { text: String(text).trim(), start: 0, end: 0 };
+            createQuoteCardFromSelection();
+        };
+
+        globalThis.txkSaveInlineReaderEdit = async function txkSaveInlineReaderEdit(newContent, newTitle) {
+            if (!isAdminUser()) {
+                showToast('Cần đăng nhập Quản trị để lưu chỉnh sửa trực tiếp.', 'warning');
+                return false;
+            }
+            if (!readerStory || !readerChapter) return false;
+            const cleanContent = String(newContent || '').replace(/\r\n/g, '\n').trim();
+            const cleanTitle = String(newTitle || readerChapter.title || '').trim();
+            if (!cleanContent || !cleanTitle) {
+                showToast('Tiêu đề và nội dung chương không được để trống.', 'warning');
+                return false;
+            }
+            const targetStoryId = readerStory.id;
+            const targetChapterId = readerChapter.id;
+            const saved = await changeLibrary(library => {
+                const st = storyById(targetStoryId, library);
+                if (!st) throw new Error('Không tìm thấy tác phẩm.');
+                const idx = chapterIndexById(st, targetChapterId);
+                if (idx < 0) throw new Error('Không tìm thấy chương đang đọc.');
+                st.chapters[idx] = {
+                    ...st.chapters[idx],
+                    title: cleanTitle,
+                    content: cleanContent,
+                    formats: txValidFormats(st.chapters[idx].formats || [], cleanContent)
+                };
+                return library;
+            });
+            if (!saved) return false;
+            readerStory = storyById(targetStoryId) || readerStory;
+            const updatedIdx = chapterIndexById(readerStory, targetChapterId);
+            if (updatedIdx >= 0) {
+                readerIndex = updatedIdx;
+                readerChapter = readerStory.chapters[updatedIdx];
+            }
+            const area = byId('reader-scroll-area');
+            const y = area ? area.scrollTop : 0;
+            const heading = byId('reader-chapter-heading');
+            if (heading) heading.textContent = readerChapter.title;
+            const titleEl = byId('reader-main-title');
+            if (titleEl) titleEl.textContent = readerChapter.title;
+            renderReaderBody();
+            if (area) area.scrollTop = y;
+            showToast('Đã lưu chỉnh sửa trực tiếp trên trình đọc!', 'success');
+            return true;
+        };
+
+        globalThis.txkClearStoryDefaultSoundtrack = async function txkClearStoryDefaultSoundtrack(storyId) {
+            if (!isAdminUser()) return false;
+            const stId = storyId || byId('chap-story-select')?.value || readerStory?.id;
+            if (!stId) return false;
+            const saved = await changeLibrary(library => {
+                const st = storyById(stId, library);
+                if (!st) throw new Error('Không tìm thấy tác phẩm.');
+                st.soundtrackUrl = '';
+                st.soundtrackTitle = '';
+                st.soundtrack = null;
+                return library;
+            });
+            if (saved) showToast('Đã gỡ nhạc nền mặc định của tác phẩm — các chương sẽ chỉ phát nhạc riêng.', 'success');
+            return Boolean(saved);
+        };
+
+        globalThis.txkAddSuggestedCue = function txkAddSuggestedCue({ anchor, title, volume = 0.65 }) {
+            if (!anchor) return false;
+            txCueDraft = txReadCues();
+            if (txCueDraft.some(c => c.anchor === anchor)) {
+                showToast('Đoạn này đã được gắn mốc nhạc rồi.', 'info');
+                return false;
+            }
+            txCueDraft.push({
+                id: newId('cue'),
+                title: title || `Mốc ${txCueDraft.length + 1}`,
+                anchor,
+                url: '',
+                mode: 'auto',
+                volume,
+                start: 0,
+                duration: 0
+            });
+            txRenderCueEditor();
+            showToast(`Đã gắn mốc "${title || 'Mốc mới'}" vào câu neo!`, 'success');
+            return true;
+        };
+

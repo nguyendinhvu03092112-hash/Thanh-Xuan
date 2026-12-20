@@ -120,7 +120,7 @@ let txkNoiseBuffers = null;
 let txkFreqData = null;
 let txkMasterMuted = false;
 let txkMiniExpanded = false;
-let txkMiniRepeat = false;
+let txkMiniRepeat = true;
 let txkVisualFrame = 0;
 const connectedMediaElements = new WeakSet();
 let activeForegroundState = {
@@ -1035,21 +1035,32 @@ function syncMiniPlayerUI() {
     }
 }
 
-function drawSpectrumCanvas() {
+let _txkLastSpecMs = 0;
+let _txkLastClockSec = -1;
+function drawSpectrumCanvas(now = performance.now()) {
     txkVisualFrame = 0;
+    const isPlaying = (ambienceEnabled || activeForegroundState.playing) && !txkMasterMuted && !document.hidden;
+    if (isPlaying && now - _txkLastSpecMs < 42) {
+        if (!motionPreference.matches) txkVisualFrame = requestAnimationFrame(drawSpectrumCanvas);
+        return;
+    }
+    _txkLastSpecMs = now;
     const canvas = byId('txk-audio-spectrum');
     const root = byId('txk-mini-player');
-    const isPlaying = (ambienceEnabled || activeForegroundState.playing) && !txkMasterMuted && !document.hidden;
 
     const audioEl = currentMiniPlayerAudio();
     if (audioEl && !audioEl.paused && root && !root.hidden) {
-        const seekInput = byId('txk-mp-seek');
-        const timeEl = byId('txk-mp-time');
-        if (seekInput && timeEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
-            if (!seekInput.matches(':active')) {
-                seekInput.value = String(Math.round((audioEl.currentTime / audioEl.duration) * 1000));
+        const sec = Math.floor(audioEl.currentTime);
+        if (sec !== _txkLastClockSec) {
+            _txkLastClockSec = sec;
+            const seekInput = byId('txk-mp-seek');
+            const timeEl = byId('txk-mp-time');
+            if (seekInput && timeEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+                if (!seekInput.matches(':active')) {
+                    seekInput.value = String(Math.round((audioEl.currentTime / audioEl.duration) * 1000));
+                }
+                timeEl.textContent = `${formatAudioClock(audioEl.currentTime)} / ${formatAudioClock(audioEl.duration)}`;
             }
-            timeEl.textContent = `${formatAudioClock(audioEl.currentTime)} / ${formatAudioClock(audioEl.duration)}`;
         }
     }
 

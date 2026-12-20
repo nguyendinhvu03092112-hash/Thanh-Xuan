@@ -174,7 +174,7 @@ function initOpticalMaterials() {
     sheet.setAttribute('aria-hidden', 'true');
     const defs = document.createElementNS(ns, 'defs');
     sheet.append(defs);
-    const enableMaps = finePointer.matches && CSS.supports('backdrop-filter', 'url(#glass-test)') && (navigator.deviceMemory ?? 4) >= 4;
+    const enableMaps = false; // V4 Zero-Lag: pure-GPU Adaptive Liquid Glass replaces CPU feDisplacementMap
     if (enableMaps) document.body.append(sheet);
     const maps = new Map();
     const queue = new Set();
@@ -261,7 +261,8 @@ function initOpticalMaterials() {
         if (previous) previous.node.replaceWith(filter);
         else defs.append(filter);
         maps.set(element, { key, node: filter });
-        element.style.setProperty('--refraction-map', `url(#${id})`);
+        // V3 Zero-Lag: avoid SVG feDisplacementMap inside backdrop-filter (forces CPU rasterization on Chromium)
+        element.style.removeProperty('--refraction-map');
         element.dataset.opticalMap = id;
     }
     function resize(entries) {
