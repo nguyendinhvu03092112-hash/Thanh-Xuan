@@ -959,21 +959,27 @@
     nav.addEventListener('pointerup', finishScrub);
     nav.addEventListener('pointercancel', finishScrub);
 
-    // Auto-slim on downward scroll (Apple Music / Contacts feel)
+    // Auto-slim on downward scroll (V10.2 zero-lag: only mutate DOM when state actually changes)
     let lastY = window.scrollY || 0;
+    let isSlim = false;
     window.addEventListener('scroll', () => {
       if (window.innerWidth > 800) {
-        nav.classList.remove('is-slim');
-        document.documentElement.style.setProperty('--txk-tabbar-h', '54px');
+        if (isSlim) {
+          isSlim = false;
+          nav.classList.remove('is-slim');
+          document.documentElement.style.setProperty('--txk-tabbar-h', '54px');
+        }
         return;
       }
       const y = window.scrollY || 0;
       const dy = y - lastY;
       lastY = y;
-      if (dy > 14 && y > 130) {
+      if (!isSlim && dy > 14 && y > 130) {
+        isSlim = true;
         nav.classList.add('is-slim');
         document.documentElement.style.setProperty('--txk-tabbar-h', '42px');
-      } else if (dy < -10 || y < 80) {
+      } else if (isSlim && (dy < -10 || y < 80)) {
+        isSlim = false;
         nav.classList.remove('is-slim');
         document.documentElement.style.setProperty('--txk-tabbar-h', '54px');
       }
@@ -1140,15 +1146,7 @@
   // 11. SCROLL GUARD, STUDIO QUICK-TOOLS, KEYBOARD SHORTCUTS & BOOTSTRAP
   // ==========================================================================
   let scrollGuardTimer = 0;
-  function markScrolling() {
-    if (!document.documentElement.classList.contains('txk-is-scrolling')) {
-      document.documentElement.classList.add('txk-is-scrolling');
-    }
-    clearTimeout(scrollGuardTimer);
-    scrollGuardTimer = setTimeout(() => {
-      document.documentElement.classList.remove('txk-is-scrolling');
-    }, 120);
-  }
+  function markScrolling() { /* V10.2 zero-lag: avoid toggling class on <html> during scroll */ }
   window.addEventListener('scroll', markScrolling, { passive: true });
   document.addEventListener('scroll', e => {
     if (e.target && e.target.id === 'reader-scroll-area') {
