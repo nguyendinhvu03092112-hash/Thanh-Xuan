@@ -339,6 +339,7 @@
             const top = topModalId();
             byId('page-surface').inert = Boolean(top);
             document.documentElement.classList.toggle('has-modal', Boolean(top));
+            document.documentElement.classList.toggle('v9-reader-open', modalStack.some(record => record.id === 'reader-modal'));
             document.querySelectorAll('.spatial-modal').forEach(element => {
                 const index = modalStack.findIndex(item => item.id === element.id);
                 element.inert = top !== element.id;
@@ -347,6 +348,7 @@
                 if (index !== -1) element.style.zIndex = 70 + index * 5;
             });
             syncOceanRendering();
+            window.dispatchEvent(new CustomEvent('txk:modal-change', { detail: top }));
         }
 
         function openModal(id) {
@@ -1062,6 +1064,7 @@
             reader.toggleAttribute('data-theme-bridge',changed && crossNight);
             reader.classList.remove(...readerThemes.map(value => `reader-theme-${value}`));
             reader.classList.add(`reader-theme-${readerPrefs.theme}`);
+            document.documentElement.classList.toggle('v9-reader-night', next === 'midnight');
             document.querySelectorAll('[data-reader-theme]').forEach(button => {
                 button.setAttribute('aria-pressed', String(button.dataset.readerTheme === readerPrefs.theme));
             });
@@ -1125,15 +1128,24 @@
             const trigger = byId('reader-settings-trigger');
             const open = typeof force === 'boolean' ? force : !panel.classList.contains('is-open');
             if (open) {
+                globalThis.txkCloseCompanion?.(false);
                 toggleReaderTOC(false, false);
                 stopAutoScroll();
                 showReaderToolbar();
             }
             if (!open && panel.contains(document.activeElement)) trigger.focus({ preventScroll: true });
             panel.classList.toggle('is-open', open);
+            syncReaderPanelState();
             panel.inert = !open;
             trigger.setAttribute('aria-expanded', String(open));
             if (open) panel.querySelector('button').focus({ preventScroll: true });
+        }
+
+        function syncReaderPanelState() {
+            document.documentElement.classList.toggle('reader-panel-open',
+                byId('reader-settings-panel').classList.contains('is-open') ||
+                byId('reader-toc-drawer').classList.contains('is-open') ||
+                byId('txk-companion-drawer')?.hidden === false);
         }
 
         function toggleReaderTOC(force, restoreFocus = true) {
@@ -1144,6 +1156,7 @@
             const open = typeof force === 'boolean' ? force : !wasOpen;
             if (open === wasOpen) return;
             if (open) {
+                globalThis.txkCloseCompanion?.(false);
                 toggleReaderSettings(false);
                 stopAutoScroll();
                 showReaderToolbar();
@@ -1152,6 +1165,7 @@
                 renderReaderTOC();
             }
             drawer.classList.toggle('is-open', open);
+            syncReaderPanelState();
             backdrop.classList.toggle('is-open', open);
             byId('reader-modal').classList.toggle('has-toc-open', open);
             drawer.inert = !open;
@@ -1312,7 +1326,7 @@
             return null;
         }
 
-        function renderLiteraryProseHTML(source, { formats = [], marks = [], search = null, dropCap = true } = {}) {
+        function renderLiteraryProseHTML(source, { formats = [], marks = [], search = null, dropCap = true, adaptiveInk = false } = {}) {
             if (typeof source !== 'string' || !source) return '';
             const allFormats = [...txValidFormats(formats, source), ...txMarkdownFormats(source)];
             let dropCapPlaced = !dropCap;
@@ -1335,7 +1349,7 @@
                 const allRanges = [...relevant, ...(activeSearch ? [activeSearch] : []), ...blockFormats];
                 const bounds = [...new Set([start, end, ...allRanges.flatMap(range => [Math.max(start, range.start), Math.min(end, range.end)])])].sort((a, b) => a - b);
                 const content = bounds.slice(0, -1).map((edge, index) => {
-                    const value = txStyledText(source.slice(edge, bounds[index + 1]), blockFormats.filter(f => edge >= f.start && edge < f.end));
+                    const value = txStyledText(source.slice(edge, bounds[index + 1]), blockFormats.filter(f => edge >= f.start && edge < f.end), adaptiveInk);
                     if (activeSearch && edge >= activeSearch.start && edge < activeSearch.end) return `<mark class="reader-search-mark">${value}</mark>`;
                     const hlRange = relevant.find(range => edge >= range.start && edge < range.end);
                     return hlRange ? `<mark class="reader-highlight-mark" data-hl-start="${hlRange.start}" data-hl-end="${hlRange.end}" tabindex="0" title="Chạm để bỏ tô vàng hoặc xuất ảnh">${value}</mark>` : value;
@@ -1401,7 +1415,8 @@
                 formats: readerChapter.formats,
                 marks,
                 search: readerSearch,
-                dropCap: true
+                dropCap: true,
+                adaptiveInk: true
             });
             finalizeLiteraryProseDOM(root);
             txRenderReaderExtras();
@@ -1469,7 +1484,8 @@
             if (byId('reader-running-work')) byId('reader-running-work').textContent = readerStory.title;
             if (byId('reader-running-chapter')) byId('reader-running-chapter').textContent = `${chapterLabel(chapter)} · ${chapter.title}`;
             byId('reader-part-label').textContent = chapter.part || '';
-            byId('reader-meta-pill').textContent = [chapterLabel(chapter), formatDateVN(chapter.date), `${wholeNumber.format(metric.words)} từ`, `${metric.minutes} phút`].filter(Boolean).join(' · ');
+            byId('reader-chapter-label').textContent = chapterLabel(chapter);
+            byId('reader-meta-pill').textContent = [formatDateVN(chapter.date), `${wholeNumber.format(metric.words)} từ`, `${metric.minutes} phút`].filter(Boolean).join(' · ');
             const heading = byId('reader-main-title');
             if (titleChanged) heading.textContent = chapter.title;
             byId('reader-author-note').textContent = chapter.note || '';
@@ -1481,6 +1497,7 @@
             }
             renderReaderTOC(tocQuery);
             updateReaderBookmark();
+            if (titleChanged || contentChanged) window.dispatchEvent(new Event('txk:reader-chapter'));
             return heading;
         }
 
@@ -1588,6 +1605,7 @@
             byId('reader-topbar').classList.remove('toolbar-hidden');
         }
 
+        let lastCompletedReaderChapter;
         function updateReadingProgress() {
             if (!readerChapter) return;
             const area = byId('reader-scroll-area');
@@ -1598,9 +1616,17 @@
             if (running) {
                 running.classList.toggle('is-visible', area.scrollTop > 430);
                 const pct = byId('reader-running-pct');
-                if (pct) pct.textContent = `${Math.round(fraction * 100)}%`;
+                const label = `${Math.round(fraction * 100)}%`;
+                if (pct && pct.textContent !== label) pct.textContent = label;
             }
-            if(range>0&&fraction>=.97&&!readLocal('tx8_completed',{})[readerChapter.id]){const done=readLocal('tx8_completed',{});done[readerChapter.id]=Date.now();writeLocal('tx8_completed',done);} 
+            if (range > 0 && fraction >= .97 && lastCompletedReaderChapter !== readerChapter.id) {
+                lastCompletedReaderChapter = readerChapter.id;
+                const completed = readLocal('tx8_completed', {});
+                if (!completed[readerChapter.id]) {
+                    completed[readerChapter.id] = Date.now();
+                    writeLocal('tx8_completed', completed);
+                }
+            }
         }
 
         function onReaderScroll() {
@@ -1622,7 +1648,7 @@
                 lastReaderScroll = current;
                 clearTimeout(resumeTimer);
                 resumeTimer = setTimeout(persistResume, 260);
-                if (currentSelection) refreshSelectionPopover();
+                if (currentSelection) scheduleSelection();
             });
         }
 
@@ -1730,51 +1756,78 @@
             if (readerChapter) renderChapterNotes();
         }
 
-        function clearReaderSelection() {
-            currentSelection = null;
+        let selectingReaderText = false;
+
+        function closeSelectionActions() {
+            byId('selection-more').setAttribute('aria-expanded', 'false');
+            byId('selection-actions').hidden = true;
+        }
+
+        function hideSelectionPopover() {
             const popover = byId('selection-popover');
             popover.classList.remove('is-open');
             popover.inert = true;
+            closeSelectionActions();
+        }
+
+        function clearReaderSelection() {
+            currentSelection = null;
+            selectingReaderText = false;
+            hideSelectionPopover();
             const selection = window.getSelection();
-            const body = byId('reader-body');
-            if (selection?.anchorNode && body.contains(selection.anchorNode)) selection.removeAllRanges();
+            if (selection?.anchorNode && byId('reader-body').contains(selection.anchorNode)) selection.removeAllRanges();
         }
 
         function refreshSelectionPopover() {
-            const popover = byId('selection-popover');
-            const body = byId('reader-body');
+            const popover = byId('selection-popover'), body = byId('reader-body');
             const selection = window.getSelection();
             const range = selection && !selection.isCollapsed && selection.rangeCount ? selection.getRangeAt(0) : null;
-            if (topModalId() !== 'reader-modal' || !range || !body.contains(range.startContainer) || !body.contains(range.endContainer)) {
-                if (!popover.contains(document.activeElement)) {
-                    currentSelection = null;
-                    popover.classList.remove('is-open');
-                    popover.inert = true;
-                }
+            if (selectingReaderText || topModalId() !== 'reader-modal' ||
+                document.documentElement.classList.contains('reader-panel-open') ||
+                byId('reader-modal').classList.contains('txk-in-place-editing')) {
+                hideSelectionPopover();
                 return;
             }
-            const blocks = [...body.querySelectorAll('[data-start]')].filter(node => node.getClientRects().length && range.intersectsNode(node));
-            const text = selection.toString().trim();
-            if (!text || !blocks.length) return;
-            const offsetAt = (block, node, offset, atStart) => {
-                if (!block.contains(node)) return Number(block.dataset.start) + (atStart ? 0 : block.textContent.length);
-                const count = document.createRange();
-                count.selectNodeContents(block);
-                count.setEnd(node, offset);
-                return Number(block.dataset.start) + count.toString().length;
+            const blockAt = node => (node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement)?.closest('[data-start]');
+            const startBlock = range && blockAt(range.startContainer), endBlock = range && blockAt(range.endContainer);
+            if (!startBlock || !endBlock || !body.contains(startBlock) || !body.contains(endBlock)) {
+                if (!popover.contains(document.activeElement)) { currentSelection = null; hideSelectionPopover(); }
+                return;
+            }
+            const offsetAt = (block, node, offset) => {
+                const prefix = document.createRange();
+                prefix.selectNodeContents(block);
+                prefix.setEnd(node, offset);
+                return Number(block.dataset.start) + prefix.toString().length;
             };
-            const start = offsetAt(blocks[0], range.startContainer, range.startOffset, true);
-            const end = offsetAt(blocks.at(-1), range.endContainer, range.endOffset, false);
+            const start = offsetAt(startBlock, range.startContainer, range.startOffset);
+            const end = offsetAt(endBlock, range.endContainer, range.endOffset);
+            const text = selection.toString().trim();
+            if (!text) { hideSelectionPopover(); return; }
+            if (currentSelection?.start !== start || currentSelection?.end !== end) closeSelectionActions();
             currentSelection = { start, end, text };
-            const area = byId('reader-scroll-area').getBoundingClientRect();
-            const rects = [...range.getClientRects()].filter(rect => rect.height > 0 && rect.bottom > area.top + 28 && rect.top < area.bottom - 22);
-            if (!rects.length) { popover.classList.remove('is-open'); popover.inert = true; return; }
-            const rect = rects[0];
-            const right = Math.min(area.right, innerWidth);
-            const left = Math.max(8, Math.min(right - popover.offsetWidth - 8, rect.left + rect.width / 2 - popover.offsetWidth / 2));
-            const top = rect.top >= 112 ? rect.top - popover.offsetHeight - 10 : Math.min(area.bottom - popover.offsetHeight - 8, rects.at(-1).bottom + 12);
-            popover.style.left = `${left}px`;
-            popover.style.top = `${top}px`;
+
+            const viewport = window.visualViewport;
+            const viewportTop = viewport?.offsetTop ?? 0;
+            const viewportBottom = viewportTop + (viewport?.height ?? innerHeight);
+            const viewportLeft = (viewport?.offsetLeft ?? 0) + 8;
+            const viewportRight = viewportLeft - 16 + (viewport?.width ?? innerWidth);
+            const toolbar = byId('reader-topbar');
+            const topLimit = Math.max(viewportTop + 8, toolbar.classList.contains('toolbar-hidden') ? 20 : toolbar.getBoundingClientRect().bottom + 6);
+            const rects = Array.from(range.getClientRects()).filter(rect => rect.width && rect.height && rect.bottom > topLimit && rect.top < viewportBottom - 8);
+            if (!rects.length) { hideSelectionPopover(); return; }
+
+            const { width, height } = popover.getBoundingClientRect();
+            const first = rects[0], last = rects.at(-1);
+            const above = first.top - height - 8;
+            const below = last.bottom + 10;
+            const useAbove = above >= topLimit && (!finePointer.matches ? below + height > viewportBottom - 12 : true);
+            const anchor = useAbove ? first : last;
+            const x = Math.round(Math.max(viewportLeft, Math.min(viewportRight - width, anchor.left + (anchor.width - width) / 2)));
+            const y = Math.round(Math.max(topLimit, Math.min(viewportBottom - height - 12, useAbove ? above : below)));
+            const placement = `translate(${x}px, ${y}px)`;
+            if (popover.style.transform !== placement) popover.style.transform = placement;
+            popover.toggleAttribute('data-menu-above', y + height + 104 > viewportBottom);
             popover.inert = false;
             popover.classList.add('is-open');
         }
@@ -1954,9 +2007,10 @@
                 soundtrackFades.delete(audio);
                 complete();
             };
-            if (document.hidden || from === volume) { finish(); return; }
+            if (document.hidden || from === volume || duration <= 0) { finish(); return; }
             const animate = now => {
-                const progress = Math.min(1, (now - start) / duration);
+                // A frame queued while the current frame runs can carry an earlier timestamp.
+                const progress = Math.max(0, Math.min(1, (now - start) / duration));
                 if (progress === 1) { finish(); return; }
                 audio.volume = from + (volume - from) * (progress * (2 - progress));
                 frame = requestAnimationFrame(animate);
@@ -2673,22 +2727,29 @@
             switchStudioTab(tab);
         }
 
+        let studioStoryOptions = '';
         function syncStudioStorySelects(preselect) {
+            const fingerprint = JSON.stringify(stories.map(story => [story.id, story.title]));
+            const changed = fingerprint !== studioStoryOptions;
+            studioStoryOptions = fingerprint;
             for (const id of ['manage-story-select', 'chap-story-select', 'word-target-story-select']) {
                 const select = byId(id);
                 const current = storyById(preselect) ? preselect : select.value;
-                select.replaceChildren(...stories.map(story => new Option(story.title, story.id)));
-                select.value = storyById(current) ? current : stories[0]?.id || '';
+                if (changed) select.replaceChildren(...stories.map(story => new Option(story.title, story.id)));
+                const next = storyById(current) ? current : stories[0]?.id || '';
+                if (select.value !== next) select.value = next;
             }
-            const storyEditor = byId('studio-story-edit-select');
-            const selectedStory = storyEditor.value;
-            storyEditor.replaceChildren(new Option('Tạo tác phẩm mới', ''), ...stories.map(story => new Option(story.title, story.id)));
-            storyEditor.value = storyById(selectedStory) ? selectedStory : '';
-            const existingMode = document.querySelector('input[name="word-target-mode"][value="existing"]');
-            existingMode.disabled = !stories.length;
-            if (!stories.length) document.querySelector('input[name="word-target-mode"][value="new"]').checked = true;
-            toggleWordTargetMode();
-            renderStudioManagement();
+            if (changed) {
+                const editor = byId('studio-story-edit-select');
+                const selected = editor.value;
+                editor.replaceChildren(new Option('Tạo tác phẩm mới', ''), ...stories.map(story => new Option(story.title, story.id)));
+                editor.value = storyById(selected) ? selected : '';
+                const existing = document.querySelector('input[name="word-target-mode"][value="existing"]');
+                existing.disabled = !stories.length;
+                if (!stories.length) document.querySelector('input[name="word-target-mode"][value="new"]').checked = true;
+                toggleWordTargetMode();
+            }
+            if (!byId('panel-studio-manage').classList.contains('hidden')) renderStudioManagement();
         }
 
         function switchStudioTab(tab) {
@@ -3215,10 +3276,10 @@
                 return { ...row, kind: 'chapter', chapterKind: isOpening ? 'normal' : 'extra', number: isOpening ? 0 : ordinal?.number,
                     sourceLabel: label + (ordinal ? ` ${ordinal.number}` : ''), title: (ordinal?.rest || tail.replace(/^[:：–—-]\s*/u, '')) || label };
             }
-            const part = value.match(/^(phần|phan|quyển|quyen|hồi|hoi|tập|tap|part|volume|book)\s+(.+)$/iu);
+            const part = value.match(/^(phần|phan|quyển|quyen|hồi|hoi|tập|tap|bộ|bo|arc|part|volume|book)\s+(.+)$/iu);
             if (part) {
                 const ordinal = manuscriptOrdinal(part[2]);
-                if (ordinal && explicit(part[2], ordinal) || strongHeading && (ordinal || /[:：–—]/u.test(part[2]))) {
+                if ((ordinal && explicit(part[2], ordinal)) || ordinal || strongHeading && /[:：–—-]/u.test(part[2])) {
                     const kind = foldText(part[1]);
                     const depth = /^(quyen|volume|book)$/u.test(kind) ? 0 : /^(tap)$/u.test(kind) ? 1 : /^(phan|part)$/u.test(kind) ? 2 : 3;
                     return { ...row, kind: 'part', depth, title: value };
@@ -3292,29 +3353,40 @@
             const tocAt = rows.findIndex(row => /^(?:muc luc|table of contents|contents)\s*:?\s*$/u.test(foldText(row.value)));
             const hasText = (from, to) => rows.slice(from, to).some(row =>
                 row.value && !/^(?:[-*_=~•·\s]{3,}|[.·]{2,}\s*\d+)\s*$/u.test(row.value));
-            let starts = hard;
+            const structuralRows = new Set(candidates.map(candidate => candidate.index));
+            const hasProse = (from, to) => rows.slice(from, to).some(row =>
+                row.value.length >= 12 && !structuralRows.has(row.index) &&
+                !/\.{3,}\s*\d+\s*$/u.test(row.value));
+            const hasBody = (candidate, index, outline) => hasProse(candidate.index + 1, outline[index + 1]?.index ?? rows.length);
+            const firstVolume = parts[0];
+            const lowerStyles = firstVolume?.level
+                ? styled.filter(candidate => candidate.index > firstVolume.index && candidate.level > firstVolume.level)
+                : styled;
+            const chapterStyles = lowerStyles.length ? lowerStyles : styled;
+            const sortedOutline = [...hard, ...chapterStyles, ...parts].sort((a, b) => a.index - b.index);
+            const validStyles = sortedOutline.filter((candidate, index) =>
+                candidate.kind === 'style' && candidate.index !== tocAt && hasBody(candidate, index, sortedOutline));
+            const explicitStyles = new Set(hard.filter(candidate => candidate.level && candidate.number !== 0)
+                .map(candidate => candidate.level));
+            let starts;
             if (hard.length) {
-                starts = hard; // Word Heading 1/3 may also be a date or a subsection, never a new chapter here.
+                starts = [...hard, ...validStyles.filter(candidate => explicitStyles.size === 1 &&
+                    explicitStyles.has(candidate.level) && candidate.index >= hard[0].index)];
             } else {
-                const level = styled.reduce((minimum, candidate) => Math.min(minimum, candidate.level), Infinity);
-                let styleHeadings = styled.filter(candidate => candidate.level === level);
-                const nested = styled.filter(candidate => candidate.level === level + 1);
-                if (styleHeadings.length === 1 && nested.length >= 2 && !styleHeadings[0].word
-                    && styleHeadings[0].index === rows.findIndex(row => row.value)
-                    && !hasText(styleHeadings[0].index + 1, nested[0].index)) styleHeadings = nested;
+                const level = validStyles.reduce((min, candidate) => Math.min(min, candidate.level), Infinity);
+                const styleHeadings = validStyles.filter(candidate => candidate.level === level);
                 const generic = candidates.filter(candidate => candidate.kind === 'numbered' || candidate.kind === 'caps')
-                    .filter(candidate => !rows[candidate.index - 1]?.value || !rows[candidate.index + 1]?.value);
-                const plausible = generic.filter((candidate, index) =>
-                    rows.slice(candidate.index + 1, generic[index + 1]?.index ?? rows.length)
-                        .some(row => (row.value.length >= 21 || /[.!?…]$/u.test(row.value)) && !readManuscriptHeading(row)));
-                starts = parts.length ? parts
-                    : styleHeadings.length ? styleHeadings : (plausible.length >= 2 ? plausible : []);
+                    .filter(candidate => !rows[candidate.index - 1]?.value && !rows[candidate.index + 1]?.value);
+                const plausible = generic.filter(hasBody);
+                starts = styleHeadings.length ? styleHeadings
+                    : plausible.length >= 2 ? plausible : parts;
             }
+            starts.sort((a, b) => a.index - b.index);
 
             // Bỏ vai trò tiêu đề của các dòng mục lục trùng nhau. Bản văn gốc vẫn nằm trong phần mở đầu.
             if (tocAt >= 0 && tocAt < 32 && starts.length > 1) {
                 const firstBody = starts.findIndex((candidate, index) => candidate.index > tocAt
-                    && hasText(candidate.index + 1, starts[index + 1]?.index ?? rows.length));
+                    && hasBody(candidate, index, starts));
                 if (firstBody > 0) {
                     const keyOf = candidate => `${candidate.number ?? ''}|${foldText(candidate.title)}`;
                     const bodyKeys = new Set(starts.slice(firstBody).map(keyOf));
@@ -3340,8 +3412,8 @@
             const skipRows = new Set([...metadata.consumed, ...partAt.keys()]);
             const contentFrom = (from, to) => rows.slice(from, to).filter(row => !skipRows.has(row.index)).map(row => row.raw).join('\n').trim();
             const chapters = [];
-            const addChapter = (title, content, number, part = '', chapterKind = 'normal', sourceLabel = '') => {
-                chapters.push({ title, content, number, sourceNumber: number, chapterKind, sourceLabel, part, selected: Boolean(content.trim()), note: suggestManuscriptOverview(content, 160) });
+            const addChapter = (title, content, number, part = '', chapterKind = 'normal', sourceLabel = '', confidence = 'review') => {
+                chapters.push({ title, content, number, sourceNumber: number, chapterKind, sourceLabel, part, confidence, selected: Boolean(content.trim()), note: suggestManuscriptOverview(content, 160) });
             };
             if (mode === 'single' || !starts.length) {
                 const body = mode === 'single' || !metadata.consumed.size ? normalized.trim() : contentFrom(0, rows.length);
@@ -3390,7 +3462,10 @@
                         else addChapter('Lời mở đầu', preamble, 0);
                         preamble = '';
                     }
-                    addChapter(title || chapterLabel({ number, chapterKind: kind, sourceLabel: candidate.sourceLabel }), content, number, part, kind, candidate.sourceLabel || '');
+                    const confidence = candidate.kind === 'chapter' && hasText(from, to) ? 'explicit'
+                        : candidate.kind === 'style' ? 'heading' : 'review';
+                    addChapter(title || chapterLabel({ number, chapterKind: kind, sourceLabel: candidate.sourceLabel }),
+                        content, number, part, kind, candidate.sourceLabel || '', confidence);
                 });
             }
             if (!chapters.length) addChapter(metadata.title || 'Chương 1', normalized.trim(), 1);
@@ -3491,19 +3566,62 @@
             });
 
             const list = byId('word-chapters-preview-list');
+            let draggedDraft = null;
             list.addEventListener('click', event => {
                 const button = event.target.closest('[data-manuscript-chapter]');
                 if (button) selectManuscriptDraft(Number(button.dataset.manuscriptChapter));
+                const rename = event.target.closest('[data-volume-rename]');
+                if (rename && isAdminUser()) {
+                    const group = rename.closest('[data-volume-start]');
+                    const part = parsedWordChapters[Number(group.dataset.volumeStart)].part;
+                    const next = group.querySelector('input[data-volume-name]').value.trim();
+                    for (const draft of parsedWordChapters) {
+                        if (draft.part === part) draft.part = next;
+                    }
+                    refreshManuscriptReview(manuscriptDraftIndex);
+                    byId('word-edit-part').focus({ preventScroll: true });
+                }
             });
             list.addEventListener('change', event => {
                 const control = event.target;
-                if (!control.matches('[data-manuscript-choice]')) return;
-                const draft = parsedWordChapters[Number(control.dataset.manuscriptChoice)];
-                if (!draft || !isAdminUser()) return;
-                draft.selected = control.checked;
+                if (!isAdminUser()) return;
+                if (control.matches('[data-volume-check]')) {
+                    const index = Number(control.closest('[data-volume-start]').dataset.volumeStart);
+                    const part = parsedWordChapters[index].part;
+                    for (const draft of parsedWordChapters) {
+                        if (draft.part === part) draft.selected = control.checked;
+                    }
+                    renderParsedWordChapters();
+                } else if (control.matches('[data-manuscript-choice]')) {
+                    parsedWordChapters[Number(control.dataset.manuscriptChoice)].selected = control.checked;
+                    updateManuscriptReview();
+                }
                 manuscriptChapterEdits = true;
-                updateManuscriptReview();
             });
+            list.addEventListener('dragstart', event => {
+                const row = event.target.closest('[data-manuscript-row]');
+                if (!row || !isAdminUser()) return;
+                draggedDraft = parsedWordChapters[Number(row.dataset.manuscriptRow)];
+                event.dataTransfer.setData('text/plain', draggedDraft.title || 'Chương');
+                event.dataTransfer.effectAllowed = 'move';
+            });
+            list.addEventListener('dragover', event => {
+                if (!draggedDraft || !event.target.closest('[data-volume-start]')) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = 'move';
+            });
+            list.addEventListener('drop', event => {
+                const group = event.target.closest('[data-volume-start]');
+                if (!group || !draggedDraft || !isAdminUser() || libraryWritePending) return;
+                event.preventDefault();
+                const row = event.target.closest('[data-manuscript-row]');
+                const target = Number(row ? row.dataset.manuscriptRow : group.dataset.volumeStart);
+                const source = parsedWordChapters.indexOf(draggedDraft);
+                draggedDraft = null;
+                if (target !== source && source >= 0) reorderManuscriptChapter(source, target);
+            });
+            list.addEventListener('dragend', () => { draggedDraft = null; });
+            byId('word-edit-part').addEventListener('change', () => renderParsedWordChapters());
 
             for (const [id, field] of Object.entries({
                 'word-edit-number': 'number', 'word-edit-title': 'title', 'word-edit-part': 'part',
@@ -3669,14 +3787,103 @@
             if (parsedWordChapters.length) updateManuscriptReview();
         }
 
+        const manuscriptConfidence = {
+            explicit: 'Đề mục rõ',
+            heading: 'Từ kiểu Heading · cần soát',
+            review: 'Ranh giới cần soát'
+        };
+
+        function refreshManuscriptReview(index) {
+            manuscriptChapterEdits = true;
+            manuscriptDraftIndex = index;
+            renderParsedWordChapters();
+            selectManuscriptDraft(index);
+        }
+
+        async function txkPolishManuscriptAll() {
+            if (!isAdminUser() || libraryWritePending) return;
+            const dash = /^[-–](?=[ \t]+\S)/gmu;
+            const drafts = parsedWordChapters.filter(draft => draft.selected && /^[-–](?=[ \t]+\S)/mu.test(draft.content));
+            if (!drafts.length) return showToast('Không thấy dấu thoại đầu dòng cần đổi.');
+            if (!await showConfirm('Chuẩn hóa dấu thoại?',
+                `Đổi dấu gạch đầu dòng thành gạch thoại — trong ${drafts.length} chương đã chọn. Số ký tự, xuống dòng và định dạng Word được giữ nguyên.`)) return;
+            for (const draft of drafts) {
+                draft.content = draft.content.replace(dash, '—');
+            }
+            refreshManuscriptReview(manuscriptDraftIndex);
+        }
+
+        function txkAutoSplitVolumes() {
+            if (!isAdminUser() || libraryWritePending || !parsedWordChapters.length) return;
+            const field = byId('word-volume-size');
+            if (!field.reportValidity()) return;
+            const perVolume = field.valueAsNumber;
+            parsedWordChapters.forEach((draft, index) => {
+                draft.part = `Quyển ${Math.floor(index / perVolume) + 1}`;
+            });
+            refreshManuscriptReview(manuscriptDraftIndex);
+        }
+
+        function splitManuscriptVolume() {
+            if (!isAdminUser() || libraryWritePending) return;
+            const source = parsedWordChapters[manuscriptDraftIndex];
+            if (!source) return;
+            const names = new Set(parsedWordChapters.map(draft => draft.part));
+            let number = 1;
+            while (names.has(`Quyển ${number}`)) number++;
+            const oldPart = source.part;
+            for (let index = manuscriptDraftIndex; parsedWordChapters[index]?.part === oldPart; index++) {
+                parsedWordChapters[index].part = `Quyển ${number}`;
+            }
+            refreshManuscriptReview(manuscriptDraftIndex);
+            byId('word-edit-part').focus({ preventScroll: true });
+        }
+
         function renderParsedWordChapters() {
-            byId('word-chapters-preview-list').innerHTML = parsedWordChapters.map((draft, index) => `
-                <div class="manuscript-chapter-row">
-                    <input type="checkbox" data-manuscript-choice="${index}" aria-label="Chọn chương ${index + 1}" ${draft.selected ? 'checked' : ''}>
-                    <button type="button" ${['special', 'extra'].includes(draft.chapterKind) ? 'class="manuscript-special-entry"' : ''} data-manuscript-chapter="${index}" aria-current="${index === manuscriptDraftIndex}">
-                        <span>${escapeHTML(chapterShortLabel(draft))}</span><strong>${escapeHTML(draft.title || `Chương ${index + 1}`)}</strong>
-                    </button>
-                </div>`).join('');
+            const list = byId('word-chapters-preview-list');
+            const scroll = list.scrollTop;
+            const size = list.querySelector('#word-volume-size')?.value || '10';
+            const groups = [];
+            const volumes = [...new Set(parsedWordChapters.map(draft => draft.part).filter(Boolean))];
+            parsedWordChapters.forEach((draft, index) => {
+                const key = draft.part.trim();
+                if (groups.at(-1)?.key !== key) groups.push({ key, items: [] });
+                groups.at(-1).items.push({ draft, index });
+            });
+            const toolbar = `<div class="txk-smart-import-bar">
+                <strong>${volumes.length ? volumes.length + ' Quyển' : 'Chưa phân Quyển'}</strong>
+                <label for="word-volume-size">Chương mỗi Quyển
+                    <input type="number" id="word-volume-size" min="2" max="200" step="1" required value="${escapeHTML(size)}">
+                </label>
+                <div class="manage-actions">
+                    <button type="button" class="studio-quiet" onclick="txkAutoSplitVolumes()">Chia Quyển</button>
+                    <button type="button" class="studio-quiet" onclick="txkPolishManuscriptAll()">Chuẩn hóa dấu thoại</button>
+                </div>
+            </div>`;
+            list.innerHTML = toolbar + groups.map(group => {
+                const index = group.items[0].index;
+                return `<section class="txk-vol-group" data-volume-start="${index}">
+                    <div class="txk-vol-group-head">
+                        <label><input type="checkbox" data-volume-check ${group.items.every(item => item.draft.selected) ? 'checked' : ''}>
+                            <strong>${escapeHTML(group.key || 'Ngoài Quyển')}</strong> · ${group.items.length} chương
+                        </label>
+                        <div class="txk-vol-name-editor">
+                            <input data-volume-name aria-label="Tên Quyển" value="${escapeHTML(group.key)}" placeholder="Tên Quyển mới">
+                            <button type="button" class="studio-quiet" data-volume-rename>Lưu tên</button>
+                        </div>
+                    </div>
+                    ${group.items.map(({ draft, index }) => `
+                        <div class="manuscript-chapter-row" data-manuscript-row="${index}" draggable="true">
+                            <input type="checkbox" data-manuscript-choice="${index}" aria-label="Chọn chương ${index + 1}" ${draft.selected ? 'checked' : ''}>
+                            <button type="button" data-manuscript-chapter="${index}" aria-current="${index === manuscriptDraftIndex}">
+                                <span>${escapeHTML(chapterShortLabel(draft))}</span><strong>${escapeHTML(draft.title || 'Chưa đặt tên')}</strong>
+                                <small data-confidence="${draft.confidence || 'review'}">${manuscriptConfidence[draft.confidence] || manuscriptConfidence.review}</small>
+                            </button>
+                        </div>`).join('')}
+                </section>`;
+            }).join('');
+            byId('word-volume-names').replaceChildren(...volumes.map(name => new Option(name)));
+            list.scrollTop = scroll;
             updateManuscriptReview();
         }
 
@@ -3688,6 +3895,7 @@
             list.querySelector('[aria-current="true"]')?.setAttribute('aria-current', 'false');
             list.querySelector(`[data-manuscript-chapter="${index}"]`)?.setAttribute('aria-current', 'true');
             manuscriptDraftIndex = index;
+            byId('word-confidence').textContent = manuscriptConfidence[draft.confidence] || manuscriptConfidence.review;
             byId('word-edit-number').value = draft.number;
             byId('word-edit-title').value = draft.title;
             byId('word-edit-part').value = draft.part;
@@ -3703,13 +3911,17 @@
             const from = manuscriptDraftIndex;
             const to = from + direction;
             if (!parsedWordChapters[to]) return;
-            [parsedWordChapters[from], parsedWordChapters[to]] = [parsedWordChapters[to], parsedWordChapters[from]];
-            manuscriptChapterEdits = true;
-            manuscriptDraftIndex = to;
-            renderParsedWordChapters();
-            selectManuscriptDraft(to);
+            reorderManuscriptChapter(from, to);
             const focused = direction < 0 ? byId('word-order-up') : byId('word-order-down');
             if (focused.disabled) byId('word-edit-title').focus({ preventScroll: true });
+        }
+
+        function reorderManuscriptChapter(from, to) {
+            const targetPart = parsedWordChapters[to].part;
+            const [draft] = parsedWordChapters.splice(from, 1);
+            draft.part = targetPart;
+            parsedWordChapters.splice(to, 0, draft);
+            refreshManuscriptReview(to);
         }
 
         function renumberManuscript() {
@@ -3766,8 +3978,7 @@
             if (!isAdminUser()) return;
             manuscriptChapterEdits = true;
             parsedWordChapters.forEach(draft => { draft.selected = checked; });
-            byId('word-chapters-preview-list').querySelectorAll('input[type=checkbox]').forEach(box => { box.checked = checked; });
-            updateManuscriptReview();
+            renderParsedWordChapters();
         }
 
         function updateManuscriptReview() {
@@ -3780,6 +3991,9 @@
             const label = selected.length === total ? wholeNumber.format(total) : `${selected.length}/${total}`;
             const destination = document.querySelector('input[name="word-target-mode"]:checked').value;
             byId('word-file-stats-label').textContent = `${label} chương · ${wholeNumber.format(words)} từ`;
+            const unresolved = selected.filter(draft => draft.confidence !== 'explicit').length;
+            byId('word-review-note').textContent = unresolved
+                ? `${unresolved} ranh giới dựa trên kiểu đề mục hoặc suy đoán. Kiểm tra trước khi xuất bản.` : '';
             const button = byId('word-publish-btn');
             button.disabled = libraryWritePending || !selected.length;
             button.textContent = destination === 'new' ? 'Xuất bản tác phẩm' : `Đăng ${selected.length} chương`;
@@ -4335,7 +4549,8 @@
             const top = topModalId();
             if (top === 'confirm-modal') resolveConfirmModal(false);
             else if (top === 'reader-modal') {
-                if (byId('reader-toc-drawer').classList.contains('is-open')) toggleReaderTOC(false);
+                if (byId('txk-companion-drawer')?.hidden === false) globalThis.txkCloseCompanion?.();
+                else if (byId('reader-toc-drawer').classList.contains('is-open')) toggleReaderTOC(false);
                 else if (byId('reader-settings-panel').classList.contains('is-open')) toggleReaderSettings(false);
                 else if (currentSelection) clearReaderSelection();
                 else closeReader();
@@ -4374,7 +4589,7 @@
             if (event.key === 'Escape' && escapeTopWindow()) { event.preventDefault(); return; }
             if (event.key === 'Tab' && top) { trapFocus(event, byId(top)); return; }
             if (top !== 'reader-modal' || event.altKey || event.ctrlKey || event.metaKey
-                || event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+                || event.target.isContentEditable || event.target.closest?.('input, textarea, select')) return;
             const key = event.key.toLowerCase();
             if (['pageup', 'pagedown', 'arrowup', 'arrowdown', 'home', 'end', ' '].includes(key)) stopAutoScroll();
             if (event.repeat || window.getSelection()?.toString()) return;
@@ -4402,11 +4617,26 @@
             });
             area.addEventListener('scroll', onReaderScroll, { passive: true });
             area.addEventListener('wheel', stopAutoScroll, { passive: true });
+            const popover = byId('selection-popover');
+            popover.addEventListener('pointerdown', event => {
+                if (event.target.closest('button')) event.preventDefault();
+            });
+            byId('selection-more').onclick = () => {
+                const actions = byId('selection-actions');
+                actions.hidden = !actions.hidden;
+                byId('selection-more').setAttribute('aria-expanded', String(!actions.hidden));
+            };
+            window.visualViewport?.addEventListener('resize', scheduleSelection, { passive:true });
             area.addEventListener('pointerdown', event => {
                 stopAutoScroll();
+                selectingReaderText = event.pointerType !== 'touch' && Boolean(event.target.closest('#reader-body'));
+                if (selectingReaderText) hideSelectionPopover();
                 if (event.pointerType === 'touch') touchStart = { x: event.clientX, y: event.clientY, time: performance.now() };
             }, { passive: true });
-            area.addEventListener('pointercancel', () => { touchStart = null; }, { passive: true });
+            area.addEventListener('pointercancel', () => { touchStart = null; selectingReaderText = false; }, { passive: true });
+            document.addEventListener('pointerup', () => {
+                if (selectingReaderText) { selectingReaderText = false; scheduleSelection(); }
+            }, { passive: true });
             area.addEventListener('pointerup', event => {
                 if (touchStart && event.pointerType === 'touch' && performance.now() - touchStart.time < 330
                     && Math.hypot(event.clientX - touchStart.x, event.clientY - touchStart.y) < 12
@@ -4497,7 +4727,6 @@
             initSharedLibrary().catch(() => {});
             restoreStudioSession();
             initLandingNavigation();
-            initOpticalMaterials();
             initEditorialMotion();
             initEditorialControls();
             window.dispatchEvent(new CustomEvent('txk:app-ready'));
@@ -4577,7 +4806,60 @@
             box.textContent = `Âm thanh nhúng: ~${formatAudioMB(rawApprox)} gốc → ${formatAudioMB(audioB64Total)} base64 · Tổng gói PUT /catalog ước tính: ${formatAudioMB(totalEst)}${hint}`;
         }
         function txValidFormats(list,text){return (Array.isArray(list)?list:[]).filter(f=>f&&Number.isInteger(f.start)&&Number.isInteger(f.end)&&f.start>=0&&f.end>f.start&&f.end<=text.length).map(f=>({start:f.start,end:f.end,b:!!f.b,i:!!f.i,u:!!f.u,s:!!f.s,color:/^#[0-9a-f]{6}$/i.test(f.color||'')?f.color:'',bg:/^#[0-9a-f]{6}$/i.test(f.bg||'')?f.bg:'',hide:!!f.hide}));}
-        function txStyledText(text, formats){let value=escapeHTML(text);if(!formats.length)return value; if(formats.some(f=>f.hide))return `<span class="tx-markup-token" aria-hidden="true">${value}</span>`; const style={};for(const f of formats){if(f.b)style['font-weight']='700';if(f.i)style['font-style']='italic';if(f.u||f.s)style['text-decoration']=[f.u?'underline':'',f.s?'line-through':''].filter(Boolean).join(' ');if(f.color)style.color=f.color;if(f.bg)style['background-color']=f.bg;}return `<span style="${Object.entries(style).map(([k,v])=>k+':'+v).join(';')}">${value}</span>`;}
+        const readerPapers = [['white','#fafbfd','#132334'], ['ivory','#f6efe0','#281c12'],
+            ['mist','#eaf3f5','#112736'], ['midnight','#0e192a','#ece6da']];
+        const readerColorCache = new Map();
+
+        function readerInkStyles(color, background) {
+            const key = `${color || ''}/${background || ''}`;
+            if (readerColorCache.has(key)) return readerColorCache.get(key);
+            const rgb = hex => hex.slice(1).match(/../g).map(x => parseInt(x, 16));
+            const mix = (a, b, t) => a.map((part, index) => Math.round(part + (b[index] - part) * t));
+            const luminance = channels => channels.reduce((sum, c, i) => {
+                const v = c / 255;
+                return sum + [0.2126, 0.7152, 0.0722][i] * (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+            }, 0);
+            const result = {};
+            for (const [paper, surface, ink] of readerPapers) {
+                const base = rgb(surface), fallback = rgb(ink);
+                const behind = background ? mix(base, rgb(background), .16) : base;
+                const original = color ? rgb(color) : fallback;
+                const bgLight = luminance(behind);
+                const clears = value => {
+                    const fgLight = luminance(value);
+                    return (Math.max(fgLight,bgLight)+.05)/(Math.min(fgLight,bgLight)+.05) >= 5;
+                };
+                let candidate = original;
+                for (let step = 1; step <= 20 && !clears(candidate); step++) candidate = mix(original, fallback, step / 20);
+                result[`--ink-${paper}`] = `rgb(${candidate.join(' ')})`;
+            }
+            if (background) result['--annotation-paper'] = `color-mix(in srgb,var(--reader-paper-sheet) 84%,${background})`;
+            if (readerColorCache.size >= 512) readerColorCache.clear();
+            readerColorCache.set(key, result);
+            return result;
+        }
+
+        function txStyledText(text, formats, adaptiveInk = false) {
+            const value = escapeHTML(text);
+            if (!formats.length) return value;
+            if (formats.some(f => f.hide)) return `<span class="tx-markup-token" aria-hidden="true">${value}</span>`;
+            const style = {};
+            let color, background;
+            for (const format of formats) {
+                if (format.b) style['font-weight'] = '700';
+                if (format.i) style['font-style'] = 'italic';
+                if (format.u || format.s) style['text-decoration'] = [format.u ? 'underline' : '',format.s ? 'line-through' : ''].filter(Boolean).join(' ');
+                if (format.color) color = format.color;
+                if (format.bg) background = format.bg;
+            }
+            const adapt = adaptiveInk && (color || background);
+            if (adapt) Object.assign(style, readerInkStyles(color, background));
+            else {
+                if (color) style.color = color;
+                if (background) style['background-color'] = background;
+            }
+            return `<span${adapt ? ' class="reader-ink"' : ''} style="${Object.entries(style).map(([k,v]) => `${k}:${v}`).join(';')}">${value}</span>`;
+        }
         function txMarkdownFormats(text){const ranges=[]; const re=/(\*\*\*|\*\*|__|~~|\*|\/\/)(?=\S)([^\n]+?)(?<=\S)\1/g; for(const m of text.matchAll(re)){const a=m.index,k=m[1].length,e=a+m[0].length; if(m[1]==='*'&&(text[a-1]==='*'||text[e]==='*'))continue;if(m[1]==='//'&&(text[a-1]===':'||m[2].includes('://')))continue; ranges.push({start:a,end:a+k,hide:true},{start:a+k,end:e-k,b:['***','**','__'].includes(m[1]),i:['*','***','//'].includes(m[1]),s:m[1]==='~~'},{start:e-k,end:e,hide:true});}return ranges;}
         function txRebaseFormats(oldText,newText,formats){if(oldText===newText)return formats||[];let a=0,b=0;while(a<oldText.length&&a<newText.length&&oldText[a]===newText[a])a++;while(b<oldText.length-a&&b<newText.length-a&&oldText[oldText.length-1-b]===newText[newText.length-1-b])b++;const end=oldText.length-b,delta=newText.length-oldText.length;return txValidFormats((formats||[]).flatMap(f=>{if(f.end<=a)return [f];if(f.start>=end)return [{...f,start:f.start+delta,end:f.end+delta}];if(f.start<=a&&f.end>=end)return [{...f,end:f.end+delta}];return [{...f,end:Math.min(f.end,a)},{...f,start:Math.max(f.start,end)+delta,end:f.end+delta}];}),newText);}
         async function txZipEntry(ab,name){const view=new DataView(ab),bytes=new Uint8Array(ab);let e=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){if(view.getUint32(i,true)===0x06054b50){e=i;break;}}if(e<0)throw Error('ZIP không hợp lệ');let p=view.getUint32(e+16,true),n=view.getUint16(e+10,true);for(let i=0;i<n;i++){if(view.getUint32(p,true)!==0x02014b50)break;const method=view.getUint16(p+10,true),size=view.getUint32(p+20,true),nl=view.getUint16(p+28,true),xl=view.getUint16(p+30,true),cl=view.getUint16(p+32,true),off=view.getUint32(p+42,true);const filename=new TextDecoder().decode(bytes.slice(p+46,p+46+nl));if(filename===name){const st=off+30+view.getUint16(off+26,true)+view.getUint16(off+28,true);const data=bytes.slice(st,st+size);if(method===0)return new TextDecoder().decode(data);if(method!==8)throw Error('Kiểu nén không hỗ trợ');return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();}p+=46+nl+xl+cl;}return '';}
@@ -4829,22 +5111,63 @@
                 showToast('Chạm nút phát nhạc để cho phép âm thanh.', 'warning');
             });
         }
-        function txCheckCues(){if(!txAutoMusic||!readerChapter)return;const area=byId('reader-scroll-area'),line=area.getBoundingClientRect().top+area.clientHeight*.65;const pos=area.scrollTop;if(pos<txCueLast){txCueLast=pos;return;}txCueLast=pos;let chosen=-1;for(const [i,c] of (readerChapter.musicCues||[]).entries()){if(c.mode!=='auto'||txPlayed.has(i)||(!c.upload&&(!soundtrackURL(c.url)||describeSoundtrack(soundtrackURL(c.url))?.provider!=='audio')))continue;const target=[...byId('reader-body').querySelectorAll('[data-start]')].find(p=>p.textContent.includes(c.anchor));if(target){const r=target.getBoundingClientRect();if(r.top<=line&&r.bottom>=area.getBoundingClientRect().top){txPlayed.add(i);chosen=i;}}}if(chosen>=0)txPlayCue(chosen,true);}
-        function txRenderReaderExtras(){if(!readerChapter)return;if(txCueChapter!==readerChapter.id){txCueChapter=readerChapter.id;txPlayed=new Set();txCueLast=-1;}const controls=byId('tx-reader-cue-controls'),cues=readerChapter.musicCues||[];controls.hidden=!cues.length;controls.innerHTML=cues.length?`<div class="tx-row"><label><input type="checkbox" ${txAutoMusic?'checked':''} onchange="txAutoMusic=this.checked;if(this.checked)txCheckCues();else txStopCue()"> Tự phát nhạc theo đoạn</label><button id="tx-cue-stop" class="text-action" onclick="txStopCue();closeSoundtrack()" ${txCueAudio?'':'hidden'}>Dừng nhạc</button></div><small>Nhạc chỉ tự phát với tệp âm thanh trực tiếp; YouTube mở trình phát trong trang.</small>`:'';for(const [i,c] of cues.entries()){if(!c.anchor)continue;const block=[...byId('reader-body').querySelectorAll('[data-start]')].find(p=>p.textContent.includes(c.anchor));if(!block)continue;const btn=document.createElement('button');btn.className='tx-cue-trigger';btn.type='button';btn.textContent='♫ '+(c.title||'Nghe nhạc đoạn này');btn.onclick=()=>txPlayCue(i);block.before(btn);}txRelated();}
-        function txRelated(){
-            const panel=byId('tx-related'),src=readerChapter.content, candidates=[], seen=new Set();
-            const add=(ix,reason,quote)=>{if(ix<0||ix>=readerIndex||seen.has(ix))return;seen.add(ix);candidates.push({ix,reason,quote});};
-            const parts=t=>t.split(/\n[ \t]*\n/).map(x=>x.trim()).filter(x=>x.length>=35);
-            const tokens=t=>foldText(t).match(/[a-z0-9]+/g)||[];
-            const stop=new Set(['nhung','chung','nguoi','khong','minh','nhieu','trong','cung','ngay','mot','cua','the','nay','do','va','voi','cho','khi','nhu','roi','dang','da','la','tu','duoc','nhung','nhat','that','tung','phai','rat','nao','sau','luc']);
-            const phrases=t=>{const w=tokens(t), out=new Set();for(let i=0;i+1<w.length;i++){if(w[i].length>2&&w[i+1].length>2&&!stop.has(w[i])&&!stop.has(w[i+1]))out.add(w[i]+' '+w[i+1]);}return out;};
-            const excerpt=t=>t.length>180?t.slice(0,177).replace(/\s+\S*$/,'')+'…':t;
-            const prev=readerStory.chapters.slice(0,readerIndex);
-            for(const m of src.matchAll(/\bchương\s+(\d{1,3})\b/giu)){const ix=prev.findIndex(c=>c.chapterKind!=='special'&&c.chapterKind!=='extra'&&(c.sourceNumber??c.number)===Number(m[1]));if(ix>=0)add(ix,'Được nhắc trực tiếp',excerpt(parts(prev[ix].content)[0]||prev[ix].content));}
-            const keys=phrases(readerChapter.title+' '+src.slice(0,22000)), frequency=new Map(), summaries=prev.map((c,ix)=>{const keys=phrases(c.title+' '+c.content.slice(0,16000));for(const k of keys)frequency.set(k,(frequency.get(k)||0)+1);return {c,ix,keys};});
-            const rank=summaries.map(({c,ix,keys:other})=>{const common=[...other].filter(k=>keys.has(k)&&frequency.get(k)<=Math.max(2,Math.ceil(prev.length*.14)));return {c,ix,common,score:common.reduce((n,k)=>n+1/Math.sqrt(frequency.get(k)),0)};}).filter(x=>x.common.length>=3).sort((a,b)=>b.score-a.score).slice(0,6);
-            for(const x of rank){const matches=new Set(x.common), best=parts(x.c.content).map(t=>({t,n:[...phrases(t)].filter(k=>matches.has(k)).length})).sort((a,b)=>b.n-a.n)[0];if(best?.n>=1)add(x.ix,'Đoạn văn có cụm từ tương đồng',excerpt(best.t));}
-            panel.hidden=!candidates.length;panel.innerHTML=candidates.length?`<h2>Những mạch truyện liên quan</h2><small>Trích nguyên văn chương trước; đối chiếu số chương và cụm từ chung, không suy diễn cốt truyện.</small>${candidates.slice(0,4).map(x=>`<button type="button" class="tx-related-link" ${actionAttrs('read',readerStory.id,x.ix)}><span>${escapeHTML(chapterLabel(readerStory.chapters[x.ix]))} · ${escapeHTML(x.reason)}</span><strong>${escapeHTML(readerStory.chapters[x.ix].title)}</strong><small>“${escapeHTML(x.quote||'')}”</small></button>`).join('')}`:'';
+        let readerCueTargets = [];
+        function txCheckCues() {
+            if (!txAutoMusic || !readerCueTargets.length) return;
+            const area = byId('reader-scroll-area');
+            const top = area.getBoundingClientRect().top;
+            const line = top + area.clientHeight * .65;
+            const pos = area.scrollTop;
+            const movingForward = pos >= txCueLast;
+            txCueLast = pos;
+            if (!movingForward) return;
+            let chosen = -1;
+            for (const { index, block } of readerCueTargets) {
+                if (txPlayed.has(index)) continue;
+                const rect = block.getBoundingClientRect();
+                if (rect.top <= line && rect.bottom >= top) {
+                    txPlayed.add(index);
+                    chosen = index;
+                }
+            }
+            if (chosen >= 0) txPlayCue(chosen, true);
+        }
+
+        function txRenderReaderExtras() {
+            if (!readerChapter) return;
+            if (txCueChapter !== readerChapter.id) {
+                txCueChapter = readerChapter.id;
+                txPlayed = new Set();
+                txCueLast = -1;
+            }
+            const cues = readerChapter.musicCues || [];
+            const controls = byId('tx-reader-cue-controls');
+            controls.hidden = !cues.length;
+            controls.innerHTML = cues.length ? `<div class="tx-row">
+                <label><input type="checkbox" ${txAutoMusic ? 'checked' : ''} onchange="txAutoMusic=this.checked;if(this.checked)txCheckCues();else txStopCue()"> Tự phát nhạc theo đoạn</label>
+                <button id="tx-cue-stop" class="text-action" onclick="txStopCue();closeSoundtrack()" ${txCueAudio ? '' : 'hidden'}>Dừng nhạc</button>
+                </div><small>Nhạc tự phát với tệp âm thanh trực tiếp. YouTube phát trong trang.</small>` : '';
+            readerCueTargets = [];
+            if (cues.length) {
+                const paragraphs = [...byId('reader-body').querySelectorAll('[data-start]')];
+                for (const [index, cue] of cues.entries()) {
+                    if (!cue.anchor) continue;
+                    const block = paragraphs.find(paragraph => paragraph.textContent.includes(cue.anchor));
+                    if (!block) continue;
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'tx-cue-trigger';
+                    button.textContent = cue.title || 'Nghe nhạc đoạn này';
+                    button.onclick = () => txPlayCue(index);
+                    block.before(button);
+                    if (cue.mode === 'auto' && (cue.upload || describeSoundtrack(soundtrackURL(cue.url))?.provider === 'audio')) {
+                        readerCueTargets.push({ index, block });
+                    }
+                }
+            }
+            const panel = byId('tx-related');
+            panel.hidden = false;
+            panel.innerHTML = '<button type="button" class="text-action" onclick="txkToggleCompanion()"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg> Tra cứu văn bản</button>';
         }
         function txRenderEditorial(story){const c=story.chapters.at(-1);byId('tx-editorial-meta').textContent=`${story.chapters.length} chương & bài · ${story.author||''}`;byId('tx-editorial-links').innerHTML=c?`<p class="tx-kicker">TRANG VIẾT MỚI NHẤT</p><button type="button" class="tx-related-link" ${actionAttrs('read',story.id,story.chapters.length-1)}><span>${escapeHTML(chapterLabel(c))}</span><strong>${escapeHTML(c.title)}</strong></button>`:'';}
         function syncPublicationReading() {
@@ -4933,6 +5256,7 @@
             }
             const chosen = realmCandidates.find(s => s.id === activePublicationRealmId) || defaultChosen;
             section.hidden = !chosen;
+            section.parentElement.hidden = !chosen;
             if (!chosen) {
                 section.replaceChildren();
                 return;
@@ -5277,15 +5601,15 @@ function initEditorialControls() {
             createQuoteCardFromSelection();
         };
 
-        globalThis.txkSaveInlineReaderEdit = async function txkSaveInlineReaderEdit(newContent, newTitle) {
+        globalThis.txkSaveInlineReaderEdit = async function txkSaveInlineReaderEdit(newContent, newTitle, original, edits = []) {
             if (!isAdminUser()) {
                 showToast('Cần đăng nhập Quản trị để lưu chỉnh sửa trực tiếp.', 'warning');
                 return false;
             }
-            if (!readerStory || !readerChapter) return false;
-            const cleanContent = String(newContent || '').replace(/\r\n/g, '\n').trim();
+            if (!readerStory || !readerChapter || original?.id !== readerChapter.id) return false;
+            const cleanContent = String(newContent || '');
             const cleanTitle = String(newTitle || readerChapter.title || '').trim();
-            if (!cleanContent || !cleanTitle) {
+            if (!cleanContent.trim() || !cleanTitle) {
                 showToast('Tiêu đề và nội dung chương không được để trống.', 'warning');
                 return false;
             }
@@ -5296,12 +5620,19 @@ function initEditorialControls() {
                 if (!st) throw new Error('Không tìm thấy tác phẩm.');
                 const idx = chapterIndexById(st, targetChapterId);
                 if (idx < 0) throw new Error('Không tìm thấy chương đang đọc.');
-                st.chapters[idx] = {
-                    ...st.chapters[idx],
-                    title: cleanTitle,
-                    content: cleanContent,
-                    formats: txValidFormats(st.chapters[idx].formats || [], cleanContent)
-                };
+                const current = st.chapters[idx];
+                if (current.content !== original.content || current.title !== original.title ||
+                    JSON.stringify(current.formats || []) !== JSON.stringify(original.formats || [])) {
+                    throw new Error('Chương đã thay đổi trên máy chủ. Bản sửa tại chỗ vẫn đang mở.');
+                }
+                let content = current.content, formats = current.formats || [];
+                for (const { start, end, text } of [...edits].sort((a,b) => b.start-a.start)) {
+                    const next = content.slice(0,start) + text + content.slice(end);
+                    formats = txRebaseFormats(content, next, formats);
+                    content = next;
+                }
+                if (content !== cleanContent) throw new Error('Các vị trí đã sửa không còn khớp với chương gốc.');
+                st.chapters[idx] = { ...current, title: cleanTitle, content, formats };
                 return library;
             });
             if (!saved) return false;

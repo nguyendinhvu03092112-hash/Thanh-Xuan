@@ -306,14 +306,6 @@
             });
         }
 
-        const optObserver = new MutationObserver(() => syncComboFromSelect(record));
-        optObserver.observe(select, {
-            childList: true,
-            subtree: true,
-            attributes: true,
-            attributeFilter: ['hidden', 'disabled', 'class', 'aria-label']
-        });
-
         syncComboFromSelect(record);
     }
 
@@ -325,14 +317,28 @@
 
     function boot() {
         scanSelects(document);
-        const treeObserver = new MutationObserver(mutations => {
-            for (const m of mutations) {
-                for (const node of m.addedNodes) {
-                    if (node.nodeType === 1) scanSelects(node);
+        const selectObserver = new MutationObserver(mutations => {
+            const changed = new Set();
+            for (const mutation of mutations) {
+                const target = mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
+                const record = upgraded.get(target?.closest('select'));
+                if (record) {
+                    changed.add(record);
+                } else if (mutation.type === 'childList') {
+                    for (const node of mutation.addedNodes) {
+                        if (node.nodeType === 1) scanSelects(node);
+                    }
                 }
             }
+            for (const record of changed) syncComboFromSelect(record);
         });
-        treeObserver.observe(document.body, { childList: true, subtree: true });
+        selectObserver.observe(document.body, {
+            childList: true,
+            subtree: true,
+            characterData: true,
+            attributes: true,
+            attributeFilter: ['hidden', 'disabled', 'aria-label']
+        });
 
         document.addEventListener('pointerdown', event => {
             if (!activeCombo) return;

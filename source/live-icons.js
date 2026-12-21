@@ -44,7 +44,6 @@
         if (_lastLive !== active) {
             _lastLive = active;
             document.documentElement.toggleAttribute('data-audio-live', active);
-            document.documentElement.style.removeProperty('--audio-live-energy');
         }
         if (typeof globalThis.txkOnAudioEnergyFrame === 'function') {
             globalThis.txkOnAudioEnergyFrame(active, energy);
@@ -59,47 +58,10 @@
     }
 
 
-    function initMagneticDock() {
-        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const MAX_PULL = 3.5;
-        let rafId = 0, target = null, tx = 0, ty = 0;
-        const isDisabled = () => {
-            const de = document.documentElement;
-            return de.classList.contains('txk-is-scrolling') || de.getAttribute('data-txk-perf') === 'eco';
-        };
-        function flush() {
-            rafId = 0;
-            if (!target || isDisabled()) return;
-            target.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
-        }
-        /* V10.1 zero-lag magnetic */ if (false) document.addEventListener('pointermove', e => {
-            const el = e.target.closest?.('.mast-nav :is(a, button), .spatial-rail :is(a, button)');
-            if (el !== target) {
-                if (target) { target.classList.remove('is-magnetic'); target.style.transform = ''; }
-                target = el;
-                if (target && !isDisabled()) target.classList.add('is-magnetic');
-            }
-            if (!target || isDisabled()) return;
-            const r = target.getBoundingClientRect();
-            const dx = (e.clientX - (r.left + r.width / 2)) / Math.max(1, r.width / 2);
-            const dy = (e.clientY - (r.top + r.height / 2)) / Math.max(1, r.height / 2);
-            tx = Math.max(-MAX_PULL, Math.min(MAX_PULL, dx * MAX_PULL));
-            ty = Math.max(-MAX_PULL, Math.min(MAX_PULL, dy * MAX_PULL));
-            if (!rafId) rafId = requestAnimationFrame(flush);
-        }, { passive: true });
-        document.addEventListener('pointerleave', () => {
-            if (!target) return;
-            target.classList.remove('is-magnetic');
-            target.style.transform = '';
-            target = null;
-        }, { passive: true });
-    }
-
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => { enhanceSculpturalIcons(document); initMagneticDock(); }, { once: true });
+        document.addEventListener('DOMContentLoaded', () => enhanceSculpturalIcons(document), { once: true });
     } else {
-        enhanceSculpturalIcons(document); initMagneticDock();
+        enhanceSculpturalIcons(document);
     }
 
     globalThis.txkEnhanceLiveIcons = enhanceSculpturalIcons;

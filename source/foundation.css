@@ -159,14 +159,7 @@ html {
   color: var(--ink);
   scrollbar-color: color-mix(in oklab, var(--ink-secondary) 45%, transparent) transparent;
   scroll-behavior: smooth;
-  transition:
-    --scene-warm var(--t-scene), --scene-cool var(--t-scene),
-    --scene-field var(--t-scene), --scene-glow var(--t-scene),
-    --world-pearl var(--t-scene), --world-light var(--t-scene),
-    --world-sky var(--t-scene), --world-water var(--t-scene),
-    --world-deep var(--t-scene), --ambient-illumination var(--t-scene),
-    --ink-primary var(--t-scene), --ink-secondary var(--t-scene),
-    --accent-primary var(--t-scene), --metallic-highlight var(--t-scene);
+
 }
 
 body {
@@ -242,8 +235,7 @@ input::placeholder, textarea::placeholder { color: var(--ui-muted, var(--muted))
   color: var(--ui-text, var(--ink));
   background: var(--ui-surface, rgba(255, 255, 255, .72));
   border: 1px solid var(--ui-line, color-mix(in oklab, var(--ink) 16%, rgba(255, 255, 255, .7)));
-  backdrop-filter: blur(10px) saturate(1.18);
-  -webkit-backdrop-filter: blur(10px) saturate(1.18);
+
   box-shadow: inset 0 1px .8px rgba(255, 255, 255, .82), 0 6px 18px -12px rgba(10, 20, 40, .18);
 }
 .secondary-button:not(:disabled):is(:hover,:focus-visible) {
@@ -296,14 +288,15 @@ a.text-action:is(:hover,:focus-visible) {
    Tier III: [data-optic="editorial"] & [data-optic="panel"] (Frosted Mineral-Pearl Glass)
    Tier IV:  Adaptive Literary Paper (Reader & Manuscript)
    ========================================================================== */
-/* Only compact optical elements sample the scene through a displacement map. */
+/* One backdrop sample on the floating navigation and reading controls. */
 :is([data-optic="dock"], [data-optic="clear"], [data-optic="lens"], [data-optic="reader"]) {
-  --refraction: blur(11px) saturate(1.42);
   --optic-specular: .19;
   --optic-fill: color-mix(in srgb, var(--glass-tint) calc(100% * var(--glass-clear-alpha)), transparent);
   --optic-catchlight:
-    radial-gradient(ellipse 68% 86% at var(--optic-x, 26%) var(--optic-y, 0%),
-      rgb(255 255 255 / var(--optic-specular)), var(--glass-reflection) 32%, transparent 70%);
+    linear-gradient(151deg, rgb(255 255 255 / var(--optic-specular)), var(--glass-reflection) 29%, transparent 70%);
+}
+:is(.mast-nav, .mast-actions, .reader-toolbar-inner)::before {
+  backdrop-filter: var(--refraction, blur(10px) saturate(1.25));
 }
 :is([data-optic="dock"], [data-optic="clear"], [data-optic="lens"], [data-optic="reader"])::before {
   content: "";
@@ -311,8 +304,7 @@ a.text-action:is(:hover,:focus-visible) {
   border-radius: inherit; pointer-events: none;
   background: var(--optic-catchlight), var(--optic-fill);
   box-shadow: var(--optic-depth);
-  -webkit-backdrop-filter: var(--refraction);
-  backdrop-filter: var(--refraction);
+
 }
 :is([data-optic="clear"], [data-optic="dock"]) {
   color: var(--glass-ink);
@@ -328,17 +320,15 @@ a.text-action:is(:hover,:focus-visible) {
     position: absolute; z-index: -1; inset: 0;
     padding: 1px; border-radius: inherit; pointer-events: none;
     background:
-      radial-gradient(ellipse 40% 130% at var(--optic-x, 25%) var(--optic-y, 0%), var(--lit-edge), transparent 82%),
-      linear-gradient(155deg, var(--cool-edge), transparent 29% 71%, var(--optic-edge));
+      linear-gradient(155deg, var(--lit-edge), var(--cool-edge) 20%, transparent 44% 73%, var(--optic-edge));
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
     opacity: .48;
     transition: opacity var(--t-state);
   }
-  :is([data-optic="dock"], [data-optic="clear"]):is([data-lit], :focus-within)::after { opacity: .92; }
+  :is([data-optic="dock"], [data-optic="clear"]):is(:hover, :focus-within)::after { opacity: .78; }
 }
 [data-optic="lens"] {
-  --refraction: blur(9px) saturate(1.38);
   --optic-specular: .37;
   --optic-fill: linear-gradient(155deg, rgb(255 255 255 / .17), var(--glass-reflection));
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / .26);
@@ -348,12 +338,10 @@ a.text-action:is(:hover,:focus-visible) {
   background: linear-gradient(150deg, var(--panel-radiance), transparent 62%), var(--editorial-glass);
   border: 1px solid var(--glass-editorial-border);
   box-shadow: var(--glass-editorial-shadow);
-  -webkit-backdrop-filter: var(--glass-editorial-blur);
-  backdrop-filter: var(--glass-editorial-blur);
+
 }
 [data-optic="panel"] {
   --editorial-glass: var(--panel-glass);
-  --glass-editorial-blur: blur(18px) saturate(1.31);
 }
 
 :root[data-solid-glass="true"] {
@@ -611,7 +599,7 @@ label > .txk-select,
 }
 :root[data-audio-live] [data-live-icon="audio"][aria-pressed="true"] .live-glyph path {
   transform-origin: center;
-  transform: scaleY(calc(.67 + var(--audio-live-energy, 0) * .60));
+  transform: scaleY(.88);
 }
 @media (prefers-reduced-motion: no-preference) {
   :root[data-sync-live] [data-live-icon="sync"] .live-glyph { animation: icon-sync-turn 1.3s linear infinite; }
