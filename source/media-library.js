@@ -253,6 +253,29 @@ async function renderMediaLibrary() {
             return button;
         });
         list.replaceChildren(...rows);
+        if (!rows.length) {
+            const empty = document.createElement('div');
+            empty.className = 'studio-empty-state';
+            const title = document.createElement('strong');
+            title.textContent = allRecords.length ? 'Không tìm thấy tệp phù hợp' : 'Kho tệp đang trống';
+            const text = document.createElement('p');
+            text.textContent = allRecords.length ? 'Xóa bộ lọc để xem lại tệp đã lưu.'
+                : 'Thêm ảnh bìa, âm thanh hoặc video. Tệp được lưu trên thiết bị này để bạn dùng lại trong Studio.';
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'secondary-button';
+            button.textContent = allRecords.length ? 'Xóa bộ lọc' : 'Thêm tệp đầu tiên';
+            button.onclick = () => {
+                if (!allRecords.length) return byId('studio-media-import').click();
+                byId('studio-media-search').value = '';
+                if (!mediaPicker) byId('studio-media-kind').value = '';
+                renderMediaLibrary();
+            };
+            button.hidden = Boolean(allRecords.length && mediaPicker && !query);
+            empty.append(title, text, button);
+            list.append(empty);
+        }
+        byId('studio-media-meter').value = totalBytes;
         byId('studio-media-count').textContent = `${wholeNumber.format(files.length)} tệp · Đã dùng ${usedMB} / 160 MB trên thiết bị`;
         if (focused) (rows[files.indexOf(selected)] || byId('studio-media-search')).focus({ preventScroll:true });
 

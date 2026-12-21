@@ -12,8 +12,7 @@
   padding: 12px 16px;
   border-radius: 18px;
   background: var(--txk-glass-bg, rgba(255, 255, 255, 0.72));
-  backdrop-filter: blur(14px) saturate(1.5);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow: 0 12px 30px -16px rgba(10, 28, 46, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5);
   display: flex;
@@ -139,8 +138,7 @@
   padding: 14px 16px;
   border-radius: 20px;
   background: rgba(16, 32, 48, 0.92);
-  backdrop-filter: blur(16px) saturate(1.5);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 20px 50px -16px rgba(4, 14, 26, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   color: #f4f9fd;
@@ -204,8 +202,7 @@
   inset: 0;
   z-index: 210;
   background: rgba(14, 28, 42, 0.56);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+
   display: flex;
   align-items: center;
   justify-content: center;
@@ -290,7 +287,7 @@
   background: #edf5f8;
 }
 
-body:has(#txk-mini-player:not([hidden])) #txk-scrub-sheet {
+:root.has-mini-player #txk-scrub-sheet {
   bottom: calc(max(14px, env(safe-area-inset-bottom)) + 128px);
 }
 

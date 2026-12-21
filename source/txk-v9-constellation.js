@@ -61,7 +61,7 @@ globalThis.txkV9Constellation = (story, index = -1) => {
     return `<path d="M${origin.x} ${origin.y} Q${(origin.x + x) / 2} 280 ${x} ${y}" stroke="#c3a4ec" stroke-width="1.5" stroke-dasharray="5 6" fill="none"/><g role="button" tabindex="0" data-cross="${i}" aria-label="Liên kết tác phẩm ${i + 1}">${orb(x, y, 'violet')}<text class="txk-star-label" x="${x}" y="${y + 36}" text-anchor="middle">Liên kết ${i + 1}</text></g>`;
   }).join('');
 
-  modal.innerHTML = `<div class="txk-v7-shell txk-v7-shell--sky"><header class="txk-v7-head"><h3>Chòm sao ký ức · ${esc(st.title)}</h3><button type="button" id="v9-stars-close" aria-label="Đóng Chòm sao">Đóng</button></header><div class="txk-v7-body"><p>Vàng kim: đang đọc · Ngọc lam: hoàn thành · Bạc: chưa đọc · Thạch anh tím: liên kết từ khóa</p><div id="txk-constellation-stage"><svg class="txk-constellation-svg" style="min-width:${width}px" viewBox="0 0 ${width} ${height}" aria-label="Bản đồ chương">${defs}${edges}${cross}${nodes}</svg></div><div id="v9-star-detail" aria-live="polite">Chọn một hành tinh chương để xem thông tin.</div></div></div>`;
+  modal.innerHTML = `<div class="txk-v7-shell txk-v7-shell--sky"><header class="txk-v7-head"><h3>Chòm sao ký ức · ${esc(st.title)}</h3><button type="button" id="v9-stars-close" aria-label="Đóng Chòm sao">Đóng</button></header><div class="txk-v7-body"><p>Vàng kim: đang đọc · Ngọc lam: hoàn thành · Bạc: chưa đọc · Thạch anh tím: đối chiếu tên riêng</p><div id="txk-constellation-stage"><svg class="txk-constellation-svg" style="min-width:${width}px" viewBox="0 0 ${width} ${height}" aria-label="Bản đồ chương">${defs}${edges}${cross}${nodes}</svg></div><div id="v9-star-detail" aria-live="polite">Chọn một hành tinh chương để xem thông tin.</div></div></div>`;
   modal.querySelector('#v9-stars-close').onclick = close;
   modal.onclick = e => { if (e.target === modal) close(); };
 
@@ -74,11 +74,10 @@ globalThis.txkV9Constellation = (story, index = -1) => {
       ? { work: st, chapter: st.chapters[Number(item.dataset.ch)], index: Number(item.dataset.ch) }
       : links[Number(crossIndex)];
     if (!hit?.chapter) return;
-    const excerpt = globalThis.TXKV9Knowledge?.passages?.([hit.chapter], (hit.common || []).slice(0, 6).join(' '))?.[0]?.text?.slice(0, 350) || '';
     const isCross = crossIndex !== undefined;
-    detail.innerHTML = isCross
-      ? `<strong>${esc(hit.work.title)} · Liên kết đa tác phẩm</strong><details><summary>Có thể chứa tình tiết mới — Chạm để xem tên chương &amp; trích đoạn</summary><p><strong>Chương ${esc(hit.chapter.sourceNumber ?? hit.chapter.number ?? (hit.index + 1))} · ${esc(hit.chapter.title)}</strong></p><p>Dấu hiệu chung: ${esc([...(hit.sharedNames || []), ...(hit.common || [])].slice(0, 8).join(', '))}</p><blockquote>${esc(excerpt)}</blockquote></details><button type="button">Mở chương</button>`
-      : `<strong>${esc(hit.work.title)} · Chương ${esc(hit.chapter.sourceNumber ?? hit.chapter.number ?? (hit.index + 1))} · ${esc(hit.chapter.title)}</strong><button type="button">Mở chương</button>`;
+    detail.innerHTML = `<strong>${esc(hit.work.title)} · ${esc(chapterLabel(hit.chapter))} · ${esc(hit.chapter.title)}</strong>` +
+        (isCross ? `<blockquote>${esc(hit.text)}</blockquote>` : '') +
+        '<button type="button">Mở chương</button>';
     detail.querySelector('button').onclick = () => {
       close();
       if (isCross) globalThis.txkPushCrossWorkOrigin?.(st.id, safeIdx);

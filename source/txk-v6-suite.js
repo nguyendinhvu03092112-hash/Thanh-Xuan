@@ -393,7 +393,7 @@
     btn.id = 'txk-studio-preview-btn';
     btn.type = 'button';
     btn.className = 'txk-preview-btn';
-    btn.textContent = '👁 Xem như độc giả';
+    btn.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-book"/></svg> Xem như độc giả';
     btn.addEventListener('click', openStudioReaderPreview);
     submitBtn.insertAdjacentElement('beforebegin', btn);
   }
@@ -421,15 +421,11 @@
     injectTypographyPresets();
     bindScrubTriggerOnLivePill();
     injectStudioPreviewButton();
-    const rm = document.getElementById('reader-modal');
-    if (rm && typeof MutationObserver === 'function') {
-      new MutationObserver(() => {
-        if (!rm.classList.contains('open')) {
-          const s = document.getElementById('txk-scrub-sheet');
-          if (s) s.hidden = true;
-        }
-      }).observe(rm, { attributes: true, attributeFilter: ['class'] });
-    }
+    window.addEventListener('txk:modal-change', () => {
+      if (document.getElementById('reader-modal')?.classList.contains('open')) return;
+      const sheet = document.getElementById('txk-scrub-sheet');
+      if (sheet) sheet.hidden = true;
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV6, { once: true });

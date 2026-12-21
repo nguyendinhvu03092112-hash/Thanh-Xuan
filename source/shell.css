@@ -38,6 +38,10 @@ section[id] { scroll-margin-top: calc(var(--header-height) + 24px); }
   --masthead-ink: var(--ink);
   --masthead-shadow: 0 1px 7px rgb(255 255 255 / .56);
 }
+.masthead[data-surface="paper"] {
+  --masthead-veil: color-mix(in srgb, var(--shore-paper) 96%, transparent);
+  background: linear-gradient(180deg, var(--masthead-veil) 60%, transparent);
+}
 .masthead-inner {
   display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center;
   gap: 16px; width: min(1680px, calc(100% - 68px)); pointer-events: none;
@@ -86,6 +90,10 @@ body[data-hero-tone="day"] :is(.mast-nav, .mast-actions, .spatial-rail) {
 body[data-hero-tone="day"] :is(.mast-nav, .spatial-rail) [data-optic="lens"] {
   --optic-fill: color-mix(in srgb, var(--ambient-illumination) 45%, transparent);
 }
+:is(.mast-nav, .mast-actions)[data-surface="scene"] {
+  --optic-fill: rgb(8 20 39 / .57);
+  --glass-ink: #fffaf3;
+}
 .sculpture { width: 26px; height: 26px; flex: none; object-fit: contain; }
 .mast-nav .sculpture { width: 28px; height: 28px; filter: drop-shadow(0 2px 4px rgba(8, 20, 38, .32)); }
 .mast-nav [aria-current] .sculpture {
@@ -100,6 +108,7 @@ body[data-hero-tone="day"] :is(.mast-nav, .spatial-rail) [data-optic="lens"] {
   background: var(--chrome-hit, var(--glass-reflection));
 }
 .mast-nav :is(a, button):active, .mast-actions button:active { scale: .965; }
+.mast-actions button:disabled { opacity: .76; background: transparent; }
 .mast-nav [aria-current] { color: var(--glass-ink); }
 
 .mast-nav-lens {
@@ -139,7 +148,7 @@ body[data-hero-tone="day"] :is(.mast-nav, .spatial-rail) [data-optic="lens"] {
   position: absolute; left: calc(100% + 13px); top: 50%; z-index: 1;
   content: attr(data-rail-label); padding: .48rem .86rem; border-radius: 999px;
   color: var(--ink); background: var(--editorial-glass);
-  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+
   border: 1px solid color-mix(in srgb, #ffffff 82%, var(--edge)); box-shadow: var(--optic-shadow);
   font: 580 var(--type-meta)/1.28 var(--interface); white-space: nowrap; opacity: 0; pointer-events: none;
   transform: translate(-6px, -50%); transition: opacity var(--t-state), transform var(--t-state);
@@ -214,7 +223,7 @@ body[data-hero-tone="night"] .hero {
   margin: 0 0 14px; padding: .3rem .82rem; border-radius: 999px;
   background: rgba(255, 255, 255, .13);
   border: 1px solid rgba(255, 255, 255, .28);
-  backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2);
+
   color: var(--hero-ink);
   font: 600 var(--type-meta)/1.3 var(--interface);
   letter-spacing: .03em;
@@ -341,7 +350,7 @@ body[data-hero-tone="night"] .hero {
   color: #fffdf8;
   background: rgba(255, 255, 255, .16);
   border: 1px solid rgba(255, 255, 255, .48);
-  backdrop-filter: blur(12px) saturate(1.3); -webkit-backdrop-filter: blur(12px) saturate(1.3);
+
   text-shadow: 0 1px 8px rgba(7, 16, 34, .45);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, .58), 0 10px 26px -12px rgba(7, 16, 34, .35);
 }
@@ -364,7 +373,7 @@ body:not([data-hero-tone="night"]) .hero-actions .hero-toc {
   color: var(--hero-ink);
   background: rgba(255, 255, 255, .12);
   border: 1px solid rgba(255, 255, 255, .26);
-  backdrop-filter: blur(8px) saturate(1.2); -webkit-backdrop-filter: blur(8px) saturate(1.2);
+
   font: 560 var(--type-meta)/1.3 var(--interface);
   text-decoration: none;
   text-shadow: 0 1px 8px color-mix(in srgb, var(--hero-text-light) 82%, transparent);
@@ -395,14 +404,14 @@ body:not([data-hero-tone="night"]) .hero-actions .hero-toc {
   background:
     radial-gradient(ellipse 76% 32% at 88% 12%, color-mix(in oklab, var(--ambient-illumination) 48%, transparent), transparent 76%),
     radial-gradient(ellipse 68% 38% at 8% 68%, color-mix(in oklab, var(--world-sky) 22%, transparent), transparent 80%),
-    linear-gradient(180deg, var(--shore-paper) 0%, var(--library-paper) 18%, var(--library-paper) 88%, var(--atmosphere-paper) 100%);
+    linear-gradient(180deg, var(--shore-paper) 0%, var(--library-paper) 18%, var(--library-paper) 100%);
 }
 .chronicle-paper {
   position: relative;
   background:
     radial-gradient(ellipse 74% 32% at 90% 8%, color-mix(in oklab, var(--ambient-illumination) 34%, transparent), transparent 78%),
     radial-gradient(ellipse 70% 38% at 4% 62%, color-mix(in oklab, var(--water-paper) 58%, transparent), transparent 82%),
-    linear-gradient(180deg, var(--atmosphere-paper) 0%, var(--chronicle-paper) 14%, color-mix(in oklab, var(--chronicle-paper) 82%, var(--water-paper)) 72%, var(--closing-paper) 100%);
+    linear-gradient(180deg, var(--chronicle-paper) 0%, var(--chronicle-paper) 14%, color-mix(in oklab, var(--chronicle-paper) 82%, var(--water-paper)) 72%, var(--closing-paper) 100%);
 }
 
 /* Stats Strip — Soft Optical Capsule Bar (no raw 1px border cut) */
@@ -518,7 +527,7 @@ body:not([data-hero-tone="night"]) .hero-actions .hero-toc {
   border-radius: 999px; color: var(--ink);
   background: linear-gradient(155deg, rgba(255, 255, 255, .88), color-mix(in oklab, var(--white-paper) 78%, var(--ambient-illumination)));
   box-shadow: inset 0 1px #ffffff, 0 6px 16px -12px rgba(10, 20, 40, .16);
-  backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+
 }
 .search-field:focus-within, .chronicle-search:focus-within {
   border-color: var(--accent);
@@ -562,7 +571,7 @@ body:not([data-hero-tone="night"]) .hero-actions .hero-toc {
   padding: 18px 22px; margin-bottom: 22px; border-radius: 22px;
   border: 1px solid color-mix(in srgb, #ffffff 82%, var(--edge));
   background: var(--editorial-glass);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+
   box-shadow: 0 18px 42px -26px rgba(10, 20, 40, .22);
 }
 .search-results h3 { font-size: 1.45rem; margin: 0 0 8px; }
@@ -733,22 +742,15 @@ body:not([data-hero-tone="night"]) .hero-actions .hero-toc {
 .story-latest-title { display: block; font: 560 1.12rem/1.34 var(--display); overflow-wrap: anywhere; text-wrap: pretty; }
 .story-latest:is(:hover, :focus-visible) { border-color: var(--accent); translate: 0 -1.5px; }
 
-/* ==========================================================================
-   Chronicle — Optical Memory Atlas (Scroll-Linked Light-Thread & Timepiece)
-   ========================================================================== */
+/* Chronicle index and entries */
 .chronicle-head { align-items: center; padding-bottom: clamp(1.2rem, 2.8vw, 2.1rem); position: relative; }
 .timeline-heading { display: flex; gap: clamp(12px, 1.8vw, 24px); align-items: center; min-width: 0; }
-.timeline-heading .section-illustration { width: clamp(52px, 6.2vw, 84px); filter: drop-shadow(0 6px 12px rgba(10, 20, 42, .16)); }
-.chronicle-crest {
-  display: block; width: clamp(82px, 9.4vw, 134px); height: auto; flex: none; pointer-events: none;
-  filter: drop-shadow(0 14px 26px rgba(10, 22, 46, .24));
-}
-@media (prefers-reduced-motion: no-preference) {
-  .chronicle-crest { animation: atlas-float 7.5s ease-in-out infinite alternate; }
-}
-@keyframes atlas-float {
-  from { transform: translateY(0) rotate(-1.5deg); }
-  to { transform: translateY(-6px) rotate(1.5deg); }
+.timeline-heading .icon {
+  flex: none;
+  width: clamp(27px, 3.8vw, 48px);
+  height: auto;
+  color: var(--accent);
+  stroke-width: 1.25;
 }
 
 .chronicle-index { display: flex; align-items: center; gap: clamp(12px, 2vw, 24px); min-height: 48px; margin-bottom: 8px; }
@@ -759,7 +761,6 @@ body:not([data-hero-tone="night"]) .hero-actions .hero-toc {
 .timeline-result-count { color: var(--muted); margin: 0; font: 560 var(--type-meta)/1.4 var(--interface); }
 
 #updates-timeline {
-  --chronicle-progress: 22%;
   position: relative;
   display: grid;
   gap: clamp(28px, 3.8vw, 52px);
@@ -994,8 +995,7 @@ body:not([data-hero-tone="night"]) .hero-actions .hero-toc {
 }
 /* Ensure floating Ocean trigger stays legible even when resting over bright light paper */
 .dock-trigger .sculpture { width: 28px; height: 28px; filter: drop-shadow(0 2px 4px rgba(6, 18, 34, .4)); }
-.has-ocean-dock #ocean-dock-trigger,
-body:has(#ocean-dock-panel[open]) #ocean-dock-trigger { opacity: 0; pointer-events: none; transform: scale(.9); }
+.has-ocean-dock #ocean-dock-trigger { opacity: 0; pointer-events: none; transform: scale(.9); }
 .dock-trigger:hover { translate: 0 -1.5px; }
 .dock-trigger:active { scale: .962; }
 
@@ -1068,7 +1068,7 @@ body:has(#ocean-dock-panel[open]) #ocean-dock-trigger { opacity: 0; pointer-even
 .scene-favorite.text-action {
   display: inline-flex; align-items: center; gap: 6px;
   color: #fffdf8; min-height: 40px; padding: 6px 13px; border-radius: 999px;
-  background: rgba(14, 24, 42, .42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  background: rgba(14, 24, 42, .42);
   border: 1px solid rgba(255, 255, 255, .48); font-size: var(--type-meta);
 }
 .v9-scene-preview .scene-favorite .sculpture { position: static; width: 22px; height: 22px; }
@@ -1104,7 +1104,7 @@ body:has(#ocean-dock-panel[open]) #ocean-dock-trigger { opacity: 0; pointer-even
 .scene-chip--world::after {
   content: "3D"; position: absolute; top: 7px; right: 7px; z-index: 1;
   padding: 2px 7px; border-radius: 99px; font: 650 .75rem/1.2 var(--interface); letter-spacing: .04em;
-  color: #fffaf0; background: rgba(8, 22, 42, .54); border: 1px solid rgba(255, 255, 255, .42); backdrop-filter: blur(4px);
+  color: #fffaf0; background: rgba(8, 22, 42, .54); border: 1px solid rgba(255, 255, 255, .42);
 }
 .scene-chip span { padding: 8px 10px; overflow-wrap: anywhere; }
 [data-favorite] span::after { content: " · ♥"; color: #ffd4b8; }
@@ -1127,7 +1127,6 @@ body:has(#ocean-dock-panel[open]) #ocean-dock-trigger { opacity: 0; pointer-even
 /* ==========================================================================
    Living Publications — Per-Work Worlds & Seamless Atmospheric Continuity
    ========================================================================== */
-.publication-wrap:has(> [hidden]) { display: none; }
 .publication-wrap { width: 100%; margin-block: clamp(34px, 5vw, 72px) 0; }
 
 .publication-showcase {
@@ -1185,7 +1184,7 @@ body:has(#ocean-dock-panel[open]) #ocean-dock-trigger { opacity: 0; pointer-even
 .publication-stage {
   --publication-angle: 90deg;
   --publication-image-position: 80% 44%;
-  --publication-feather: clamp(12px, 2.5vw, 40px);
+  --publication-feather: clamp(28px, 6.2vw, 104px);
   position: relative; isolation: isolate; overflow: clip; color: var(--pub-ivory);
   width: min(1760px, 100%);
   margin-inline: auto;
@@ -1246,7 +1245,7 @@ body:has(#ocean-dock-panel[open]) #ocean-dock-trigger { opacity: 0; pointer-even
   padding: 4px; border-radius: 999px;
   background: rgba(255, 255, 255, .08);
   border: 1px solid rgba(255, 255, 255, .18);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+
 }
 .publication-realm-btn {
   min-height: 42px; padding: 5px 13px; border: 0; border-radius: 999px;
@@ -1305,7 +1304,7 @@ body:has(#ocean-dock-panel[open]) #ocean-dock-trigger { opacity: 0; pointer-even
 .publication-actions .secondary-button {
   color: #fff9ee; background: rgba(255, 255, 255, .12);
   border-color: rgba(255, 255, 255, .36);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+
 }
 .publication-actions .secondary-button:hover { color: #ffffff; background: rgba(255, 255, 255, .22); border-color: var(--pub-gold); }
 .publication-stage :focus-visible { outline-color: var(--pub-gold); }
@@ -1341,7 +1340,7 @@ body:has(#ocean-dock-panel[open]) #ocean-dock-trigger { opacity: 0; pointer-even
   padding: clamp(22px, 3.2vw, 40px) clamp(18px, 3vw, 40px) clamp(12px, 1.8vw, 20px);
   border-radius: 24px; border: 1px solid var(--pub-rule);
   background: var(--pub-card);
-  backdrop-filter: blur(16px) saturate(1.22); -webkit-backdrop-filter: blur(16px) saturate(1.22);
+
   box-shadow: inset 0 1px rgba(255, 255, 255, .18), 0 24px 60px -28px rgba(2, 6, 20, .75);
 }
 .publication-index-head {
@@ -1423,12 +1422,12 @@ body:has(#ocean-dock-panel[open]) #ocean-dock-trigger { opacity: 0; pointer-even
   padding: 6px 12px;
 }
 /* Inside Reader: dock bottom-right cleanly and reserve bottom clearance on manuscript */
-body:has(#reader-modal.open) .txk-mini-player {
+:root.v9-reader-open .txk-mini-player {
   right: max(18px, env(safe-area-inset-right));
   bottom: max(14px, env(safe-area-inset-bottom));
   z-index: 88;
 }
-body:has(#reader-modal.open):has(#txk-mini-player:not([hidden])) #reader-article-container {
+:root.v9-reader-open.has-mini-player #reader-article-container {
   padding-bottom: 96px;
 }
 /* Inside Studio OS: tuck cleanly above statusbar and reserve scroll clearance in .studio-body */
@@ -1438,7 +1437,7 @@ body:has(#reader-modal.open):has(#txk-mini-player:not([hidden])) #reader-article
   bottom: 42px;
   z-index: 98;
 }
-:root.has-studio-os:has(#txk-mini-player:not([hidden])) .studio-body {
+:root.has-studio-os.has-mini-player .studio-body {
   padding-bottom: 92px;
 }
 .toast-repeat {
@@ -1591,10 +1590,10 @@ body:has(#reader-modal.open):has(#txk-mini-player:not([hidden])) #reader-article
     left: 12px; right: 68px; width: auto;
     bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px));
   }
-  body:has(#txk-mini-player:not([hidden])) .hero-canvas {
+  :root.has-mini-player .hero-canvas {
     padding-bottom: 152px;
   }
-  body:has(#reader-modal.open) .txk-mini-player {
+  :root.v9-reader-open .txk-mini-player {
     left: 12px; right: 12px; width: auto;
     bottom: max(10px, env(safe-area-inset-bottom));
   }
@@ -1607,7 +1606,7 @@ body:has(#reader-modal.open):has(#txk-mini-player:not([hidden])) #reader-article
 }
 
 @media (max-width: 760px) {
-  .publication-stage { --publication-feather: 28px; }
+  .publication-stage { --publication-feather: 42px; }
   .publication-backdrop { object-position: 78% 24%; opacity: .56; }
   .publication-realms {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1663,12 +1662,11 @@ body:has(#reader-modal.open):has(#txk-mini-player:not([hidden])) #reader-article
     padding: 18px 16px; gap: 12px 14px;
   }
   .story-info h3, .primary-story .story-info h3 { font-size: clamp(1.52rem, 5.8vw, 2.15rem); }
-  .chronicle-crest { width: 72px; }
   .section-head .timeline-controls > * { flex: 1 1 100%; }
   .library-controls > .txk-select, .timeline-controls > .txk-select { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-cover-drift, .chronicle-crest, .publication-stage[data-in-view] .publication-book-float { animation: none !important; }
+  .hero-cover-drift, .publication-stage[data-in-view] .publication-book-float { animation: none !important; }
   .dock-panel, .dock-panel::backdrop, .scene-chip img, .book-motion, .hero-book-button, .publication-book { transition: none !important; }
 }

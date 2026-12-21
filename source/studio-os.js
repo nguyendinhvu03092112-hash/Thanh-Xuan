@@ -163,21 +163,21 @@ globalThis.parseStudioRoute = parseStudioRoute;
 
     function navItemsMarkup(mode) {
         const items = [
-            ['dashboard', 'assets/art/home.webp', 'Tổng quan'],
-            ['works', 'assets/art/folio.webp', 'Tác phẩm'],
-            ['chapters', 'assets/art/shelf.webp', 'Chương & Mục lục'],
-            ['write', 'assets/art/write.webp', 'Soạn thảo'],
-            ['word', 'assets/art/draft.webp', 'Nhập Word'],
-            ['audio', 'assets/art/music.webp', 'Phòng âm thanh'],
-            ['media', 'assets/art/photo.webp', 'Kho tệp'],
-            ['publish', 'assets/art/world.webp', 'Ấn phẩm'],
-            ['sync', 'assets/art/wave.webp', 'Đồng bộ'],
-            ['backup', 'assets/art/saved.webp', 'Sao lưu'],
-            ['settings', 'assets/art/dawn.webp', 'Thiết lập']
+            ['dashboard', 'i-mark', 'Tổng quan'],
+            ['works', 'i-book', 'Tác phẩm'],
+            ['chapters', 'i-list', 'Chương & Mục lục'],
+            ['write', 'i-studio', 'Soạn thảo'],
+            ['word', 'i-file', 'Nhập Word'],
+            ['audio', 'i-music', 'Phòng âm thanh'],
+            ['media', 'i-image', 'Kho tệp'],
+            ['publish', 'i-library', 'Ấn phẩm'],
+            ['sync', 'i-sync', 'Đồng bộ'],
+            ['backup', 'i-download', 'Sao lưu'],
+            ['settings', 'i-type', 'Thiết lập']
         ];
-        return items.map(([id, iconPath, label]) => `
+        return items.map(([id, icon, label]) => `
             <button type="button" class="studio-os-nav-btn" data-os-section="${id}" data-os-mode="${mode}" aria-pressed="${studioOSSection === id}" title="${label}">
-                <img class="sculpture studio-tab-art" src="${txAsset(iconPath)}" width="32" height="32" alt="" aria-hidden="true" decoding="async">
+                <svg class="icon studio-tab-art" aria-hidden="true"><use href="#${icon}"/></svg>
                 <span>${label}</span>
             </button>
         `).join('');
@@ -186,17 +186,15 @@ globalThis.parseStudioRoute = parseStudioRoute;
     function topbarMarkup(mode) {
         const isConnected = mode === 'connected';
         const badgeClass = isConnected ? 'is-connected' : 'is-local';
-        const badgeText = isConnected
-            ? 'Studio Xuất bản · Quản trị viên'
-            : (privateLibrary ? 'Studio Cục bộ · Bản cá nhân' : 'Studio Sáng tác Cục bộ · Thiết bị này');
+        const badgeText = isConnected ? 'Quản trị · Kết nối' : 'Cục bộ';
         return `
             <div class="studio-os-topbar-left">
-                <button type="button" class="studio-os-exit" onclick="exitStudioOS()" title="Trở về Không gian đọc (Esc)">
-                    <img class="sculpture" src="${txAsset('assets/art/open-book.webp')}" width="22" height="22" alt="" aria-hidden="true" decoding="async">
+                <button type="button" class="studio-os-exit" onclick="exitStudioOS()" aria-label="Không gian đọc" title="Trở về Không gian đọc (Esc)">
+                    <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
                     <span>Không gian đọc</span>
                 </button>
                 <button type="button" class="studio-os-collapse-btn" onclick="toggleStudioSidebar()" aria-label="Thu gọn / Mở rộng thanh bên (Ctrl+\\)" title="Thu gọn thanh bên (Ctrl+\\)">
-                    <img class="sculpture" src="${txAsset('assets/art/shelf.webp')}" width="20" height="20" alt="" aria-hidden="true" decoding="async">
+                    <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>
                 </button>
                 <div class="studio-os-identity">
                     <span class="studio-os-title">Studio <em>OS</em></span>
@@ -205,12 +203,12 @@ globalThis.parseStudioRoute = parseStudioRoute;
             </div>
             <div class="studio-os-topbar-right">
                 <button type="button" class="studio-os-split-btn" data-os-split-toggle aria-pressed="${splitPreviewEnabled}" onclick="toggleStudioSplitPreview()">
-                    <img class="sculpture" src="${txAsset('assets/art/ink.webp')}" width="20" height="20" alt="" aria-hidden="true" decoding="async">
+                    <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
                     <span>Bản in sống</span>
                 </button>
                 <button type="button" class="studio-os-mode-switch" data-os-mode-switch onclick="switchStudioOSMode()"></button>
-                <button type="button" class="studio-os-cmd-btn" onclick="openCommandPalette()" title="Điều hướng nhanh (Ctrl+K)">
-                    <img class="sculpture" src="${txAsset('assets/art/search.webp')}" width="20" height="20" alt="" aria-hidden="true" decoding="async">
+                <button type="button" class="studio-os-cmd-btn" onclick="openCommandPalette()" aria-label="Điều hướng nhanh" title="Điều hướng nhanh (Ctrl+K)">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
                     <span>Lệnh · Ctrl K</span>
                 </button>
             </div>
@@ -314,8 +312,8 @@ globalThis.parseStudioRoute = parseStudioRoute;
                 livePane.setAttribute('aria-label', 'Xem trước bản in văn học');
                 livePane.innerHTML = '<header class="studio-os-live-head"><span>Bản in sống · Sương Mai</span><small id="studio-os-live-meta"></small></header><div id="studio-os-live-body" class="reader-body studio-os-live-body"></div>';
                 splitWrap.append(leftCol, livePane);
-                textarea.addEventListener('input', () => requestAnimationFrame(syncStudioLivePreview));
-                byId('chap-title')?.addEventListener('input', () => requestAnimationFrame(syncStudioLivePreview));
+                textarea.addEventListener('input', scheduleStudioLivePreview);
+                byId('chap-title')?.addEventListener('input', scheduleStudioLivePreview);
             }
         }
 
@@ -402,8 +400,8 @@ globalThis.parseStudioRoute = parseStudioRoute;
             livePane.setAttribute('aria-label', 'Xem trước bản nháp');
             livePane.innerHTML = '<header class="studio-os-live-head"><span>Bản in sống · Bản nháp thiết bị</span><small id="atelier-os-live-meta"></small></header><div id="atelier-os-live-body" class="reader-body studio-os-live-body"></div>';
             splitWrap.append(leftCol, livePane);
-            bodyField.addEventListener('input', () => requestAnimationFrame(syncStudioLivePreview));
-            byId('atelier-name')?.addEventListener('input', () => requestAnimationFrame(syncStudioLivePreview));
+            bodyField.addEventListener('input', scheduleStudioLivePreview);
+            byId('atelier-name')?.addEventListener('input', scheduleStudioLivePreview);
         }
 
         if (atelier && !atelier.querySelector('.studio-os-statusbar')) {
@@ -538,6 +536,13 @@ globalThis.parseStudioRoute = parseStudioRoute;
             loadChapterIntoConnectedAudioStudio(activeStory.id, 0);
         }
         const activeChapter = activeStory?.chapters[activeChapIdx] || null;
+        if (!activeChapter) {
+            box.innerHTML = `<header class="studio-os-section-head"><h2>Phòng âm thanh</h2></header>
+                <div class="studio-empty-state"><strong>Chưa có chương để phối âm</strong>
+                <p>Soạn và lưu một chương để gắn bản nhạc hoặc đặt mốc theo đoạn văn.</p>
+                <button class="ocean-btn" type="button" onclick="navigateStudioOS('write')">Mở bàn viết</button></div>`;
+            return;
+        }
         const paragraphs = (byId('chap-content')?.value || activeChapter?.content || '')
             .split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
 
@@ -574,7 +579,15 @@ globalThis.parseStudioRoute = parseStudioRoute;
                 </div>
             </div>
             <div class="studio-audio-workbench">
-                <div id="studio-os-audio-mount" class="studio-audio-main-col"></div>
+                <div class="studio-audio-main-col">
+                    ${!studioChapterHasAudio(activeChapter) ? `<div class="studio-empty-state">
+                        <strong>Chương này chưa có nhạc</strong>
+                        <p>Thêm tệp trực tiếp hoặc chọn tệp đã lưu trên thiết bị.</p>
+                        <div class="manage-actions"><button type="button" class="ocean-btn" onclick="byId('tx-chap-audio').click()">Chọn tệp âm thanh</button>
+                        <button type="button" class="studio-quiet" onclick="openStudioMedia('audio','tx-chap-audio')">Chọn từ kho</button></div>
+                        </div>` : ''}
+                    <div id="studio-os-audio-mount"></div>
+                </div>
                 <aside class="studio-audio-anchor-col" aria-label="Chọn đoạn văn neo mốc nhạc">
                     <h3>Chọn nhanh câu neo từ bản thảo</h3>
                     <p class="reading-meta">Chạm vào một đoạn văn bên dưới để tạo mốc nhạc tự động khớp nguyên văn câu mở đầu đoạn.</p>
@@ -622,7 +635,14 @@ globalThis.parseStudioRoute = parseStudioRoute;
         box.hidden = false;
         dockLocalAudioFields('write');
         const draft = typeof atelierDraft !== 'undefined' ? atelierDraft : null;
-        const bodyText = byId('atelier-body')?.value || draft?.body || '';
+        if (!draft) {
+            box.innerHTML = `<header class="studio-os-section-head"><h2>Phòng âm thanh bản nháp</h2></header>
+                <div class="studio-empty-state"><strong>Chưa mở bản nháp</strong>
+                <p>Tạo hoặc chọn bản nháp trước khi gắn nhạc trên thiết bị.</p>
+                <button type="button" class="ocean-btn" onclick="navigateStudioOS('write',{forceLocal:true})">Mở bàn viết</button></div>`;
+            return;
+        }
+        const bodyText = byId('atelier-body')?.value || draft.body || '';
         const paragraphs = bodyText.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
         const cues = draft?.meta?.cues || [];
         const len = Math.max(1, bodyText.length);
@@ -759,7 +779,7 @@ globalThis.parseStudioRoute = parseStudioRoute;
             <div class="studio-sync-panels">
                 <article class="studio-os-card">
                     <h3>Cơ chế Bảo vệ Xung đột &amp; Phiên bản</h3>
-                    <p>Mỗi thao tác lưu gửi kèm <code>expectedRevision</code> tới <code>PUT /catalog</code>. Nếu máy chủ có phiên bản mới hơn (<code>HTTP 409</code>) hoặc gói âm thanh base64 vượt ngưỡng proxy (<code>HTTP 413</code>), Studio OS giữ nguyên toàn bộ bản thảo đang gõ và không bao giờ báo lưu thành công giả.</p>
+                    <p>Mỗi thao tác lưu gửi kèm <code>baseRevision</code> tới <code>PUT /catalog</code>. Nếu máy chủ có phiên bản mới hơn (<code>HTTP 409</code>) hoặc gói âm thanh base64 vượt ngưỡng proxy (<code>HTTP 413</code>), Studio OS giữ nguyên toàn bộ bản thảo đang gõ và không bao giờ báo lưu thành công giả.</p>
                 </article>
                 <article class="studio-os-card">
                     <div class="studio-card-head">
@@ -985,7 +1005,7 @@ globalThis.parseStudioRoute = parseStudioRoute;
             const world = typeof publicationWorldFor === 'function' ? publicationWorldFor(story) : { world: 'sanctuary', stage: 'assets/art/v2-stage-sanctuary.jpg', tag: 'Ấn bản tuyển chọn' };
             return `
                 <article class="studio-os-pub-card" data-pub-world="${escapeHTML(world.world)}">
-                    <div class="studio-os-pub-backdrop"><img src="${txAsset(world.stage)}" width="1344" height="756" alt="" decoding="async"></div>
+                    <div class="studio-os-pub-backdrop"><img src="${txAsset(world.stage)}" width="1344" height="756" alt="" loading="lazy" decoding="async"></div>
                     <div class="studio-os-pub-content">
                         <div class="studio-os-pub-book">${typeof physicalBookMarkup === 'function' ? physicalBookMarkup(story, { compact: true }) : bookCover(story)}</div>
                         <div class="studio-os-pub-info">
@@ -994,9 +1014,9 @@ globalThis.parseStudioRoute = parseStudioRoute;
                             <p>${escapeHTML([story.author, story.genre, `${story.chapters.length} chương`].filter(Boolean).join(' · '))}</p>
                             <div class="studio-os-pub-actions">
                                 ${isConnected
-                                    ? `<button type="button" class="secondary-button" onclick="selectStudioStory('${escapeHTML(story.id)}'); navigateStudioOS('works')">Sửa hồ sơ &amp; bìa</button>
-                                       ${story !== primaryStory() && isAdminUser() ? `<button type="button" class="studio-quiet" onclick="tx6PinWork('${escapeHTML(story.id)}')">${story.isFeaturedRelease ? '★ Đang ghim tâm điểm' : 'Ghim làm tâm điểm'}</button>` : ''}`
-                                    : `<button type="button" class="secondary-button" onclick="navigateStudioOS('chapters',{forceLocal:true,storyId:'${escapeHTML(story.id)}'})">Tạo bản nháp từ tác phẩm</button>`}
+                                    ? `<button type="button" class="secondary-button" data-gallery-edit="${escapeHTML(story.id)}">Sửa hồ sơ &amp; bìa</button>
+                                       ${story !== primaryStory() && isAdminUser() ? `<button type="button" class="studio-quiet" data-gallery-pin="${escapeHTML(story.id)}">${story.isFeaturedRelease ? '★ Đang ghim tâm điểm' : 'Ghim làm tâm điểm'}</button>` : ''}`
+                                    : `<button type="button" class="secondary-button" data-gallery-draft="${escapeHTML(story.id)}">Tạo bản nháp từ tác phẩm</button>`}
                             </div>
                         </div>
                     </div>
@@ -1006,13 +1026,23 @@ globalThis.parseStudioRoute = parseStudioRoute;
         box.innerHTML = `
             <header class="studio-os-section-head">
                 <div>
-                    <p class="studio-os-eyebrow">Publication Identity Engine</p>
                     <h2>Phòng Trưng bày &amp; Bản sắc Ấn phẩm</h2>
                 </div>
             </header>
-            <p class="studio-os-note">Mỗi tác phẩm sở hữu bố cục sân khấu khí quyển, bảng màu và mô hình sách vật lý 3D riêng biệt. Lưu ý kỹ thuật: Backend hiện hành hỗ trợ đồng bộ qua <code>GET/PUT /catalog</code> (chưa có endpoint lưu trữ nhị phân <code>/media</code> tách rời).</p>
+            <p class="studio-os-note">Kiểm tra bìa, thông tin ấn bản và chọn tác phẩm để giới thiệu ở trang chủ.</p>
             <div class="studio-os-pub-grid">${cards}</div>
         `;
+        box.onclick = event => {
+            const button = event.target.closest('button');
+            if (!button) return;
+            const { galleryEdit, galleryPin, galleryDraft } = button.dataset;
+            if (galleryEdit && canUseConnectedAdmin()) {
+                navigateStudioOS('works');
+                selectStudioStory(galleryEdit);
+            }
+            if (galleryPin && canUseConnectedAdmin()) globalThis.tx6PinWork?.(galleryPin);
+            if (galleryDraft) navigateStudioOS('chapters', { forceLocal: true, storyId: galleryDraft });
+        };
         if (typeof setupCoverFallbacks === 'function') setupCoverFallbacks(box);
     }
 
@@ -1053,45 +1083,42 @@ globalThis.parseStudioRoute = parseStudioRoute;
         globalThis.txkRenderAISettings?.(box);
     }
 
-    function syncStudioLivePreview() {
-        const connSplit = byId('studio-os-editor-split');
-        const connBody = byId('studio-os-live-body');
-        if (connSplit && connBody) {
-            connSplit.classList.toggle('is-split', splitPreviewEnabled);
-            if (splitPreviewEnabled && studioOSMode === 'connected') {
-                if (typeof txSyncEditor === 'function') txSyncEditor();
-                const raw = byId('chap-content')?.value || '';
-                const title = byId('chap-title')?.value?.trim() || 'Bản thảo chương';
-                const meta = byId('studio-os-live-meta');
-                if (meta) meta.textContent = `${wholeNumber.format(countWords(raw))} từ · ${txEditorFormats?.length || 0} vùng định dạng`;
-                const prose = typeof renderLiteraryProseHTML === 'function'
-                    ? renderLiteraryProseHTML(raw, { formats: txEditorFormats, dropCap: true })
-                    : escapeHTML(raw);
-                connBody.innerHTML = `<h3 class="studio-os-live-title">${escapeHTML(title)}</h3>` +
-                    (prose || '<p class="studio-os-live-placeholder">Gõ hoặc dán nội dung chương để xem bản in văn học theo thời gian thực…</p>');
-                if (typeof finalizeLiteraryProseDOM === 'function') finalizeLiteraryProseDOM(connBody);
-            }
-        }
-
-        const locSplit = byId('atelier-os-editor-split');
-        const locBody = byId('atelier-os-live-body');
-        if (locSplit && locBody) {
-            locSplit.classList.toggle('is-split', splitPreviewEnabled);
-            if (splitPreviewEnabled && studioOSMode === 'local') {
-                const raw = byId('atelier-body')?.value || '';
-                const title = byId('atelier-name')?.value?.trim() || 'Bản nháp trên thiết bị';
-                const formats = (typeof atelierDraft !== 'undefined' && atelierDraft?.formats) || [];
-                const meta = byId('atelier-os-live-meta');
-                if (meta) meta.textContent = `${wholeNumber.format(countWords(raw))} từ · ${formats.length} vùng định dạng`;
-                const prose = typeof renderLiteraryProseHTML === 'function'
-                    ? renderLiteraryProseHTML(raw, { formats, dropCap: true })
-                    : escapeHTML(raw);
-                locBody.innerHTML = `<h3 class="studio-os-live-title">${escapeHTML(title)}</h3>` +
-                    (prose || '<p class="studio-os-live-placeholder">Bắt đầu viết bản nháp để xem bản in văn học theo thời gian thực…</p>');
-                if (typeof finalizeLiteraryProseDOM === 'function') finalizeLiteraryProseDOM(locBody);
-            }
-        }
+    let livePreviewTimer = 0;
+    let lastLivePreview = null;
+    function scheduleStudioLivePreview() {
+        clearTimeout(livePreviewTimer);
+        livePreviewTimer = setTimeout(syncStudioLivePreview, 120);
     }
+
+    function syncStudioLivePreview() {
+        if (!studioOSActive || studioOSSection !== 'write') return;
+        const connected = studioOSMode === 'connected';
+        const prefix = connected ? 'studio-os' : 'atelier-os';
+        const split = byId(prefix + '-editor-split');
+        const body = byId(prefix + '-live-body');
+        if (!split || !body) return;
+        split.classList.toggle('is-split', splitPreviewEnabled);
+        if (!splitPreviewEnabled) return;
+        if (connected) txSyncEditor();
+        const raw = byId(connected ? 'chap-content' : 'atelier-body')?.value || '';
+        const title = byId(connected ? 'chap-title' : 'atelier-name')?.value?.trim() || 'Bản thảo chương';
+        const formats = (connected ? txEditorFormats : atelierDraft?.formats) || [];
+        if (lastLivePreview?.body === body && lastLivePreview.raw === raw
+            && lastLivePreview.title === title && lastLivePreview.formats === formats) return;
+        lastLivePreview = { body, raw, title, formats };
+        const limit = 12000;
+        const cut = raw.length > limit ? raw.lastIndexOf('\n\n', limit) : -1;
+        const sample = raw.length <= limit ? raw : raw.slice(0, cut > 0 ? cut : limit);
+        byId(prefix + '-live-meta').textContent = `${wholeNumber.format(countWords(raw))} từ · ${formats.length} vùng định dạng`;
+        const prose = renderLiteraryProseHTML(sample, {
+            formats: formats.filter(format => format.end <= sample.length), dropCap: true
+        });
+        body.innerHTML = `<h3 class="studio-os-live-title">${escapeHTML(title)}</h3>`
+            + (prose || '<p class="studio-os-live-placeholder">Viết hoặc dán văn bản để xem bản in.</p>')
+            + (sample.length < raw.length ? '<p class="studio-os-live-placeholder">Bản in sống hiển thị phần đầu. Chọn Xem như độc giả để xem toàn chương.</p>' : '');
+        finalizeLiteraryProseDOM(body);
+    }
+
     globalThis.syncStudioLivePreview = syncStudioLivePreview;
 
     function syncStudioChromeState() {
@@ -1126,8 +1153,11 @@ globalThis.parseStudioRoute = parseStudioRoute;
         const routeHash = buildStudioHash(studioOSMode, studioOSSection);
         if (byId('studio-os-status-route')) byId('studio-os-status-route').textContent = routeHash;
         if (byId('atelier-os-status-route')) byId('atelier-os-status-route').textContent = routeHash;
-        computeRealStudioMetrics().then(m => {
-            const summary = `${wholeNumber.format(m.workCount)} tác phẩm · ${wholeNumber.format(m.chapterCount)} chương · ${wholeNumber.format(m.localDraftCount)} bản nháp máy`;
+        const workCount = stories.length;
+        const chapterCount = stories.reduce((count, story) => count + story.chapters.length, 0);
+        idbGet('thanhxuanky_atelier_v1').then(records => {
+            const draftCount = Array.isArray(records) ? records.filter(record => !record.archived).length : 0;
+            const summary = `${wholeNumber.format(workCount)} tác phẩm · ${wholeNumber.format(chapterCount)} chương · ${wholeNumber.format(draftCount)} bản nháp máy`;
             if (byId('studio-os-status-metrics')) byId('studio-os-status-metrics').textContent = summary;
             if (byId('atelier-os-status-metrics')) byId('atelier-os-status-metrics').textContent = summary;
         }).catch(() => {});
@@ -1236,6 +1266,7 @@ globalThis.parseStudioRoute = parseStudioRoute;
     }
 
     async function navigateStudioOS(section = 'dashboard', options = {}) {
+        const previousSection = studioOSSection;
         const cleanSection = LEGACY_TAB_TO_SECTION[section] || (STUDIO_OS_SECTIONS.includes(section) ? section : 'dashboard');
         if (!studioOSActive) savedPageScrollY = window.scrollY || 0;
         studioOSActive = true;
@@ -1254,11 +1285,16 @@ globalThis.parseStudioRoute = parseStudioRoute;
             await activateLocalSection(studioOSSection, options.storyId);
         }
 
+        const host = byId(useConnected ? 'studio-modal' : 'local-studio-modal');
+        if (previousSection !== studioOSSection) {
+            host?.querySelector('.studio-body')?.scrollTo({ top: 0, behavior: 'instant' });
+        }
         syncStudioChromeState();
     }
 
     function exitStudioOS() {
         studioOSActive = false;
+        clearTimeout(livePreviewTimer);
         dockConnectedAudioFields('write');
         dockLocalAudioFields('write');
         if (typeof globalThis.unmountStudioMediaInline === 'function') globalThis.unmountStudioMediaInline();

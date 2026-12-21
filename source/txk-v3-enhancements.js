@@ -272,22 +272,27 @@
     try { localStorage.removeItem(INLINE_DRAFT_KEY); } catch {}
   }
 
-  function getEditableBlocks(bodyEl) {
-    if (!bodyEl) return [];
-    const blocks = [...bodyEl.querySelectorAll('p, blockquote, h2, h3, .reader-para')];
-    return blocks.length ? blocks : [bodyEl];
+  let editingBlocks = [], editingChapter = null;
+
+  function getEditableBlocks(body) {
+    return [...(body?.querySelectorAll(':scope > [data-start]:not([role="separator"])') || [])];
+  }
+
+  function collectInlineChanges() {
+    return editingBlocks.flatMap(({ element, start, original }) => {
+      // Hidden manuscript markup is part of the original even though it is not painted.
+      const text = element.textContent.replace(/\r/g, '');
+      if (text === original) return [];
+      return [{ start, end: start + original.length, text }];
+    });
   }
 
   function collectInlineContent() {
-    const bodyEl = document.getElementById('reader-body');
-    const blocks = getEditableBlocks(bodyEl);
-    if (blocks.length === 1 && blocks[0] === bodyEl) {
-      return (bodyEl.innerText || '').replace(/\r/g, '').trim();
+    let source = editingChapter?.content || '';
+    for (const { start, end, text } of collectInlineChanges().reverse()) {
+      source = source.slice(0,start) + text + source.slice(end);
     }
-    return blocks
-      .map(el => (el.innerText || '').replace(/\r/g, '').trim())
-      .filter(Boolean)
-      .join('\n\n');
+    return source;
   }
 
   function enterInlineReaderEdit(focusTarget = null) {
@@ -302,6 +307,8 @@
     }
     setZenMode(false);
     hideHighlightPopover();
+    clearReaderSelection();
+    editingChapter = state.chapter;
     inlineEditing = true;
     document.getElementById('reader-modal')?.classList.add('txk-in-place-editing');
     const btn = document.getElementById('reader-inline-edit-btn');
@@ -314,14 +321,15 @@
 
     const titleEl = document.getElementById('reader-main-title');
     if (titleEl) {
-      titleEl.setAttribute('contenteditable', 'true');
+      titleEl.setAttribute('contenteditable', 'plaintext-only');
       titleEl.setAttribute('spellcheck', 'true');
       titleEl.classList.add('txk-inplace-editable');
     }
     const bodyEl = document.getElementById('reader-body');
     const blocks = getEditableBlocks(bodyEl);
+    editingBlocks = blocks.map(element => ({ element, start: Number(element.dataset.start), original: element.textContent }));
     for (const block of blocks) {
-      block.setAttribute('contenteditable', 'true');
+      block.setAttribute('contenteditable', 'plaintext-only');
       block.setAttribute('spellcheck', 'true');
       block.classList.add('txk-inplace-editable');
     }
@@ -340,6 +348,8 @@
     const scrollArea = document.getElementById('reader-scroll-area');
     const prevScroll = scrollArea ? scrollArea.scrollTop : 0;
     inlineEditing = false;
+    editingChapter = null;
+    editingBlocks = [];
     clearInlineBackup();
     document.getElementById('reader-modal')?.classList.remove('txk-in-place-editing');
     const btn = document.getElementById('reader-inline-edit-btn');
@@ -364,7 +374,7 @@
     if (!saved) {
       const state = globalThis.txkGetReaderState?.();
       if (titleEl && state?.chapter) titleEl.textContent = state.chapter.title;
-      if (typeof renderReaderBody === 'function') renderReaderBody();
+      if (state?.chapter) renderReaderBody();
     }
     if (scrollArea) requestAnimationFrame(() => { scrollArea.scrollTop = prevScroll; });
     scheduleLivePillUpdate();
@@ -378,7 +388,7 @@
     const proseVal = collectInlineContent();
     if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Đang lưu…'; }
     try {
-      const ok = await globalThis.txkSaveInlineReaderEdit?.(proseVal, titleVal);
+      const ok = await globalThis.txkSaveInlineReaderEdit?.(proseVal, titleVal, editingChapter, collectInlineChanges());
       if (ok) {
         exitInlineReaderEdit(true);
         if (scrollArea) requestAnimationFrame(() => { scrollArea.scrollTop = prevScroll; });
@@ -393,14 +403,10 @@
     else enterInlineReaderEdit();
   };
 
-  // Admin double-click directly on any paragraph in Reader to edit right in place!
-  document.addEventListener('dblclick', e => {
-    if (inlineEditing) return;
-    const state = globalThis.txkGetReaderState?.();
-    if (!state?.isAdmin || !state?.chapter) return;
-    const target = e.target?.closest?.('#reader-body p, #reader-body blockquote, #reader-main-title');
-    if (!target) return;
-    enterInlineReaderEdit(target);
+  // Double-click remains the browser's native word selection. Editing uses the explicit control.
+  document.addEventListener('beforeinput', event => {
+    if (!inlineEditing || !event.target.closest?.('.txk-inplace-editable')) return;
+    if (event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak') event.preventDefault();
   });
 
   let inlineBackupTimer = 0;
@@ -643,109 +649,45 @@
     const readerModal = document.getElementById('reader-modal') || document.body;
     drawer = document.createElement('aside');
     drawer.id = 'txk-companion-drawer';
-    drawer.setAttribute('aria-label', 'Trợ lý đọc chương');
+    drawer.setAttribute('aria-label', 'Tra cứu văn bản');
     drawer.hidden = true;
     drawer.innerHTML = `
       <div class="txk-companion-head">
-        <h3>Trợ lý đọc chương</h3>
-        <button type="button" class="icon-button" id="txk-companion-close" aria-label="Đóng Trợ lý đọc"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        <h3>Tra cứu văn bản</h3>
+        <button type="button" class="icon-button" id="txk-companion-close" aria-label="Đóng tra cứu"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <div class="txk-companion-body" id="txk-companion-body"></div>
     `;
     readerModal.appendChild(drawer);
-    drawer.querySelector('#txk-companion-close').addEventListener('click', () => { drawer.hidden = true; });
+    drawer.querySelector('#txk-companion-close').addEventListener('click', () => globalThis.txkCloseCompanion());
     return drawer;
   }
 
-  function renderCompanionContent() {
-    const body = document.getElementById('txk-companion-body');
-    const state = globalThis.txkGetReaderState?.();
-    if (!body || !state?.chapter) return;
+  let lookupTrigger = null;
 
-    const text = state.chapter.content || '';
-    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-    const mins = Math.max(1, Math.round(words / 230));
-    const paragraphs = text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-
-    const moodHits = MOOD_RULES.map(r => ({ label: r.label, count: (text.match(r.re) || []).length })).sort((a, b) => b.count - a.count);
-    const topMood = moodHits[0]?.count > 0 ? moodHits[0].label : 'Tự sự văn học';
-
-    const castNames = Array.isArray(state.cast?.characters)
-      ? state.cast.characters.map(c => c.name).filter(Boolean)
-      : ['Vũ', 'Tiến', 'Trung', 'Ngọc', 'Phương Anh'];
-    const presentChars = castNames.filter(name => {
-      const shortName = name.trim().split(/\s+/).pop();
-      return shortName && new RegExp(`\\b${shortName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'iu').test(text);
-    });
-
-    const quotes = paragraphs
-      .filter(p => p.length >= 60 && p.length <= 210 && !/^[-–—―]/.test(p) && !/^PS:/i.test(p))
-      .slice(0, 3);
-
-    const trackBadge = state.track
-      ? `${escapeHtml(state.track.title)} · ${state.track.sourceKind === 'story' ? 'Kế thừa từ tác phẩm' : 'Nhạc riêng của chương'}`
-      : 'Chương này không gắn nhạc nền';
-
-    body.innerHTML = `
-      <section class="txk-companion-card">
-        <h4>Tổng quan chương đang đọc</h4>
-        <p style="margin:0 0 6px;font-weight:700">${escapeHtml(state.chapter.title || '')}</p>
-        <p style="margin:0;font-size:0.84rem;opacity:0.86">${words.toLocaleString('vi-VN')} từ · ~${mins} phút đọc · Nhịp điệu: <strong>${escapeHtml(topMood)}</strong></p>
-        <p style="margin:6px 0 0;font-size:0.8rem;opacity:0.78">Âm nhạc: ${trackBadge}</p>
-      </section>
-
-      <section class="txk-companion-card">
-        <h4>Nhân vật xuất hiện trong chương</h4>
-        <div class="txk-companion-chips">
-          ${presentChars.length ? presentChars.map(c => `<span class="txk-companion-chip">${escapeHtml(c)}</span>`).join('') : '<span style="font-size:0.84rem;opacity:0.75">Chưa nhận diện tên nhân vật nổi bật trong chương này.</span>'}
-        </div>
-      </section>
-
-      ${quotes.length ? `
-      <section class="txk-companion-card">
-        <h4>Trích đoạn nổi bật</h4>
-        ${quotes.map(q => `<blockquote class="txk-companion-quote">“${escapeHtml(q)}”</blockquote>`).join('')}
-      </section>` : ''}
-
-      <section class="txk-companion-card">
-        <h4>Hỏi nhanh nội dung chương</h4>
-        <form class="txk-companion-qa-form" id="txk-companion-qa-form">
-          <input type="search" id="txk-companion-qa-input" placeholder="Nhập từ khóa, nhân vật hoặc sự kiện…" aria-label="Hỏi về chương đang đọc">
-          <button type="submit">Tìm</button>
-        </form>
-        <div class="txk-companion-answer" id="txk-companion-answer"></div>
-      </section>
-    `;
-
-    body.querySelector('#txk-companion-qa-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const q = (body.querySelector('#txk-companion-qa-input')?.value || '').trim().toLocaleLowerCase('vi');
-      const out = body.querySelector('#txk-companion-answer');
-      if (!q || !out) return;
-      const tokens = q.split(/\s+/).filter(t => t.length >= 2);
-      const hits = paragraphs
-        .map(p => ({ p, score: tokens.reduce((acc, t) => acc + (p.toLocaleLowerCase('vi').includes(t) ? 1 : 0), 0) }))
-        .filter(x => x.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 3);
-      if (!hits.length) {
-        out.innerHTML = `<p style="margin:0;opacity:0.78">Không tìm thấy chi tiết khớp “${escapeHtml(q)}” trong chương này.</p>`;
-      } else {
-        out.innerHTML = hits.map(h => `<p style="margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(24,96,118,0.08)">${escapeHtml(h.p.length > 220 ? h.p.slice(0, 218) + '…' : h.p)}</p>`).join('');
-      }
-    });
-  }
-
-  globalThis.txkToggleCompanion = function txkToggleCompanion() {
-    const drawer = ensureCompanionDrawer();
-    const opening = drawer.hidden;
-    if (opening) {
-      setZenMode(false);
-      if (typeof toggleReaderSettings === 'function') toggleReaderSettings(false);
-      if (typeof toggleReaderTOC === 'function') toggleReaderTOC(false);
+  globalThis.txkCloseCompanion = (restoreFocus = true) => {
+    const drawer = document.getElementById('txk-companion-drawer');
+    if (!drawer || drawer.hidden) return;
+    drawer.hidden = true;
+    syncReaderPanelState();
+    if (restoreFocus) {
+      const target = lookupTrigger?.getClientRects().length ? lookupTrigger : document.getElementById('reader-settings-trigger');
+      target?.focus({ preventScroll: true });
     }
-    drawer.hidden = !opening;
-    if (opening) renderCompanionContent();
+  };
+
+  globalThis.txkToggleCompanion = (selected = '') => {
+    const drawer = ensureCompanionDrawer();
+    if (!drawer.hidden && !selected) return globalThis.txkCloseCompanion();
+    lookupTrigger = document.activeElement;
+    setZenMode(false);
+    toggleReaderSettings(false);
+    toggleReaderTOC(false);
+    stopAutoScroll();
+    drawer.hidden = false;
+    globalThis.txkRenderTextLookup?.(typeof selected === 'string' ? selected : '');
+    syncReaderPanelState();
+    document.getElementById('v9-query')?.focus({ preventScroll: true });
   };
 
   // ==========================================================================
@@ -849,7 +791,7 @@
       if (area && area.scrollTop < 120 && !audioLive) { pill.hidden = true; return; }
       const offset = RING_CIRCUM - (pct / 100) * RING_CIRCUM;
       const state = globalThis.txkGetReaderState?.();
-      const words = state?.chapter?.content ? state.chapter.content.trim().split(/\s+/).length : 0;
+      const words = state?.chapter ? chapterDuration(state.chapter).words : 0;
       const remMins = Math.max(1, Math.round((words * (1 - pct / 100)) / 230));
 
       pill.hidden = false;
@@ -1037,6 +979,7 @@
   function setZenMode(enabled) {
     const modal = document.getElementById('reader-modal');
     if (!modal) return;
+    document.documentElement.classList.toggle('reader-zen', enabled);
     if (enabled) {
       modal.setAttribute('data-zen-mode', 'true');
       try {
@@ -1129,7 +1072,7 @@
 
     // Tap center of Reader page to toggle Zen Mode
     area.addEventListener('click', e => {
-      if (inlineEditing) return;
+      if (inlineEditing || window.matchMedia('(pointer: fine)').matches) return;
       if (e.target.closest('a, button, input, textarea, select, .reader-highlight-mark, #reader-notes-card, #txk-inline-edit-bar, #txk-afterglow-card, #reader-soundtrack-embed, #tx-reader-cue-controls, .chapter-navigation, .reader-frontispiece')) return;
       if (window.getSelection?.().toString().trim()) return;
       const yRatio = e.clientY / Math.max(1, window.innerHeight);
@@ -1145,12 +1088,8 @@
   // ==========================================================================
   // 11. SCROLL GUARD, STUDIO QUICK-TOOLS, KEYBOARD SHORTCUTS & BOOTSTRAP
   // ==========================================================================
-  let scrollGuardTimer = 0;
-  function markScrolling() { /* V10.2 zero-lag: avoid toggling class on <html> during scroll */ }
-  window.addEventListener('scroll', markScrolling, { passive: true });
   document.addEventListener('scroll', e => {
     if (e.target && e.target.id === 'reader-scroll-area') {
-      markScrolling();
       hideHighlightPopover();
       scheduleLivePillUpdate();
     }
@@ -1221,8 +1160,6 @@
     v5Initialized = true;
 
     const isAdmin = Boolean(globalThis.txkIsAdmin?.());
-    const navPub = document.getElementById('nav-publish-btn');
-    if (navPub) navPub.classList.toggle('hidden', !isAdmin);
 
     // Reader Topbar buttons with crisp SVG icons (so <=430px NEVER turns blank!)
     const toolGroup = document.querySelector('#reader-topbar .reader-tool-group');
@@ -1231,9 +1168,9 @@
       compBtn.id = 'reader-companion-btn';
       compBtn.type = 'button';
       compBtn.className = 'reader-tool';
-      compBtn.title = 'Trợ lý đọc chương (G)';
-      compBtn.setAttribute('aria-label', 'Trợ lý đọc');
-      compBtn.innerHTML = '<img class="txk-3d-icon" src="assets/art/v10-ai-spark.webp" alt="" width="18" height="18" loading="lazy" decoding="async"><span>Trợ lý</span>';
+      compBtn.title = 'Tra cứu văn bản (G)';
+      compBtn.setAttribute('aria-label', 'Tra cứu văn bản');
+      compBtn.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Tra cứu</span>';
       compBtn.addEventListener('click', () => globalThis.txkToggleCompanion());
       toolGroup.insertBefore(compBtn, toolGroup.firstChild);
     }
@@ -1305,26 +1242,27 @@
 
     // Observe Reader open/close to reset Zen Mode, Highlight Popover & Live Pill
     const readerModal = document.getElementById('reader-modal');
-    if (readerModal && typeof MutationObserver === 'function') {
-      new MutationObserver(() => {
+    let readerWasOpen = false;
+    window.addEventListener('txk:modal-change', () => {
+        const readerOpen = readerModal.classList.contains('open');
+        if (readerOpen === readerWasOpen) return;
+        readerWasOpen = readerOpen;
         if (!readerModal.classList.contains('open')) {
           setZenMode(false);
+          globalThis.txkCloseCompanion?.(false);
           hideHighlightPopover();
           if (inlineEditing) exitInlineReaderEdit(false);
         } else {
           pillDismissed = false;
         }
         scheduleLivePillUpdate();
-      }).observe(readerModal, { attributes: true, attributeFilter: ['class'] });
-    }
+    });
 
     // Global keyboard shortcuts
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         hideHighlightPopover();
         setZenMode(false);
-        const comp = document.getElementById('txk-companion-drawer');
-        if (comp && !comp.hidden) comp.hidden = true;
       }
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 's') {
         e.preventDefault();
