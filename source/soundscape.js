@@ -964,15 +964,7 @@ function syncMiniPlayerUI() {
     const isAnyPlaying = ambienceEnabled || activeForegroundState.playing;
     const shouldShow = isAnyPlaying || hasChapterTrack || txkMiniExpanded;
 
-    const transportPlaying = audioEl ? !audioEl.paused && !audioEl.ended : ambienceEnabled;
-    const transportLabel = audioEl || (hasChapterTrack && !ambienceEnabled) ? 'nhạc chương' : 'tiếng sóng';
-    const readerPlay = byId('v9-dock-play');
-    if (readerPlay) {
-        readerPlay.setAttribute('aria-pressed', String(transportPlaying));
-        readerPlay.querySelector('use')?.setAttribute('href', transportPlaying ? '#i-pause' : '#i-music');
-    }
     root.hidden = !shouldShow;
-    document.documentElement.classList.toggle('has-mini-player', shouldShow);
     root.classList.toggle('is-expanded', txkMiniExpanded);
     root.classList.toggle('is-collapsed', !txkMiniExpanded);
     if (!shouldShow) return;
@@ -1003,6 +995,8 @@ function syncMiniPlayerUI() {
     if (titleEl) titleEl.textContent = displayTitle;
     if (sourceEl) sourceEl.textContent = displaySource;
     if (toggleBtn) {
+        const transportPlaying = audioEl ? !audioEl.paused && !audioEl.ended : ambienceEnabled;
+        const transportLabel = audioEl || (hasChapterTrack && !ambienceEnabled) ? 'nhạc chương' : 'tiếng sóng';
         toggleBtn.setAttribute('aria-pressed', String(transportPlaying));
         toggleBtn.setAttribute('aria-label', (transportPlaying ? 'Tạm dừng ' : 'Phát ') + transportLabel);
         toggleBtn.querySelector('use')?.setAttribute('href', transportPlaying ? '#i-pause' : '#i-play');

@@ -118,7 +118,7 @@
   function renderChapterAfterglow() {
     const modal = document.getElementById('reader-modal');
     if (!modal || !modal.classList.contains('open')) return;
-    if (modal.classList.contains('txk-in-place-editing')) return;
+    if (document.getElementById('txk-inline-prose-field')) return;
     const state = globalThis.txkGetReaderState?.();
     if (!state?.chapter || !state?.story) return;
 
@@ -142,13 +142,13 @@
     card.dataset.renderedKey = renderKey;
     card.innerHTML = `
       <div class="txk-afterglow-top">
-        <span class="txk-afterglow-eyebrow">Dư âm chương truyện</span>
+        <span class="txk-afterglow-eyebrow">✦ Dư âm chương truyện</span>
         <span class="txk-afterglow-mood">${escapeHtml(info.label)}</span>
       </div>
       <blockquote class="txk-afterglow-quote">“${escapeHtml(info.quote)}”</blockquote>
       <div class="txk-afterglow-actions">
-        <button type="button" class="txk-afterglow-btn" data-ag="letter">Viết thư xuyên thời gian</button>
-        <button type="button" class="txk-afterglow-btn" data-ag="quote">Tạo thẻ ký ức</button>
+        <button type="button" class="txk-afterglow-btn" data-ag="letter">✉ Viết thư xuyên thời gian</button>
+        <button type="button" class="txk-afterglow-btn" data-ag="quote">✦ Tạo thẻ ký ức</button>
         <button type="button" class="txk-afterglow-btn txk-afterglow-btn--primary" data-ag="next" ${hasNext ? '' : 'disabled'}>${hasNext ? 'Chương tiếp theo →' : 'Đã đến chương cuối'}</button>
       </div>
     `;
@@ -377,7 +377,7 @@
       modal.innerHTML = `
         <div class="txk-v7-shell txk-v7-shell--sky">
           <div class="txk-v7-head">
-            <h3 id="txk-constellation-title">Chòm sao ký ức</h3>
+            <h3 id="txk-constellation-title">✦ Chòm sao ký ức</h3>
             <button type="button" class="icon-button" id="txk-constellation-close" aria-label="Đóng" style="color:#fff">✕</button>
           </div>
           <div class="txk-v7-body">
@@ -427,7 +427,7 @@
       `;
     }).join('');
 
-    modal.querySelector('#txk-constellation-title').textContent = `Chòm sao ký ức · ${targetStory.title}`;
+    modal.querySelector('#txk-constellation-title').textContent = `✦ Chòm sao ký ức · ${targetStory.title}`;
     const stage = modal.querySelector('#txk-constellation-stage');
     stage.innerHTML = `<svg class="txk-constellation-svg" style="min-width:${W}px" viewBox="0 0 ${W} ${H}" aria-label="Bản đồ các chương">${lines}${stars}</svg>`;
     const tip = modal.querySelector('#txk-star-tooltip');
@@ -481,7 +481,7 @@
       btn.id = 'txk-toc-constellation-btn';
       btn.type = 'button';
       btn.className = 'txk-constellation-trigger txk-toc-constellation-card';
-      btn.innerHTML = '<span><strong>Chòm sao ký ức</strong><small>Mở bản đồ liên kết chương</small></span><span aria-hidden="true">↗</span>';
+      btn.innerHTML = '<span><strong>✦ Chòm sao ký ức</strong><small>Mở bản đồ liên kết chương</small></span><span aria-hidden="true">↗</span>';
       btn.addEventListener('click', () => {
         const st = globalThis.txkGetReaderState?.();
         openMemoryConstellation(st?.story, st?.index ?? -1);
@@ -496,7 +496,7 @@
       btn.id = 'txk-streak-letter-btn';
       btn.type = 'button';
       btn.className = 'txk-constellation-trigger';
-      btn.textContent = 'Thư thời gian';
+      btn.textContent = '✉ Thư thời gian';
       btn.addEventListener('click', () => openTimeLetterModal({ tab: 'vault' }));
       card.appendChild(btn);
     };
@@ -521,7 +521,7 @@
         btn.id = 'txk-detail-constellation-btn';
         btn.type = 'button';
         btn.className = 'txk-constellation-trigger';
-        btn.textContent = 'Chòm sao ký ức';
+        btn.textContent = '✦ Chòm sao ký ức';
         btn.addEventListener('click', () => {
           const stId = detailContent.dataset.storyId;
           const st = stId ? globalThis.txkGetStoryById?.(stId) : null;
@@ -532,18 +532,24 @@
     }
   }
 
-  function bindReaderAfterglow() {
-    let frame = 0;
+  function observeReaderForAfterglow() {
+    const modal = document.getElementById('reader-modal');
+    const titleEl = document.getElementById('reader-main-title');
+    let raf = 0;
     const schedule = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
         renderChapterAfterglow();
       });
     };
-    window.addEventListener('txk:reader-chapter', schedule);
-    window.addEventListener('txk:modal-change', schedule);
-    schedule();
+    if (modal && typeof MutationObserver === 'function') {
+      new MutationObserver(schedule).observe(modal, { attributes: true, attributeFilter: ['class'] });
+      if (modal.classList.contains('open')) schedule();
+    }
+    if (titleEl && typeof MutationObserver === 'function') {
+      new MutationObserver(schedule).observe(titleEl, { childList: true, characterData: true, subtree: true });
+    }
   }
 
   document.addEventListener('keydown', e => {
@@ -562,7 +568,7 @@
     if (v7Booted) return;
     v7Booted = true;
     initLivingBookCovers();
-    bindReaderAfterglow();
+    observeReaderForAfterglow();
     injectEntryButtons();
     setTimeout(injectEntryButtons, 300);
   }

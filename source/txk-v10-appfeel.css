@@ -1,5 +1,65 @@
-/* Studio import review and Reader component details. */
+/* ============================================================================
+   THANH XUÂN KÝ V10.1 — ZERO-LAG 60FPS ENGINE, APPLE EDITORIAL STUDIO OS,
+   REAL 3D ICONS & CRISP LIQUID GLASS
+   ============================================================================ */
 
+/* ----------------------------------------------------------------------------
+   1. ZERO-LAG GPU PERFORMANCE BUDGET (Eliminates scroll & hover jank)
+   ---------------------------------------------------------------------------- */
+/* Strip heavy backdrop-filter from scrolling cards, modals, drawers & Studio */
+#studio-modal,
+#studio-modal *,
+#local-studio-modal,
+#local-studio-modal *,
+.modal-card,
+.story-card,
+.work-card,
+.toc-drawer,
+.reader-settings-panel,
+#txk-companion-drawer,
+#txk-streak-card,
+#txk-afterglow-card,
+.v9-front-actions button,
+.txk-v7-shell,
+.chapter-frontispiece {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Remove permanent will-change layers that bloat GPU VRAM */
+.live-icon,
+.txk-3d-icon,
+.story-card,
+.work-card,
+.studio-os-card,
+.studio-os-pub-card {
+  will-change: auto !important;
+}
+
+/* Disable infinite background blur/float animations that cause constant repaints */
+.hero-ambient,
+.hero-glow,
+.ambient-orb,
+[class*="ambient"]::before,
+[class*="ambient"]::after {
+  animation: none !important;
+}
+
+/* Crisp frosted surfaces replacing expensive modal/drawer blurs */
+#reader-toc-drawer.toc-drawer,
+.reader-settings-panel,
+#txk-companion-drawer {
+  background: rgba(251, 253, 255, 0.98) !important;
+  box-shadow: 0 20px 50px -18px rgba(10, 30, 52, 0.24) !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) :is(#reader-toc-drawer.toc-drawer, .reader-settings-panel, #txk-companion-drawer) {
+  background: rgba(14, 26, 40, 0.98) !important;
+  color: #edf4fb !important;
+}
+
+/* ----------------------------------------------------------------------------
+   2. REAL 3D ICONS (Lightweight WebP + subtle GPU hover lift)
+   ---------------------------------------------------------------------------- */
 .txk-3d-icon {
   width: 20px;
   height: 20px;
@@ -23,34 +83,448 @@
 }
 
 #txk-streak-card .txk-streak-badge {
-  display: inline-flex;
+  display: inline-flex !important;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px 6px 8px;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #ffffff, #edf6fc);
-  border: 1px solid rgba(27, 120, 146, 0.22);
-  box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px -6px rgba(14, 52, 78, 0.22);
-  color: #0d2438;
+  padding: 6px 12px 6px 8px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg, #ffffff, #edf6fc) !important;
+  border: 1px solid rgba(27, 120, 146, 0.22) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px -6px rgba(14, 52, 78, 0.22) !important;
+  color: #0d2438 !important;
   font-weight: 750;
 }
 
+/* ----------------------------------------------------------------------------
+   3. LIGHTWEIGHT GLOSSY LIQUID GLASS (ONLY on 3 floating capsules, capped 8px)
+   ---------------------------------------------------------------------------- */
+.masthead[data-surface="scene"] .mast-nav[data-optic="dock"],
+.masthead[data-surface="scene"] .mast-actions[data-optic="dock"] {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.24), rgba(186, 224, 248, 0.14) 55%, rgba(255, 255, 255, 0.2)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.44) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 10px 26px -12px rgba(4, 14, 30, 0.42) !important;
+  backdrop-filter: blur(8px) saturate(1.35) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.35) !important;
+}
+.masthead[data-surface="scene"] .mast-nav a[aria-current="page"],
+.masthead[data-surface="scene"] .mast-nav a.is-active {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.16)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
 
+/* Kill ::before fog overlay that washed out Reader Topbar text! */
+[data-optic="reader"]::before,
+[data-optic="dock"]::before {
+  display: none !important;
+  content: none !important;
+}
+
+/* ----------------------------------------------------------------------------
+   4. READER TOPBAR: CRISP WCAG AAA CONTRAST ON ALL 4 THEMES (Zero washout)
+   ---------------------------------------------------------------------------- */
+#reader-modal #reader-topbar .reader-toolbar-inner,
+#reader-modal #reader-topbar .reader-toolbar-inner[data-optic="reader"] {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #0d2438 !important;
+  border: 1px solid rgba(18, 54, 82, 0.16) !important;
+  box-shadow: 0 8px 24px -12px rgba(12, 34, 58, 0.18), inset 0 1px 0 #ffffff !important;
+  backdrop-filter: blur(8px) saturate(1.25) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.25) !important;
+}
+#reader-modal.reader-theme-ivory #reader-topbar .reader-toolbar-inner {
+  background: rgba(252, 247, 237, 0.95) !important;
+  color: #261b10 !important;
+  border-color: rgba(112, 86, 48, 0.2) !important;
+}
+#reader-modal.reader-theme-mist #reader-topbar .reader-toolbar-inner {
+  background: rgba(240, 248, 252, 0.95) !important;
+  color: #0d2638 !important;
+  border-color: rgba(24, 78, 104, 0.18) !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-topbar .reader-toolbar-inner {
+  background: rgba(16, 30, 48, 0.95) !important;
+  color: #f4f8ff !important;
+  border-color: rgba(154, 200, 232, 0.26) !important;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.5) !important;
+}
+#reader-modal #reader-topbar .reader-toolbar-inner * {
+  opacity: 1 !important;
+}
+#reader-modal #reader-topbar #reader-story-title {
+  color: #46627a !important;
+  font-weight: 650 !important;
+}
+#reader-modal #reader-topbar #reader-chapter-heading {
+  color: #0c2236 !important;
+  font-weight: 650 !important;
+}
+#reader-modal #reader-topbar .reader-toolbar-inner :is(button, a):not([aria-pressed="true"]):not([aria-expanded="true"]) {
+  color: #102a42 !important;
+  background: transparent !important;
+}
+#reader-modal #reader-topbar .reader-toolbar-inner :is(button, a):not([aria-pressed="true"]):not([aria-expanded="true"]):hover {
+  background: rgba(18, 72, 102, 0.09) !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-topbar #reader-story-title {
+  color: #a9c3da !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-topbar #reader-chapter-heading,
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-topbar .reader-toolbar-inner :is(button, a):not([aria-pressed="true"]):not([aria-expanded="true"]) {
+  color: #f4f8ff !important;
+}
+
+/* ----------------------------------------------------------------------------
+   5. READER DRAWERS, TOC, FRONTISPIECE & FLOATING PILL FIXES
+   ---------------------------------------------------------------------------- */
+/* Prevent Floating Progress Pill from overlapping AI Companion Drawer */
+#txk-companion-drawer {
+  z-index: 165 !important;
+}
+body:has(#txk-companion-drawer:not([hidden])) #txk-live-action-pill {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Fix Mục lục drawer top title clipping & Chòm sao button text spacing */
+#reader-toc-drawer.toc-drawer {
+  padding-top: max(22px, env(safe-area-inset-top)) !important;
+  gap: 12px !important;
+}
+#reader-toc-drawer .toc-header {
+  flex-shrink: 0;
+  padding-top: 2px;
+  align-items: flex-start !important;
+}
+#reader-toc-drawer .txk-constellation-trigger,
 #reader-toc-drawer .v9-toc-const {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  line-height: 1.35;
-  text-align: left;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 10px 14px !important;
+  line-height: 1.35 !important;
+  text-align: left !important;
 }
 #reader-toc-drawer .txk-constellation-trigger strong,
 #reader-toc-drawer .v9-toc-const strong {
-  margin-inline-end: 6px;
+  margin-inline-end: 6px !important;
 }
 
+/* Hide redundant gray music button inside Frontispiece when 3D v9-front-actions is shown */
+.chapter-frontispiece:has(.v9-front-actions) .frontispiece-audio-btn,
+.chapter-frontispiece:has(.v9-front-actions) #reader-front-audio-btn,
+.chapter-frontispiece:has(.v9-front-actions) button[onclick*="toggleChapterAudio"] {
+  display: none !important;
+}
+.v9-front-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.v9-front-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff !important;
+  color: #102a42 !important;
+  border: 1px solid rgba(18, 60, 92, 0.16) !important;
+  box-shadow: 0 4px 12px -6px rgba(12, 34, 58, 0.14) !important;
+}
+.v9-front-actions button:hover {
+  background: #f0f7fc !important;
+  border-color: rgba(18, 86, 118, 0.34) !important;
+}
 
+/* ----------------------------------------------------------------------------
+   6. COMPLETE STUDIO OS REDESIGN (Clean Apple / Notion Daylight Editorial UI)
+   ---------------------------------------------------------------------------- */
+#studio-modal.studio-os-host,
+#local-studio-modal.studio-os-host {
+  background: #f3f6fa !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+#studio-modal.studio-os-host .studio-window,
+#local-studio-modal.studio-os-host .atelier {
+  background: #f3f6fa !important;
+  height: 100% !important;
+  max-height: 100dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+/* Studio Topbar: Crisp pure white editorial bar (zero murky blue-gray) */
+#studio-modal .studio-os-topbar,
+#local-studio-modal .studio-os-topbar {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e2eaf2 !important;
+  box-shadow: 0 1px 4px rgba(14, 34, 56, 0.05) !important;
+  color: #0d2438 !important;
+  min-height: 58px !important;
+  padding: max(8px, env(safe-area-inset-top)) 20px 8px !important;
+  flex: 0 0 auto !important;
+}
+#studio-modal .studio-os-title,
+#local-studio-modal .studio-os-title {
+  color: #0d2438 !important;
+  font-weight: 700 !important;
+}
+#studio-modal .studio-os-title em,
+#local-studio-modal .studio-os-title em {
+  color: #146684 !important;
+  font-style: italic;
+}
+#studio-modal .studio-os-mode-pill.is-connected {
+  background: #e6f6f0 !important;
+  border: 1px solid #a7dfca !important;
+  color: #0e664b !important;
+  font-weight: 650 !important;
+}
+#studio-modal :is(.studio-os-exit, .studio-os-collapse-btn, .studio-os-split-btn, .studio-os-mode-switch, .studio-os-cmd-btn),
+#local-studio-modal :is(.studio-os-exit, .studio-os-collapse-btn, .studio-os-split-btn, .studio-os-mode-switch, .studio-os-cmd-btn) {
+  background: #f7fafd !important;
+  border: 1px solid #d5e1ec !important;
+  color: #132c42 !important;
+  box-shadow: none !important;
+  min-height: 36px !important;
+  padding: 5px 13px !important;
+  font-weight: 600 !important;
+}
+#studio-modal :is(.studio-os-exit, .studio-os-collapse-btn, .studio-os-split-btn, .studio-os-mode-switch, .studio-os-cmd-btn):hover,
+#local-studio-modal :is(.studio-os-exit, .studio-os-collapse-btn, .studio-os-split-btn, .studio-os-mode-switch, .studio-os-cmd-btn):hover {
+  background: #eaf3fa !important;
+  border-color: #9ec0d9 !important;
+}
+#studio-modal .studio-os-split-btn[aria-pressed="true"],
+#local-studio-modal .studio-os-split-btn[aria-pressed="true"] {
+  background: #e4f2fa !important;
+  border-color: #186b88 !important;
+  color: #0c3d54 !important;
+}
+
+/* Studio Workspace Grid & Sidebar (Zero left clipping!) */
+#studio-modal .tx-studio-workspace,
+#local-studio-modal .tx-studio-workspace {
+  display: grid !important;
+  grid-template-columns: 224px minmax(0, 1fr) !important;
+  gap: 14px !important;
+  padding: 14px 16px !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  background: #f3f6fa !important;
+  box-sizing: border-box !important;
+}
+:root.studio-os-collapsed #studio-modal .tx-studio-workspace,
+:root.studio-os-collapsed #local-studio-modal .tx-studio-workspace {
+  grid-template-columns: 68px minmax(0, 1fr) !important;
+}
+#studio-modal .tx-studio-rail,
+#local-studio-modal .tx-studio-rail {
+  background: #ffffff !important;
+  border: 1px solid #e2eaf2 !important;
+  border-radius: 18px !important;
+  padding: 10px 8px !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  box-shadow: 0 4px 14px -8px rgba(14, 34, 56, 0.08) !important;
+}
+#studio-modal .studio-os-nav-btn,
+#local-studio-modal .studio-os-nav-btn {
+  min-height: 40px !important;
+  padding: 7px 11px !important;
+  border-radius: 11px !important;
+  color: #243f58 !important;
+  font-weight: 560 !important;
+}
+#studio-modal .studio-os-nav-btn[aria-pressed="true"],
+#local-studio-modal .studio-os-nav-btn[aria-pressed="true"] {
+  background: #e8f3fa !important;
+  border-color: #b7d7ea !important;
+  color: #0d4563 !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+/* Studio Main Content Surface */
+#studio-modal .studio-body,
+#local-studio-modal .studio-body,
+#studio-modal .studio-os-main,
+#local-studio-modal .studio-os-main {
+  background: #ffffff !important;
+  border: 1px solid #e2eaf2 !important;
+  border-radius: 18px !important;
+  padding: 24px 28px !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  box-shadow: 0 4px 18px -10px rgba(14, 34, 56, 0.08) !important;
+}
+
+/* Studio Metric & Action Cards */
+#studio-modal .studio-os-card,
+#studio-modal .studio-os-metric-card,
+#local-studio-modal .studio-os-card,
+#local-studio-modal .studio-os-metric-card {
+  background: #f9fbfd !important;
+  border: 1px solid #e2eaf2 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 10px -6px rgba(14, 34, 56, 0.08) !important;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease !important;
+}
+#studio-modal .studio-os-card:hover,
+#studio-modal .studio-os-metric-card:hover {
+  border-color: #b6d2e4 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -12px rgba(14, 48, 76, 0.14) !important;
+}
+
+/* Studio Bottom Statusbar: Clean light bar, NEVER cut off */
+#studio-modal .studio-os-statusbar,
+#local-studio-modal .studio-os-statusbar {
+  flex: 0 0 auto !important;
+  min-height: 32px !important;
+  padding: 5px 20px max(5px, env(safe-area-inset-bottom)) !important;
+  background: #ffffff !important;
+  border-top: 1px solid #e2eaf2 !important;
+  color: #4f6982 !important;
+  font-size: 0.78rem !important;
+}
+
+/* Studio Phòng Trưng bày & Bản sắc Ấn phẩm: BRIGHT EDITORIAL APPLE BOOKS CARDS */
+#studio-modal .studio-os-pub-grid,
+#local-studio-modal .studio-os-pub-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)) !important;
+  gap: 18px !important;
+}
+#studio-modal .studio-os-pub-card,
+#local-studio-modal .studio-os-pub-card {
+  position: relative !important;
+  background: #ffffff !important;
+  border: 1px solid #dce6f0 !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  min-height: 196px !important;
+  box-shadow: 0 8px 22px -12px rgba(14, 38, 62, 0.12) !important;
+  color: #0d2438 !important;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease !important;
+}
+#studio-modal .studio-os-pub-card:hover,
+#local-studio-modal .studio-os-pub-card:hover {
+  transform: translateY(-3px);
+  border-color: #a8cbe0 !important;
+  box-shadow: 0 14px 30px -14px rgba(14, 48, 78, 0.18) !important;
+}
+#studio-modal .studio-os-pub-backdrop,
+#local-studio-modal .studio-os-pub-backdrop {
+  position: absolute !important;
+  inset: 0 !important;
+  opacity: 0.14 !important;
+  pointer-events: none !important;
+}
+#studio-modal .studio-os-pub-content,
+#local-studio-modal .studio-os-pub-content {
+  position: relative !important;
+  z-index: 1 !important;
+  display: grid !important;
+  grid-template-columns: 92px minmax(0, 1fr) !important;
+  gap: 18px !important;
+  align-items: center !important;
+  padding: 20px !important;
+  height: 100% !important;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.94) 38%, rgba(255, 255, 255, 0.98) 100%) !important;
+}
+#studio-modal .studio-os-pub-info,
+#local-studio-modal .studio-os-pub-info {
+  background: transparent !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  min-width: 0 !important;
+}
+#studio-modal .studio-os-pub-info .studio-os-eyebrow,
+#local-studio-modal .studio-os-pub-info .studio-os-eyebrow {
+  display: inline-block !important;
+  padding: 3px 9px !important;
+  margin-bottom: 7px !important;
+  border-radius: 999px !important;
+  background: #e9f4fa !important;
+  color: #135c78 !important;
+  font-size: 0.68rem !important;
+  font-weight: 720 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+}
+#studio-modal .studio-os-pub-info h3,
+#local-studio-modal .studio-os-pub-info h3 {
+  color: #0c2236 !important;
+  font-size: 1.24rem !important;
+  line-height: 1.25 !important;
+  margin: 0 0 6px !important;
+  font-weight: 700 !important;
+}
+#studio-modal .studio-os-pub-info p,
+#local-studio-modal .studio-os-pub-info p {
+  color: #49637b !important;
+  font-size: 0.84rem !important;
+  line-height: 1.4 !important;
+  margin: 0 0 12px !important;
+}
+#studio-modal .studio-os-pub-actions,
+#local-studio-modal .studio-os-pub-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+#studio-modal .studio-os-pub-actions button.secondary-button,
+#local-studio-modal .studio-os-pub-actions button.secondary-button {
+  background: #145374 !important;
+  color: #ffffff !important;
+  border: 1px solid #145374 !important;
+  border-radius: 999px !important;
+  padding: 7px 14px !important;
+  font-size: 0.82rem !important;
+  font-weight: 650 !important;
+  box-shadow: none !important;
+}
+#studio-modal .studio-os-pub-actions button.secondary-button:hover {
+  background: #0e3f5a !important;
+}
+#studio-modal .studio-os-pub-actions button.studio-quiet,
+#local-studio-modal .studio-os-pub-actions button.studio-quiet {
+  background: #f1f6fb !important;
+  color: #13314a !important;
+  border: 1px solid #cddce8 !important;
+  border-radius: 999px !important;
+  padding: 7px 13px !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+#studio-modal .studio-os-pub-actions button.studio-quiet:hover {
+  background: #e4eef7 !important;
+}
+
+@media (max-width: 900px) {
+  #studio-modal .tx-studio-workspace,
+  #local-studio-modal .tx-studio-workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 10px !important;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   7. TRUE IN-PLACE CLICK-TO-EDIT ADMIN READER & SNAPPY SPRING TRANSITIONS
+   ---------------------------------------------------------------------------- */
 #txk-inline-edit-bar.txk-inline-floating-pill {
   position: fixed;
   top: max(74px, calc(env(safe-area-inset-top) + 68px));
@@ -67,7 +541,7 @@
   box-shadow: 0 12px 28px -10px rgba(10, 32, 54, 0.28);
 }
 #txk-inline-edit-bar.txk-inline-floating-pill[hidden] {
-  display: none;
+  display: none !important;
 }
 #reader-modal:is(.reader-theme-midnight, .reader-theme-night) #txk-inline-edit-bar.txk-inline-floating-pill {
   background: rgba(16, 40, 63, 0.96);
@@ -90,7 +564,240 @@
   box-shadow: 0 0 0 2px rgba(27, 120, 146, 0.35);
 }
 
+/* Lightweight GPU-only modal/drawer entry transitions */
+#reader-modal.open .reader-article,
+#story-detail-modal.open .modal-card,
+#txk-constellation-modal:not([hidden]) .txk-v7-shell {
+  animation: txk-app-spring-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#txk-companion-drawer:not([hidden]) {
+  animation: txk-drawer-slide-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes txk-app-spring-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes txk-drawer-slide-in {
+  from { opacity: 0; transform: translate3d(20px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+:is(.v9-front-actions button, .txk-afterglow-btn, .txk-constellation-trigger, .studio-os-nav-btn, #txk-live-action-pill button):active {
+  transform: scale(0.96);
+}
 
+@media (prefers-reduced-motion: reduce) {
+  .txk-3d-icon,
+  #reader-modal.open .reader-article,
+  #txk-companion-drawer:not([hidden]),
+  #txk-constellation-modal:not([hidden]) .txk-v7-shell {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ============================================================================
+   V10.1 ZERO-LAG SUPREME POLISH — HERO CRYSTAL LIQUID GLASS + READER + MODALS
+   ============================================================================ */
+
+/* A. Extra Zero-Lag GPU/Layout Containment (60FPS Scroll) */
+#library, #chronicle, #colophon {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+.chapter-body {
+  contain: layout style;
+}
+.chronicle-crest {
+  animation: none !important;
+}
+
+/* B. Transparent .masthead bar + Hide cleanly when Ocean Space or modals open */
+.masthead,
+.masthead[data-scrolled="true"],
+.masthead[data-surface="scene"],
+.masthead[data-surface="paper"],
+body[data-hero-tone="day"] .masthead {
+  background: transparent !important;
+  background-image: none !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: opacity 140ms ease !important;
+}
+.masthead::before,
+.masthead::after {
+  display: none !important;
+  content: none !important;
+}
+body:has(#ocean-dock-panel[open]) .masthead,
+body:has(.spatial-modal.is-open) .masthead,
+body:has(#reader-modal.is-open) .masthead {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#floating-ocean-dock:has(#ocean-dock-panel[open]) {
+  z-index: 160 !important;
+}
+#ocean-dock-panel[open] {
+  z-index: 165 !important;
+}
+
+/* C. Crystal Optical Liquid Glass on Hero (White logo + Refractive Clear Glass) */
+.masthead:not([data-scrolled="true"]) .mast-brand,
+.masthead[data-surface="scene"] .mast-brand,
+body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) .mast-brand {
+  color: #ffffff !important;
+  text-shadow: 0 2px 12px rgba(4, 14, 30, 0.65) !important;
+}
+.masthead:not([data-scrolled="true"]) .mast-brand .brand-mark,
+.masthead[data-surface="scene"] .mast-brand .brand-mark {
+  color: #ffffff !important;
+}
+.masthead:not([data-scrolled="true"]) .mast-nav[data-optic="dock"],
+.masthead:not([data-scrolled="true"]) .mast-actions[data-optic="dock"],
+.masthead[data-surface="scene"] .mast-nav[data-optic="dock"],
+.masthead[data-surface="scene"] .mast-actions[data-optic="dock"],
+body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) :is(.mast-nav, .mast-actions)[data-optic="dock"] {
+  background: linear-gradient(155deg, rgba(255,255,255,0.20) 0%, rgba(185,224,255,0.08) 50%, rgba(255,255,255,0.15) 100%) !important;
+  backdrop-filter: blur(16px) saturate(1.8) brightness(1.05) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.8) brightness(1.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.48) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.82), inset 0 -1px 0 rgba(6, 18, 38, 0.25), 0 12px 28px -12px rgba(4, 14, 30, 0.45) !important;
+  color: #ffffff !important;
+  --glass-ink: #ffffff;
+}
+.masthead:not([data-scrolled="true"]) :is(.mast-nav, .mast-actions) :is(a, button),
+.masthead[data-surface="scene"] :is(.mast-nav, .mast-actions) :is(a, button),
+body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) :is(.mast-nav, .mast-actions) :is(a, button) {
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(4, 14, 30, 0.48) !important;
+}
+.masthead:not([data-scrolled="true"]) .mast-nav :is(a[aria-current="page"], a.is-active),
+.masthead[data-surface="scene"] .mast-nav :is(a[aria-current="page"], a.is-active),
+body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) .mast-nav :is(a[aria-current="page"], a.is-active) {
+  background: linear-gradient(160deg, rgba(255,255,255,0.34), rgba(255,255,255,0.14)) !important;
+  border: 1px solid rgba(255,255,255,0.56) !important;
+  color: #ffffff !important;
+}
+.masthead[data-scrolled="true"][data-surface="paper"] .mast-brand {
+  color: #0d2438 !important;
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.78) !important;
+}
+.masthead[data-scrolled="true"][data-surface="paper"] :is(.mast-nav, .mast-actions)[data-optic="dock"] {
+  background: linear-gradient(155deg, rgba(255,255,255,0.74), rgba(236,246,255,0.6)) !important;
+  backdrop-filter: blur(16px) saturate(1.7) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.7) !important;
+  border: 1px solid rgba(255,255,255,0.9) !important;
+  color: #0d2438 !important;
+  --glass-ink: #0d2438;
+}
+.masthead[data-scrolled="true"][data-surface="paper"] :is(.mast-nav, .mast-actions) :is(a, button) {
+  color: #0d2438 !important;
+  text-shadow: none !important;
+}
+
+/* D. Fine-Press Editorial Reader Header (Sharp, Balanced, Zero Duplicate Music Button) */
+#reader-modal .reader-frontispiece {
+  width: min(100%, var(--measure, 76ch)) !important;
+  margin: 4px auto 30px !important;
+  padding: 26px 30px 22px !important;
+  border-radius: 22px !important;
+  border: 1px solid rgba(20, 62, 92, 0.11) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 250, 255, 0.72) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 42px -26px rgba(10, 34, 58, 0.22) !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 168px !important;
+  column-gap: 32px !important;
+  align-items: center !important;
+  overflow: visible !important;
+}
+#reader-modal.reader-theme-ivory .reader-frontispiece {
+  background: linear-gradient(160deg, rgba(255, 252, 244, 0.92), rgba(248, 240, 224, 0.78)) !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) .reader-frontispiece {
+  background: linear-gradient(160deg, rgba(20, 42, 66, 0.86), rgba(12, 28, 46, 0.74)) !important;
+  border-color: rgba(164, 208, 240, 0.16) !important;
+}
+#reader-modal .reader-frontispiece.no-edition-cover { grid-template-columns: minmax(0, 1fr) !important; }
+#reader-modal .reader-edition-mark { display: contents !important; border: 0 !important; background: none !important; padding: 0 !important; }
+#reader-modal .reader-edition-credit {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  max-width: none !important;
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 6px 16px !important;
+  padding-bottom: 14px !important;
+  margin-bottom: 18px !important;
+  border-bottom: 1px solid rgba(20, 62, 92, 0.11) !important;
+}
+#reader-modal #reader-edition-title {
+  margin: 0 !important;
+  font: 700 0.72rem/1.35 var(--interface, system-ui, sans-serif) !important;
+  letter-spacing: 0.13em !important;
+  text-transform: uppercase !important;
+  color: #165573 !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-edition-title { color: #8ec9e8 !important; }
+#reader-modal #reader-edition-author {
+  margin: 0 !important;
+  font: italic 500 0.84rem/1.3 var(--display, Georgia, serif) !important;
+  color: #546a7d !important;
+}
+#reader-modal #reader-edition-cover {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  justify-self: end !important;
+  align-self: center !important;
+  width: 168px !important;
+  aspect-ratio: 2 / 3 !important;
+  object-fit: cover !important;
+  border-radius: 5px 11px 11px 5px !important;
+  filter: none !important;
+  box-shadow: inset 1.5px 0 0 rgba(255,255,255,0.34), 5px 4px 0 #d9cdb9, 14px 18px 34px -14px rgba(8,24,44,0.44) !important;
+}
+#reader-modal .reader-opening-copy {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  padding: 0 !important;
+}
+#reader-modal #reader-main-title {
+  margin: 0 0 14px !important;
+  font: 580 clamp(1.38rem, 2.2vw, 1.92rem)/1.3 var(--display, "Newsreader", Georgia, serif) !important;
+  letter-spacing: -0.012em !important;
+  text-wrap: balance !important;
+  max-width: 24ch !important;
+}
+#reader-modal .reader-frontispiece:has(.v9-front-actions) #chapter-soundtrack-btn {
+  display: none !important;
+}
+#reader-modal .reader-frontispiece .v9-front-actions {
+  grid-column: 1 / -1 !important;
+  grid-row: 3 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-top: 20px !important;
+  padding-top: 16px !important;
+  border-top: 1px solid rgba(20, 62, 92, 0.1) !important;
+}
+@media (max-width: 720px) {
+  #reader-modal .reader-frontispiece {
+    padding: 18px 18px 16px !important;
+    grid-template-columns: minmax(0, 1fr) 92px !important;
+    column-gap: 16px !important;
+  }
+  #reader-modal #reader-edition-cover { width: 92px !important; align-self: start !important; }
+}
+
+/* E. Smart Import Auto-Split Toolbar & Volume Groups */
 .txk-smart-import-bar {
   display: flex;
   flex-wrap: wrap;
@@ -146,7 +853,7 @@
 .txk-vol-name {
   font-weight: 700;
   font-size: 0.86rem;
-  color: #0e3852;
+  color: #0e3852 !important;
 }
 .txk-vol-count {
   font-size: 0.74rem;
@@ -154,12 +861,12 @@
   padding: 2px 8px;
   border-radius: 999px;
   background: #e2eff8;
-  color: #145374;
+  color: #145374 !important;
 }
 .txk-vol-rename {
   border: 1px solid #c9dbe8;
   background: #ffffff;
-  color: #134460;
+  color: #134460 !important;
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 0.75rem;
@@ -169,3 +876,4 @@
 .txk-vol-rename:hover {
   background: #e6f2fa;
 }
+

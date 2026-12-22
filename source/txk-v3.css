@@ -1034,7 +1034,6 @@ html[data-txk-perf="eco"] .reader-toolbar-inner[data-optic="reader"] {
       padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)) !important;
     }
     #reader-autoscroll-btn { display: none !important; }
-  }
 
   /* 3. SLIM, COMPACT LIQUID GLASS MOBILE HERO (Above-the-fold Apple Music feel) */
   #hero .hero-canvas {
@@ -1188,12 +1187,13 @@ body:has(#reader-modal[data-zen-mode="true"]) #txk-mini-player {
 }
 
 /* 3. Masthead frosted scrim when scrolling over Hero before paper surface */
+/* V10: Keep masthead 100% transparent over Hero scene (no horizontal blur band cutting Hero) */
 .masthead[data-scrolled="true"]:not([data-surface="paper"]) {
-  background: linear-gradient(180deg, rgba(10, 26, 46, 0.72), rgba(10, 26, 46, 0.36) 76%, transparent);
-  backdrop-filter: blur(12px) saturate(1.35);
-  -webkit-backdrop-filter: blur(12px) saturate(1.35);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 24px -16px rgba(6, 18, 34, 0.36);
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
 }
 @media (max-width: 800px) {
   .masthead[data-scrolled="true"]:not([data-surface="paper"]) {
