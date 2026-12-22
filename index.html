@@ -11,18 +11,17 @@
   <title>THANH XUÂN KÝ — Ngày Đó, Chúng Ta Của Thanh Xuân</title>
   <link rel="icon" type="image/webp" href="assets/art/pearl.webp">
 
-  <link rel="stylesheet" href="assets/vendor/layout.css?v=20261222.5">
-  <link rel="stylesheet" href="source/literary.css?v=20261222.5">
-  <link rel="stylesheet" href="source/foundation.css?v=20261222.5">
-  <link rel="stylesheet" href="source/shell.css?v=20261222.5">
-  <link rel="stylesheet" href="source/workspace.css?v=20261222.5">
-  <link rel="stylesheet" href="source/txk-v3.css?v=20261222.5">
-  <link rel="stylesheet" href="source/txk-v6.css?v=20261222.5">
-  <link rel="stylesheet" href="source/txk-v7.css?v=20261222.5">
+  <link rel="stylesheet" href="assets/vendor/layout.css">
+  <link rel="stylesheet" href="source/literary.css">
+  <link rel="stylesheet" href="source/foundation.css">
+  <link rel="stylesheet" href="source/shell.css">
+  <link rel="stylesheet" href="source/workspace.css">
+  <link rel="stylesheet" href="source/txk-v3.css">
+  <link rel="stylesheet" href="source/txk-v6.css">
+  <link rel="stylesheet" href="source/txk-v7.css">
   <style>:root{--world-pearl:#EBF3FB;--world-light:#C76DC0;--world-sky:#A8ADE1;--world-water:#68586F;--world-deep:#5F4F86}</style>
-<link rel="stylesheet" href="source/txk-v9-supreme.css?v=20261222.5">
-  <link rel="stylesheet" href="source/txk-v10-appfeel.css?v=20261222.5">
-  <link rel="stylesheet" href="source/txk-supreme-polish.css?v=20261222.5">
+<link rel="stylesheet" href="source/txk-v9-supreme.css">
+  <link rel="stylesheet" href="source/txk-v10-appfeel.css">
 </head>
 <body data-scene="aurora-dream" data-hero-tone="night">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-definitions" aria-hidden="true">
@@ -46,7 +45,6 @@
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></symbol>
     <symbol id="i-library" viewBox="0 0 24 24"><rect width="8" height="18" x="3" y="3" rx="1" /><path d="M7 3v18" /><path d="M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z" /></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
-    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 8a8 8 0 0 0-13-3L4 8m0-4v4h4m-4 8a8 8 0 0 0 13 3l3-3m0 4v-4h-4"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /><path d="M8 14h.01" /><path d="M12 14h.01" /><path d="M16 14h.01" /><path d="M8 18h.01" /><path d="M12 18h.01" /><path d="M16 18h.01" /></symbol>
     <symbol id="i-studio" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /><path d="M2 6h4" /><path d="M2 10h4" /><path d="M2 14h4" /><path d="M2 18h4" /><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></symbol>
@@ -54,7 +52,7 @@
 
   <div id="ocean-stage" aria-hidden="true">
     <canvas id="ocean-webgl-canvas"></canvas>
-    <div id="ocean-photo-layer" class="photo-visible"><img id="ocean-photo-img" src="assets/worlds/aurora-dream.webp?v=20261222.5" alt="" decoding="async" fetchpriority="high"></div>
+    <div id="ocean-photo-layer" class="photo-visible"><img id="ocean-photo-img" src="assets/worlds/aurora-dream.webp?v=20261222.8" alt="" decoding="async" fetchpriority="high"></div>
     
   </div>
 
@@ -68,17 +66,17 @@
           <span class="mast-wordmark">Thanh Xuân <em>Ký</em></span>
         </a>
         <nav class="mast-nav" data-optic="dock" aria-label="Điều hướng chính">
-          <a href="#hero"><svg class="icon" aria-hidden="true"><use href="#i-mark"/></svg><span>Trang đầu</span></a>
-          <a href="#library"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg><span>Tủ truyện</span></a>
-          <a href="#timeline"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span>Biên niên</span></a>
-          <button type="button" onclick="openBookmarksModal('bookmarks')"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span>Sổ đọc</span><span id="nav-bookmark-count" class="nav-count hidden">0</span></button>
+          <a href="#hero"><img class="sculpture" src="assets/art/home.webp" width="100" height="100" alt="" decoding="async"><span>Trang đầu</span></a>
+          <a href="#library"><img class="sculpture" src="assets/art/shelf.webp" width="100" height="100" alt="" decoding="async"><span>Tủ truyện</span></a>
+          <a href="#timeline"><img class="sculpture" src="assets/art/hourglass.webp" width="152" height="152" alt="" decoding="async"><span>Biên niên</span></a>
+          <button type="button" onclick="openBookmarksModal('bookmarks')"><img class="sculpture" src="assets/art/journal.webp" width="100" height="100" alt="" decoding="async"><span>Sổ đọc</span><span id="nav-bookmark-count" class="nav-count hidden">0</span></button>
           <span class="mast-nav-lens" data-optic="lens" aria-hidden="true"><span class="lens-highlight"></span></span>
         </nav>
         <div class="mast-actions" data-optic="dock">
-          <button type="button" id="mobile-command" aria-label="Điều hướng nhanh" onclick="openCommandPalette()"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
-          <button id="nav-publish-btn" class="hidden" type="button" aria-label="Studio" onclick="handleStudioAccess()"><svg class="icon" aria-hidden="true"><use href="#i-studio"/></svg><span>Studio</span></button>
+          <button type="button" id="mobile-command" aria-label="Điều hướng nhanh" onclick="openCommandPalette()"><img class="sculpture" src="assets/art/search.webp" width="100" height="100" alt="" decoding="async"></button>
+          <button id="nav-publish-btn" class="hidden" type="button" aria-label="Studio" onclick="handleStudioAccess()"><img class="action-illustration" src="assets/art/nib.webp" width="152" height="152" alt="" decoding="async"><span>Studio</span></button>
           <button id="account-nav-btn" aria-label="Tài khoản" onclick="openAccountModal()" class="mast-account">
-            <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span id="account-nav-label">Tài khoản</span>
+            <img class="sculpture" src="assets/art/portrait.webp" width="100" height="100" alt="" decoding="async"><span id="account-nav-label">Tài khoản</span>
           </button>
         </div>
       </div>
@@ -86,8 +84,8 @@
     </header>
     <nav class="spatial-rail" data-optic="dock" aria-label="Công cụ đọc">
       <a href="#hero" aria-label="Về đầu trang" data-rail-label="Về đầu trang"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a>
-      <a href="#library" id="rail-search" aria-label="Tìm tác phẩm" data-rail-label="Tìm tác phẩm"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></a>
-      <button type="button" onclick="resumeMainChronicle()" aria-label="Tiếp tục đọc" data-rail-label="Tiếp tục đọc"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></button>
+      <a href="#library" id="rail-search" aria-label="Tìm tác phẩm" data-rail-label="Tìm tác phẩm"><img class="sculpture" src="assets/art/search.webp" width="100" height="100" alt="" decoding="async"></a>
+      <button type="button" onclick="resumeMainChronicle()" aria-label="Tiếp tục đọc" data-rail-label="Tiếp tục đọc"><img class="sculpture" src="assets/art/open-book.webp" width="100" height="100" alt="" decoding="async"></button>
       <button type="button" onclick="openCommandPalette()" aria-label="Điều hướng nhanh" data-rail-label="Điều hướng nhanh · Ctrl K"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></button>
       <span class="spatial-rail-lens" data-optic="lens" aria-hidden="true"><span class="lens-highlight"></span></span>
     </nav>
@@ -187,7 +185,8 @@
       <div class="chronicle-paper">
         <section id="timeline" class="page-width editorial-section timeline-section" aria-labelledby="timeline-title">
           <div class="section-head chronicle-head">
-            <div class="timeline-heading"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><h2 id="timeline-title">Biên niên <em>chương</em></h2></div>
+            <div class="timeline-heading"><img class="section-illustration" src="assets/art/hourglass.webp" width="152" height="152" alt="" decoding="async"><h2 id="timeline-title">Biên niên <em>chương</em></h2></div>
+            <img class="chronicle-crest" src="assets/art/v2-atlas-timepiece.png" width="512" height="512" alt="" aria-hidden="true" decoding="async">
             <div class="timeline-controls" role="group" aria-label="Lọc biên niên">
               <label class="chronicle-search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" class="v9-timeline-search" placeholder="Tìm trong biên niên" aria-label="Tìm chương trong biên niên"></label>
               <label class="sr-only" for="timeline-story-filter">Lọc biên niên theo tác phẩm</label>
@@ -565,7 +564,7 @@
       </div>
     </div>
 
-    <div id="studio-modal" role="dialog" aria-label="Studio quản trị" class="spatial-modal fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6 bg-slate-950/25">
+    <div id="studio-modal" role="dialog" aria-label="Studio quản trị" class="spatial-modal fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6 bg-slate-950/25 backdrop-blur-xl">
         <div class="spatial-window studio-window w-full max-h-[92vh] overflow-hidden flex flex-col">
             <header class="studio-bar">
                 <div class="studio-brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg><span>Studio</span></div>
@@ -728,17 +727,12 @@
                                 <div class="manuscript-chapter-fields">
                                     <label for="word-edit-number">Số chương<input id="word-edit-number" type="number" inputmode="numeric" min="0" step="1"></label>
                                     <label for="word-edit-title">Tiêu đề<input id="word-edit-title" type="text"></label>
-                                    <label class="manuscript-part-field" for="word-edit-part">Quyển<input id="word-edit-part" type="text" placeholder="Gán Quyển" list="word-volume-names"><datalist id="word-volume-names"></datalist></label>
-                                </div>
-                                <div class="manuscript-editor-tools">
-                                    <p id="word-confidence" role="status"></p>
-                                    <button type="button" class="studio-quiet" onclick="splitManuscriptVolume()">Tách Quyển từ chương này</button>
+                                    <label class="manuscript-part-field" for="word-edit-part">Phần<input id="word-edit-part" type="text" placeholder="Tùy chọn"></label>
                                 </div>
                                 <label for="word-edit-body">Nội dung<textarea id="word-edit-body" rows="7"></textarea></label>
                                 <label for="word-edit-note">Giới thiệu chương<textarea id="word-edit-note" rows="2" placeholder="Tùy chọn"></textarea></label>
                             </section>
                         </div>
-                        <p id="word-review-note" class="reading-meta" role="status"></p>
                         <div class="manuscript-publish">
                             <label for="word-publish-date">Ngày xuất bản<input id="word-publish-date" type="date"></label>
                             <button type="button" id="word-publish-btn" class="ocean-btn" onclick="publishParsedWordChapters()">Xuất bản</button>
@@ -993,7 +987,6 @@
         <section class="studio-media-shelf" aria-labelledby="studio-media-list-title">
           <h3 id="studio-media-list-title">Tệp đã lưu</h3>
           <p id="studio-media-count" role="status"></p>
-          <meter id="studio-media-meter" aria-label="Dung lượng kho tệp đã dùng" min="0" max="167772160" value="0"></meter>
           <div id="studio-media-list" aria-labelledby="studio-media-list-title"></div>
         </section>
         <section class="studio-media-inspector" aria-labelledby="studio-media-selection-title">
@@ -1017,12 +1010,12 @@
       <div class="reader-toolbar-inner" data-optic="reader">
         <div class="reader-title-group">
           <button type="button" class="icon-button" onclick="closeReader()" title="Quay lại (Esc)" aria-label="Quay lại"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
-          <button id="reader-toc-trigger" class="reader-tool" onclick="toggleReaderTOC()" title="Mục lục (M)" aria-label="Mục lục" aria-controls="reader-toc-drawer" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span>Mục lục</span></button>
+          <button id="reader-toc-trigger" class="reader-tool" onclick="toggleReaderTOC()" title="Mục lục (M)" aria-label="Mục lục" aria-controls="reader-toc-drawer" aria-expanded="false"><img class="sculpture" src="assets/art/draft.webp" width="100" height="100" alt="" decoding="async"><span>Mục lục</span></button>
           <div class="reader-toolbar-title"><div id="reader-story-title"></div><div id="reader-chapter-heading"></div></div>
         </div>
         <div class="reader-tool-group">
           <button id="reader-autoscroll-btn" class="reader-tool" onclick="toggleAutoScroll()" title="Tự cuộn (A)" aria-label="Tự cuộn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-scroll"/></svg><span>Tự cuộn</span></button>
-          <button id="reader-bookmark-btn" class="icon-button" onclick="toggleCurrentChapterBookmark()" title="Lưu dấu trang" aria-label="Lưu dấu trang" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg></button>
+          <button id="reader-bookmark-btn" class="icon-button" onclick="toggleCurrentChapterBookmark()" title="Lưu dấu trang" aria-label="Lưu dấu trang" aria-pressed="false"><img class="sculpture" src="assets/art/ribbon.webp" width="100" height="100" alt="" decoding="async"></button>
           <button id="reader-settings-trigger" class="icon-button" onclick="toggleReaderSettings()" title="Tùy chọn đọc" aria-label="Tùy chọn đọc" aria-controls="reader-settings-panel" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-type"/></svg></button>
         </div>
       </div>
@@ -1086,13 +1079,9 @@
       <p class="key-guide"><kbd>←</kbd> <kbd>→</kbd> Chuyển chương <kbd>M</kbd> Mục lục <kbd>Esc</kbd> Đóng</p>
     </div>
     <div id="selection-popover" class="selection-popover" role="group" aria-label="Thao tác với đoạn văn đã chọn" inert>
-      <button type="button" onclick="copySelectedReaderText()">Chép</button>
-      <button type="button" onclick="saveSelectionHighlight()">Tô sáng</button>
-      <button type="button" id="selection-more" aria-expanded="false" aria-controls="selection-actions">Thêm</button>
-      <div id="selection-actions" hidden>
-        <button type="button" onclick="createQuoteCardFromSelection()">Xuất ảnh trích dẫn</button>
-        <button type="button" id="selection-find-text">Tra cứu văn bản</button>
-      </div>
+      <button onpointerdown="event.preventDefault()" onclick="saveSelectionHighlight()">Tô sáng</button>
+      <button onpointerdown="event.preventDefault()" onclick="createQuoteCardFromSelection()">Xuất ảnh</button>
+      <button onpointerdown="event.preventDefault()" onclick="copySelectedReaderText()">Chép</button>
     </div>
     <div id="reader-soundtrack-pill" class="soundtrack-pill hidden">
       
@@ -1107,7 +1096,6 @@
           </div>
           <div class="reader-opening-copy">
             <p id="reader-part-label" class="reading-meta"></p>
-            <p id="reader-chapter-label" class="reading-meta"></p>
             <h1 id="reader-main-title" tabindex="-1"></h1>
             <p id="reader-meta-pill" class="reading-meta"></p>
             <span class="reader-ornament" aria-hidden="true"><svg class="literary-ornament-svg literary-ornament-svg--frontispiece" viewBox="0 0 240 16" fill="none" focusable="false" aria-hidden="true"><defs><linearGradient id="txk-front-fade" x1="22" y1="8" x2="236" y2="8" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="currentColor" stop-opacity="0.88"/><stop offset="0.52" stop-color="currentColor" stop-opacity="0.46"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="ornament-diamond-outline" d="M8 2.4L13.6 8L8 13.6L2.4 8Z" stroke="currentColor" stroke-width="0.95"/><path class="ornament-accent-fill" d="M8 5.4L10.6 8L8 10.6L5.4 8Z"/><circle class="ornament-accent-fill" cx="19.5" cy="8" r="1.15"/><path d="M25 8H236" stroke="url(#txk-front-fade)" stroke-width="0.9" stroke-linecap="round"/><path class="ornament-accent-stroke" d="M25 10.6H96" stroke-width="0.55" stroke-opacity="0.45" stroke-linecap="round"/></svg></span>
@@ -1149,34 +1137,34 @@
       <div id="command-list" class="command-list"></div>
     </div>
   </div>
-  <script defer src="data/verified-worlds.js?v=20261222.5"></script>
-  <script defer src="source/assets.js?v=20261222.5"></script>
-  <script defer src="data/catalog.js?v=20261222.5"></script>
-  <script defer src="data/scenes.js?v=20261222.5"></script>
-  <script defer src="data/evolution-photos.js?v=20261222.5"></script>
-  <script defer src="data/chromatic-worlds.js?v=20261222.5"></script>
-  <script defer src="data/worlds.js?v=20261222.5"></script>
-  <script defer src="source/navigation.js?v=20261222.5"></script>
-  <script defer src="source/studio.js?v=20261222.5"></script>
-  <script defer src="source/local-studio.js?v=20261222.5"></script>
-  <script defer src="source/media-library.js?v=20261222.5"></script>
-  <script defer src="source/editorial.js?v=20261222.5"></script>
-  <script defer src="source/reading.js?v=20261222.5"></script>
-  <script defer src="source/environment.js?v=20261222.5"></script>
-  <script defer src="source/world.js?v=20261222.5"></script>
-  <script defer src="source/soundscape.js?v=20261222.5"></script>
-  <script defer src="source/controls.js?v=20261222.5"></script>
-  <script defer src="source/live-icons.js?v=20261222.5"></script>
-  <script defer src="source/core.js?v=20261222.5"></script>
-  <script defer src="source/studio-os.js?v=20261222.5"></script>
-  <script defer src="source/txk-v3-enhancements.js?v=20261222.5"></script>
-  <script defer src="source/txk-v6-suite.js?v=20261222.5"></script>
-  <script defer src="source/txk-v7-suite.js?v=20261222.5"></script>
-<script defer src="source/txk-v9-knowledge.js?v=20261222.5"></script>
-<script defer src="source/txk-v9-ai-connection.js?v=20261222.5"></script>
-<script defer src="source/txk-v9-ai-universe.js?v=20261222.5"></script>
-<script defer src="source/txk-v9-constellation.js?v=20261222.5"></script>
-<script defer src="source/txk-v9-surfaces.js?v=20261222.5"></script>
+  <script defer src="data/verified-worlds.js?v=20261222.8"></script>
+  <script defer src="source/assets.js"></script>
+  <script defer src="data/catalog.js"></script>
+  <script defer src="data/scenes.js"></script>
+  <script defer src="data/evolution-photos.js"></script>
+  <script defer src="data/chromatic-worlds.js"></script>
+  <script defer src="data/worlds.js"></script>
+  <script defer src="source/navigation.js"></script>
+  <script defer src="source/studio.js"></script>
+  <script defer src="source/local-studio.js"></script>
+  <script defer src="source/media-library.js"></script>
+  <script defer src="source/editorial.js"></script>
+  <script defer src="source/reading.js"></script>
+  <script defer src="source/environment.js"></script>
+  <script defer src="source/world.js"></script>
+  <script defer src="source/soundscape.js"></script>
+  <script defer src="source/controls.js"></script>
+  <script defer src="source/live-icons.js"></script>
+  <script defer src="source/core.js"></script>
+  <script defer src="source/studio-os.js"></script>
+  <script defer src="source/txk-v3-enhancements.js"></script>
+  <script defer src="source/txk-v6-suite.js"></script>
+  <script defer src="source/txk-v7-suite.js"></script>
+<script defer src="source/txk-v9-knowledge.js"></script>
+<script defer src="source/txk-v9-ai-connection.js"></script>
+<script defer src="source/txk-v9-ai-universe.js"></script>
+<script defer src="source/txk-v9-constellation.js"></script>
+<script defer src="source/txk-v9-surfaces.js"></script>
 </body>
 </html>
 

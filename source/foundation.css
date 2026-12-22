@@ -159,7 +159,7 @@ html {
   color: var(--ink);
   scrollbar-color: color-mix(in oklab, var(--ink-secondary) 45%, transparent) transparent;
   scroll-behavior: smooth;
-  /* [Zero-Lag] Disabled heavy :root CSS-var transition to prevent full-DOM recalc */
+  /* [V10.1 Zero-Lag] Removed heavy 12-var :root transition */
 }
 
 body {

@@ -197,7 +197,7 @@ function initOpticalMaterials() {
             target.setAttribute('data-lit', '');
         });
     }
-    document.addEventListener('pointermove', point, { passive: true, signal });
+    /* V10.1 zero-lag: disabled global pointermove specular loop */
     document.addEventListener('pointerout', e => { if (!e.relatedTarget) clearLight(); }, { signal });
     motionPreference.addEventListener('change', clearLight, { signal });
     document.addEventListener('visibilitychange', clearLight, { signal });

@@ -26,7 +26,6 @@ function prepareReadingJourney(story,chapter,direction,options) {
     byId('reader-edition-title').textContent = story.title;
     byId('reader-edition-author').textContent = story.author || '';
     byId('reader-edition-mark').classList.toggle('reader-edition-with-cover', Boolean(cover));
-    image.closest('.reader-frontispiece').classList.toggle('no-edition-cover', !cover);
     readerRoot.dataset.arrival = options.resume ? 'return' : options.highlight ? 'passage' : direction ? 'chapter' : 'opening';
     readerRoot.dataset.chapterType = chapter.chapterKind || 'normal';
     return { entering,from,direction };
@@ -74,7 +73,7 @@ function animateReadingArrival(entry,options,heading) {
     const easing = 'cubic-bezier(.23,.81,.21,1)';
     if (entry.entering) {
         animateReadingCover(entry.from,readerCoverFrame(byId('reader-edition-cover')));
-        const edition = byId('reader-edition-title');
+        const edition = byId('reader-edition-mark');
         readerMotion.push(edition.animate([{ opacity:.7,transform:'translateX(-10px)' },{ opacity:1,transform:'none' }],{
             duration:380,easing
         }));

@@ -73,7 +73,7 @@
             if (!target || isDisabled()) return;
             target.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
         }
-        document.addEventListener('pointermove', e => {
+        /* V10.1 zero-lag magnetic */ if (false) document.addEventListener('pointermove', e => {
             const el = e.target.closest?.('.mast-nav :is(a, button), .spatial-rail :is(a, button)');
             if (el !== target) {
                 if (target) { target.classList.remove('is-magnetic'); target.style.transform = ''; }
