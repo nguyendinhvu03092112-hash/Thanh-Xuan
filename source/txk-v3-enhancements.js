@@ -111,7 +111,6 @@
   }
 
   function stepAuraCanvas(now) {
-    auraRaf = 0; return; /* V10.1 zero-lag: disable continuous canvas loop */
     if (!auraActive || !musicFxEnabled || ecoPerf || document.hidden || (reducedMotion && reducedMotion.matches)) {
       auraRaf = 0;
       if (auraCtx && auraCanvas) auraCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -246,23 +245,22 @@
   function ensureInlineEditBar() {
     let bar = document.getElementById('txk-inline-edit-bar');
     if (bar) return bar;
-    const modal = document.getElementById('reader-modal');
-    if (!modal) return null;
+    const article = document.querySelector('#reader-scroll-area .reader-article') || document.getElementById('reader-body')?.parentElement;
+    if (!article) return null;
     bar = document.createElement('div');
     bar.id = 'txk-inline-edit-bar';
-    bar.className = 'txk-inline-floating-pill';
     bar.hidden = true;
     bar.innerHTML = `
       <div class="txk-inline-edit-status">
         <span class="txk-inline-edit-dot" aria-hidden="true"></span>
-        <span>Sửa trực tiếp · Bấm đoạn bất kỳ</span>
+        <span>Chế độ sửa chữ trực tiếp trên trình đọc</span>
       </div>
       <div class="txk-inline-edit-actions">
         <button type="button" class="txk-inline-cancel-btn" id="txk-inline-cancel">Hủy</button>
-        <button type="button" class="txk-inline-save-btn" id="txk-inline-save">Lưu · Ctrl+S</button>
+        <button type="button" class="txk-inline-save-btn" id="txk-inline-save">Lưu thay đổi</button>
       </div>
     `;
-    modal.appendChild(bar);
+    article.insertBefore(bar, article.firstChild);
     bar.querySelector('#txk-inline-cancel').addEventListener('click', () => exitInlineReaderEdit(false));
     bar.querySelector('#txk-inline-save').addEventListener('click', saveInlineReaderEdit);
     return bar;
@@ -272,45 +270,15 @@
     try { localStorage.removeItem(INLINE_DRAFT_KEY); } catch {}
   }
 
-  let editingBlocks = [], editingChapter = null;
-
-  function getEditableBlocks(body) {
-    return [...(body?.querySelectorAll(':scope > [data-start]:not([role="separator"])') || [])];
-  }
-
-  function collectInlineChanges() {
-    return editingBlocks.flatMap(({ element, start, original }) => {
-      // Hidden manuscript markup is part of the original even though it is not painted.
-      const text = element.textContent.replace(/\r/g, '');
-      if (text === original) return [];
-      return [{ start, end: start + original.length, text }];
-    });
-  }
-
-  function collectInlineContent() {
-    let source = editingChapter?.content || '';
-    for (const { start, end, text } of collectInlineChanges().reverse()) {
-      source = source.slice(0,start) + text + source.slice(end);
-    }
-    return source;
-  }
-
-  function enterInlineReaderEdit(focusTarget = null) {
+  function enterInlineReaderEdit() {
     const state = globalThis.txkGetReaderState?.();
     if (!state?.isAdmin || !state?.chapter) {
       if (typeof showToast === 'function') showToast('Chỉ tài khoản Quản trị mới có thể sửa chữ trực tiếp.', 'warning');
       return;
     }
-    if (inlineEditing) {
-      if (focusTarget?.focus) focusTarget.focus({ preventScroll: true });
-      return;
-    }
     setZenMode(false);
     hideHighlightPopover();
-    clearReaderSelection();
-    editingChapter = state.chapter;
     inlineEditing = true;
-    document.getElementById('reader-modal')?.classList.add('txk-in-place-editing');
     const btn = document.getElementById('reader-inline-edit-btn');
     if (btn) {
       btn.classList.add('is-editing');
@@ -319,39 +287,47 @@
     const bar = ensureInlineEditBar();
     if (bar) bar.hidden = false;
 
+    let initialTitle = state.chapter.title || '';
+    let initialContent = state.chapter.content || '';
+    try {
+      const saved = JSON.parse(localStorage.getItem(INLINE_DRAFT_KEY) || 'null');
+      if (saved && saved.chapterId === state.chapter.id && saved.content && saved.content !== initialContent) {
+        if (window.confirm('Phát hiện bản sửa dở dang vừa lưu tự động của chương này. Khôi phục lại nhé?')) {
+          initialTitle = saved.title || initialTitle;
+          initialContent = saved.content;
+        } else {
+          clearInlineBackup();
+        }
+      }
+    } catch {}
+
     const titleEl = document.getElementById('reader-main-title');
     if (titleEl) {
-      titleEl.setAttribute('contenteditable', 'plaintext-only');
-      titleEl.setAttribute('spellcheck', 'true');
-      titleEl.classList.add('txk-inplace-editable');
+      titleEl.innerHTML = `<input id="txk-inline-title-field" class="txk-inline-title-input" type="text" value="${escapeAttr(initialTitle)}" aria-label="Tiêu đề chương">`;
     }
     const bodyEl = document.getElementById('reader-body');
-    const blocks = getEditableBlocks(bodyEl);
-    editingBlocks = blocks.map(element => ({ element, start: Number(element.dataset.start), original: element.textContent }));
-    for (const block of blocks) {
-      block.setAttribute('contenteditable', 'plaintext-only');
-      block.setAttribute('spellcheck', 'true');
-      block.classList.add('txk-inplace-editable');
-    }
-
-    const target = focusTarget || blocks[0] || titleEl;
-    if (target && !window.matchMedia('(pointer: coarse)').matches) {
-      target.focus({ preventScroll: true });
-    }
-    if (typeof showToast === 'function') {
-      showToast('Đã bật sửa trực tiếp tại chỗ — bấm vào đoạn bất kỳ để gõ, Ctrl+S để lưu.');
+    if (bodyEl) {
+      bodyEl.innerHTML = `<textarea id="txk-inline-prose-field" class="txk-inline-prose-editor" aria-label="Nội dung chương"></textarea>`;
+      const area = document.getElementById('txk-inline-prose-field');
+      if (area) {
+        area.value = initialContent;
+        const autoSize = () => {
+          area.style.height = 'auto';
+          area.style.height = Math.max(380, Math.min(2400, area.scrollHeight + 36)) + 'px';
+        };
+        autoSize();
+        area.addEventListener('input', autoSize);
+        if (!window.matchMedia('(pointer: coarse)').matches) {
+          area.focus({ preventScroll: true });
+        }
+      }
     }
     scheduleLivePillUpdate();
   }
 
   function exitInlineReaderEdit(saved) {
-    const scrollArea = document.getElementById('reader-scroll-area');
-    const prevScroll = scrollArea ? scrollArea.scrollTop : 0;
     inlineEditing = false;
-    editingChapter = null;
-    editingBlocks = [];
     clearInlineBackup();
-    document.getElementById('reader-modal')?.classList.remove('txk-in-place-editing');
     const btn = document.getElementById('reader-inline-edit-btn');
     if (btn) {
       btn.classList.remove('is-editing');
@@ -359,42 +335,25 @@
     }
     const bar = document.getElementById('txk-inline-edit-bar');
     if (bar) bar.hidden = true;
-
-    const titleEl = document.getElementById('reader-main-title');
-    if (titleEl) {
-      titleEl.removeAttribute('contenteditable');
-      titleEl.classList.remove('txk-inplace-editable');
-    }
-    const bodyEl = document.getElementById('reader-body');
-    for (const block of getEditableBlocks(bodyEl)) {
-      block.removeAttribute('contenteditable');
-      block.classList.remove('txk-inplace-editable');
-    }
-
     if (!saved) {
       const state = globalThis.txkGetReaderState?.();
+      const titleEl = document.getElementById('reader-main-title');
       if (titleEl && state?.chapter) titleEl.textContent = state.chapter.title;
-      if (state?.chapter) renderReaderBody();
+      if (typeof renderReaderBody === 'function') renderReaderBody();
     }
-    if (scrollArea) requestAnimationFrame(() => { scrollArea.scrollTop = prevScroll; });
     scheduleLivePillUpdate();
   }
 
   async function saveInlineReaderEdit() {
     const saveBtn = document.getElementById('txk-inline-save');
-    const scrollArea = document.getElementById('reader-scroll-area');
-    const prevScroll = scrollArea ? scrollArea.scrollTop : 0;
-    const titleVal = (document.getElementById('reader-main-title')?.innerText || '').trim();
-    const proseVal = collectInlineContent();
+    const titleVal = document.getElementById('txk-inline-title-field')?.value;
+    const proseVal = document.getElementById('txk-inline-prose-field')?.value;
     if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Đang lưu…'; }
     try {
-      const ok = await globalThis.txkSaveInlineReaderEdit?.(proseVal, titleVal, editingChapter, collectInlineChanges());
-      if (ok) {
-        exitInlineReaderEdit(true);
-        if (scrollArea) requestAnimationFrame(() => { scrollArea.scrollTop = prevScroll; });
-      }
+      const ok = await globalThis.txkSaveInlineReaderEdit?.(proseVal, titleVal);
+      if (ok) exitInlineReaderEdit(true);
     } finally {
-      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Lưu · Ctrl+S'; }
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Lưu thay đổi'; }
     }
   }
 
@@ -403,16 +362,9 @@
     else enterInlineReaderEdit();
   };
 
-  // Double-click remains the browser's native word selection. Editing uses the explicit control.
-  document.addEventListener('beforeinput', event => {
-    if (!inlineEditing || !event.target.closest?.('.txk-inplace-editable')) return;
-    if (event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak') event.preventDefault();
-  });
-
   let inlineBackupTimer = 0;
   document.addEventListener('input', e => {
-    if (!inlineEditing) return;
-    if (e.target?.closest?.('#reader-body, #reader-main-title')) {
+    if (e.target && (e.target.id === 'txk-inline-prose-field' || e.target.id === 'txk-inline-title-field')) {
       clearTimeout(inlineBackupTimer);
       inlineBackupTimer = setTimeout(() => {
         const state = globalThis.txkGetReaderState?.();
@@ -420,8 +372,8 @@
         try {
           localStorage.setItem(INLINE_DRAFT_KEY, JSON.stringify({
             chapterId: state.chapter.id,
-            title: (document.getElementById('reader-main-title')?.innerText || '').trim(),
-            content: collectInlineContent(),
+            title: document.getElementById('txk-inline-title-field')?.value || '',
+            content: document.getElementById('txk-inline-prose-field')?.value || '',
             at: Date.now()
           }));
         } catch {}
@@ -649,45 +601,109 @@
     const readerModal = document.getElementById('reader-modal') || document.body;
     drawer = document.createElement('aside');
     drawer.id = 'txk-companion-drawer';
-    drawer.setAttribute('aria-label', 'Tra cứu văn bản');
+    drawer.setAttribute('aria-label', 'Trợ lý đọc chương');
     drawer.hidden = true;
     drawer.innerHTML = `
       <div class="txk-companion-head">
-        <h3>Tra cứu văn bản</h3>
-        <button type="button" class="icon-button" id="txk-companion-close" aria-label="Đóng tra cứu"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        <h3>Trợ lý đọc chương</h3>
+        <button type="button" class="icon-button" id="txk-companion-close" aria-label="Đóng Trợ lý đọc"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
       <div class="txk-companion-body" id="txk-companion-body"></div>
     `;
     readerModal.appendChild(drawer);
-    drawer.querySelector('#txk-companion-close').addEventListener('click', () => globalThis.txkCloseCompanion());
+    drawer.querySelector('#txk-companion-close').addEventListener('click', () => { drawer.hidden = true; });
     return drawer;
   }
 
-  let lookupTrigger = null;
+  function renderCompanionContent() {
+    const body = document.getElementById('txk-companion-body');
+    const state = globalThis.txkGetReaderState?.();
+    if (!body || !state?.chapter) return;
 
-  globalThis.txkCloseCompanion = (restoreFocus = true) => {
-    const drawer = document.getElementById('txk-companion-drawer');
-    if (!drawer || drawer.hidden) return;
-    drawer.hidden = true;
-    syncReaderPanelState();
-    if (restoreFocus) {
-      const target = lookupTrigger?.getClientRects().length ? lookupTrigger : document.getElementById('reader-settings-trigger');
-      target?.focus({ preventScroll: true });
-    }
-  };
+    const text = state.chapter.content || '';
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const mins = Math.max(1, Math.round(words / 230));
+    const paragraphs = text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
 
-  globalThis.txkToggleCompanion = (selected = '') => {
+    const moodHits = MOOD_RULES.map(r => ({ label: r.label, count: (text.match(r.re) || []).length })).sort((a, b) => b.count - a.count);
+    const topMood = moodHits[0]?.count > 0 ? moodHits[0].label : 'Tự sự văn học';
+
+    const castNames = Array.isArray(state.cast?.characters)
+      ? state.cast.characters.map(c => c.name).filter(Boolean)
+      : ['Vũ', 'Tiến', 'Trung', 'Ngọc', 'Phương Anh'];
+    const presentChars = castNames.filter(name => {
+      const shortName = name.trim().split(/\s+/).pop();
+      return shortName && new RegExp(`\\b${shortName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'iu').test(text);
+    });
+
+    const quotes = paragraphs
+      .filter(p => p.length >= 60 && p.length <= 210 && !/^[-–—―]/.test(p) && !/^PS:/i.test(p))
+      .slice(0, 3);
+
+    const trackBadge = state.track
+      ? `${escapeHtml(state.track.title)} · ${state.track.sourceKind === 'story' ? 'Kế thừa từ tác phẩm' : 'Nhạc riêng của chương'}`
+      : 'Chương này không gắn nhạc nền';
+
+    body.innerHTML = `
+      <section class="txk-companion-card">
+        <h4>Tổng quan chương đang đọc</h4>
+        <p style="margin:0 0 6px;font-weight:700">${escapeHtml(state.chapter.title || '')}</p>
+        <p style="margin:0;font-size:0.84rem;opacity:0.86">${words.toLocaleString('vi-VN')} từ · ~${mins} phút đọc · Nhịp điệu: <strong>${escapeHtml(topMood)}</strong></p>
+        <p style="margin:6px 0 0;font-size:0.8rem;opacity:0.78">Âm nhạc: ${trackBadge}</p>
+      </section>
+
+      <section class="txk-companion-card">
+        <h4>Nhân vật xuất hiện trong chương</h4>
+        <div class="txk-companion-chips">
+          ${presentChars.length ? presentChars.map(c => `<span class="txk-companion-chip">${escapeHtml(c)}</span>`).join('') : '<span style="font-size:0.84rem;opacity:0.75">Chưa nhận diện tên nhân vật nổi bật trong chương này.</span>'}
+        </div>
+      </section>
+
+      ${quotes.length ? `
+      <section class="txk-companion-card">
+        <h4>Trích đoạn nổi bật</h4>
+        ${quotes.map(q => `<blockquote class="txk-companion-quote">“${escapeHtml(q)}”</blockquote>`).join('')}
+      </section>` : ''}
+
+      <section class="txk-companion-card">
+        <h4>Hỏi nhanh nội dung chương</h4>
+        <form class="txk-companion-qa-form" id="txk-companion-qa-form">
+          <input type="search" id="txk-companion-qa-input" placeholder="Nhập từ khóa, nhân vật hoặc sự kiện…" aria-label="Hỏi về chương đang đọc">
+          <button type="submit">Tìm</button>
+        </form>
+        <div class="txk-companion-answer" id="txk-companion-answer"></div>
+      </section>
+    `;
+
+    body.querySelector('#txk-companion-qa-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const q = (body.querySelector('#txk-companion-qa-input')?.value || '').trim().toLocaleLowerCase('vi');
+      const out = body.querySelector('#txk-companion-answer');
+      if (!q || !out) return;
+      const tokens = q.split(/\s+/).filter(t => t.length >= 2);
+      const hits = paragraphs
+        .map(p => ({ p, score: tokens.reduce((acc, t) => acc + (p.toLocaleLowerCase('vi').includes(t) ? 1 : 0), 0) }))
+        .filter(x => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+      if (!hits.length) {
+        out.innerHTML = `<p style="margin:0;opacity:0.78">Không tìm thấy chi tiết khớp “${escapeHtml(q)}” trong chương này.</p>`;
+      } else {
+        out.innerHTML = hits.map(h => `<p style="margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(24,96,118,0.08)">${escapeHtml(h.p.length > 220 ? h.p.slice(0, 218) + '…' : h.p)}</p>`).join('');
+      }
+    });
+  }
+
+  globalThis.txkToggleCompanion = function txkToggleCompanion() {
     const drawer = ensureCompanionDrawer();
-    if (!drawer.hidden && !selected) return globalThis.txkCloseCompanion();
-    lookupTrigger = document.activeElement;
-    setZenMode(false);
-    toggleReaderSettings(false);
-    toggleReaderTOC(false);
-    stopAutoScroll();
-    drawer.hidden = false;
-    globalThis.txkRenderTextLookup?.(typeof selected === 'string' ? selected : '');
-    syncReaderPanelState();
-    document.getElementById('v9-query')?.focus({ preventScroll: true });
+    const opening = drawer.hidden;
+    if (opening) {
+      setZenMode(false);
+      if (typeof toggleReaderSettings === 'function') toggleReaderSettings(false);
+      if (typeof toggleReaderTOC === 'function') toggleReaderTOC(false);
+    }
+    drawer.hidden = !opening;
+    if (opening) renderCompanionContent();
   };
 
   // ==========================================================================
@@ -757,7 +773,7 @@
     if (!pillParts || pillDismissed) { pill.hidden = true; return; }
 
     const readerOpen = document.getElementById('reader-modal')?.classList.contains('open');
-    const inlineActive = inlineEditing;
+    const inlineActive = Boolean(document.getElementById('txk-inline-prose-field'));
     const audioLive = document.documentElement.hasAttribute('data-audio-live');
 
     if (isSyncingLive) {
@@ -791,7 +807,7 @@
       if (area && area.scrollTop < 120 && !audioLive) { pill.hidden = true; return; }
       const offset = RING_CIRCUM - (pct / 100) * RING_CIRCUM;
       const state = globalThis.txkGetReaderState?.();
-      const words = state?.chapter ? chapterDuration(state.chapter).words : 0;
+      const words = state?.chapter?.content ? state.chapter.content.trim().split(/\s+/).length : 0;
       const remMins = Math.max(1, Math.round((words * (1 - pct / 100)) / 230));
 
       pill.hidden = false;
@@ -901,27 +917,21 @@
     nav.addEventListener('pointerup', finishScrub);
     nav.addEventListener('pointercancel', finishScrub);
 
-    // Auto-slim on downward scroll (V10.2 zero-lag: only mutate DOM when state actually changes)
+    // Auto-slim on downward scroll (Apple Music / Contacts feel)
     let lastY = window.scrollY || 0;
-    let isSlim = false;
     window.addEventListener('scroll', () => {
       if (window.innerWidth > 800) {
-        if (isSlim) {
-          isSlim = false;
-          nav.classList.remove('is-slim');
-          document.documentElement.style.setProperty('--txk-tabbar-h', '54px');
-        }
+        nav.classList.remove('is-slim');
+        document.documentElement.style.setProperty('--txk-tabbar-h', '54px');
         return;
       }
       const y = window.scrollY || 0;
       const dy = y - lastY;
       lastY = y;
-      if (!isSlim && dy > 14 && y > 130) {
-        isSlim = true;
+      if (dy > 14 && y > 130) {
         nav.classList.add('is-slim');
         document.documentElement.style.setProperty('--txk-tabbar-h', '42px');
-      } else if (isSlim && (dy < -10 || y < 80)) {
-        isSlim = false;
+      } else if (dy < -10 || y < 80) {
         nav.classList.remove('is-slim');
         document.documentElement.style.setProperty('--txk-tabbar-h', '54px');
       }
@@ -979,7 +989,6 @@
   function setZenMode(enabled) {
     const modal = document.getElementById('reader-modal');
     if (!modal) return;
-    document.documentElement.classList.toggle('reader-zen', enabled);
     if (enabled) {
       modal.setAttribute('data-zen-mode', 'true');
       try {
@@ -1072,7 +1081,7 @@
 
     // Tap center of Reader page to toggle Zen Mode
     area.addEventListener('click', e => {
-      if (inlineEditing || window.matchMedia('(pointer: fine)').matches) return;
+      if (inlineEditing) return;
       if (e.target.closest('a, button, input, textarea, select, .reader-highlight-mark, #reader-notes-card, #txk-inline-edit-bar, #txk-afterglow-card, #reader-soundtrack-embed, #tx-reader-cue-controls, .chapter-navigation, .reader-frontispiece')) return;
       if (window.getSelection?.().toString().trim()) return;
       const yRatio = e.clientY / Math.max(1, window.innerHeight);
@@ -1088,8 +1097,20 @@
   // ==========================================================================
   // 11. SCROLL GUARD, STUDIO QUICK-TOOLS, KEYBOARD SHORTCUTS & BOOTSTRAP
   // ==========================================================================
+  let scrollGuardTimer = 0;
+  function markScrolling() {
+    if (!document.documentElement.classList.contains('txk-is-scrolling')) {
+      document.documentElement.classList.add('txk-is-scrolling');
+    }
+    clearTimeout(scrollGuardTimer);
+    scrollGuardTimer = setTimeout(() => {
+      document.documentElement.classList.remove('txk-is-scrolling');
+    }, 120);
+  }
+  window.addEventListener('scroll', markScrolling, { passive: true });
   document.addEventListener('scroll', e => {
     if (e.target && e.target.id === 'reader-scroll-area') {
+      markScrolling();
       hideHighlightPopover();
       scheduleLivePillUpdate();
     }
@@ -1160,6 +1181,8 @@
     v5Initialized = true;
 
     const isAdmin = Boolean(globalThis.txkIsAdmin?.());
+    const navPub = document.getElementById('nav-publish-btn');
+    if (navPub) navPub.classList.toggle('hidden', !isAdmin);
 
     // Reader Topbar buttons with crisp SVG icons (so <=430px NEVER turns blank!)
     const toolGroup = document.querySelector('#reader-topbar .reader-tool-group');
@@ -1168,9 +1191,9 @@
       compBtn.id = 'reader-companion-btn';
       compBtn.type = 'button';
       compBtn.className = 'reader-tool';
-      compBtn.title = 'Tra cứu văn bản (G)';
-      compBtn.setAttribute('aria-label', 'Tra cứu văn bản');
-      compBtn.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Tra cứu</span>';
+      compBtn.title = 'Trợ lý đọc chương (G)';
+      compBtn.setAttribute('aria-label', 'Trợ lý đọc');
+      compBtn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 6.2L20 11l-5.8 1.8L12 19l-2.2-6.2L4 11l5.8-1.8L12 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Trợ lý</span>';
       compBtn.addEventListener('click', () => globalThis.txkToggleCompanion());
       toolGroup.insertBefore(compBtn, toolGroup.firstChild);
     }
@@ -1242,27 +1265,26 @@
 
     // Observe Reader open/close to reset Zen Mode, Highlight Popover & Live Pill
     const readerModal = document.getElementById('reader-modal');
-    let readerWasOpen = false;
-    window.addEventListener('txk:modal-change', () => {
-        const readerOpen = readerModal.classList.contains('open');
-        if (readerOpen === readerWasOpen) return;
-        readerWasOpen = readerOpen;
+    if (readerModal && typeof MutationObserver === 'function') {
+      new MutationObserver(() => {
         if (!readerModal.classList.contains('open')) {
           setZenMode(false);
-          globalThis.txkCloseCompanion?.(false);
           hideHighlightPopover();
           if (inlineEditing) exitInlineReaderEdit(false);
         } else {
           pillDismissed = false;
         }
         scheduleLivePillUpdate();
-    });
+      }).observe(readerModal, { attributes: true, attributeFilter: ['class'] });
+    }
 
     // Global keyboard shortcuts
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         hideHighlightPopover();
         setZenMode(false);
+        const comp = document.getElementById('txk-companion-drawer');
+        if (comp && !comp.hidden) comp.hidden = true;
       }
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 's') {
         e.preventDefault();
@@ -1271,7 +1293,7 @@
       }
       const readerOpen = document.getElementById('reader-modal')?.classList.contains('open');
       if (!readerOpen) return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && inlineEditing) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && document.getElementById('txk-inline-prose-field')) {
         e.preventDefault();
         document.getElementById('txk-inline-save')?.click();
         return;

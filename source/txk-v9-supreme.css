@@ -1,126 +1,51 @@
-/* Evidence, afterglow and constellation components. */
-/* 3. Vietnamese diacritic-safe serif across Afterglow, Preview & Companion quotes */
-#txk-afterglow-card .txk-afterglow-quote,
-.txk-preview-body,
-.txk-companion-quote {
-  font-family: var(--ui-serif), "Newsreader", serif !important;
-  font-synthesis: none !important;
-}
-#txk-afterglow-card .txk-afterglow-quote {
-  font-style: normal;
-  font-size: 1.15rem;
-  line-height: 1.8;
-  letter-spacing: normal;
-}
-.txk-afterglow-btn {
-  box-shadow: inset 0 1px #ffffff, 0 5px 12px rgba(20, 62, 92, 0.08);
-  border-radius: 18px;
-  font-size: 0.96rem;
-}
-#reader-modal:is(.reader-theme-midnight, .reader-theme-night) .txk-afterglow-mood {
-  background: #163c50;
-  color: #e4f5ff;
-}
-
-/* 5. Streak Card, Constellation 3D Planets & Companion Drawer */
-#txk-streak-card {
-  background: #f5f9ff !important;
-  color: #0e2438 !important;
-  border: 1px solid #d0dfe9 !important;
-  box-shadow: inset 0 1px #ffffff, 0 8px 22px rgba(22, 58, 96, 0.08) !important;
-}
-.txk-v7-shell--sky {
-  background: radial-gradient(ellipse at 20% 25%, #324564 0, transparent 55%),
-              radial-gradient(ellipse at 85% 90%, #342347, transparent 65%),
-              #071827;
-}
-.txk-star-label { font: 12px var(--interface); fill: #f5f9ff; pointer-events: none; }
-#txk-constellation-stage { overflow: auto; max-width: 100%; overscroll-behavior: contain; }
-#txk-constellation-stage .txk-constellation-svg { max-width: none; }
-#txk-constellation-modal button {
-  background: #21405a;
-  color: #f8fbff;
-  border: 1px solid #a9c1d5;
-  border-radius: 14px;
-  padding: 10px 16px;
-  min-height: 44px;
-  font: 600 15px var(--interface);
-}
-#v9-star-detail {
-  padding: 16px;
-  min-height: 90px;
-  border: 1px solid rgba(116, 155, 182, 0.34);
-  border-radius: 18px;
-  background: #11263c;
-  display: grid;
-  gap: 10px;
-}
-#v9-star-detail :is(p, blockquote, summary, strong) { color: #f1f6ff; line-height: 1.65; }
-.v9-orb-halo.is-current {
-  animation: v9-orb-breathe 3.2s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-@keyframes v9-orb-breathe { 50% { transform: scale(1.13); opacity: 0.34; } }
-html.txk-is-scrolling :is(.txk-star-node, .txk-afterglow-btn, .v9-orb-halo),
-html[data-txk-perf="eco"] :is(.txk-star-node, .txk-afterglow-btn, .v9-orb-halo),
-.v9-document-hidden .v9-orb-halo {
-  animation-play-state: paused !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .v9-orb-halo { animation: none !important; }
-}
-
-/* 6. Companion AI Drawer & Unified Reader Capsule */
-.v9-result {
-  padding: 16px;
-  margin-block: 12px;
-  border: 1px solid #c7d9e6;
-  border-radius: 18px;
-  background: #ffffff;
-}
-.v9-result p { line-height: 1.7; }
-.v9-result small { color: #354f63; }
-.v9-ai-config { display: grid; gap: 12px; }
-.v9-ai-config label { display: grid; gap: 6px; }
-.v9-ai-config input { border: 1px solid #a7c0d2; border-radius: 10px; padding: 10px; font: inherit; }
-.v9-ai-config input[type="checkbox"] { width: 20px; height: 20px; }
-.v9-ai-answer { white-space: pre-wrap; line-height: 1.7; border-inline-start: 3px solid #38718b; padding-inline-start: 14px; }
-
-#txk-live-action-pill {
-  background: #f5f9ff !important;
-  color: #0d2438 !important;
-  border: 1px solid #cadce9 !important;
-  max-width: calc(100vw - 24px);
-  box-sizing: border-box;
-}
-#txk-live-action-pill[hidden] { display: none !important; }
-#txk-live-action-pill button {
-  color: inherit !important;
-  opacity: 1 !important;
-  min-height: 44px !important;
-  min-width: 44px !important;
-}
-html.v9-reader-night #txk-live-action-pill {
-  background: #10283f !important;
-  color: #f5f9ff !important;
-  border-color: rgba(139, 180, 207, 0.45) !important;
-}
-html.v9-reader-open #txk-mini-player,
-html.v9-reader-open #reader-soundtrack-pill {
-  display: none !important;
-}
-:root.has-studio-os :is(#txk-companion-drawer, #txk-live-action-pill) {
-  display: none !important;
-}
-#reader-scroll-area { scroll-padding-bottom: 100px; }
-#reader-body { padding-bottom: 36px; }
-
-@media (max-width: 540px) {
-  .txk-lap-actions { gap: 4px; }
-  #txk-live-action-pill {
-    right: max(12px, env(safe-area-inset-right)) !important;
-    bottom: max(12px, env(safe-area-inset-bottom)) !important;
-  }
-  .txk-lap-actions button { font-size: 13px; }
-}
+/* V9 optical surfaces: bounded compositing, opaque text backing for contrast. */
+:root{--glass-light:#f5f9ff;--glass-dark:#10283f}
+#reader-modal #reader-topbar{background:#f5f9ff;color:#0d2438;border:1px solid #fff;box-shadow:inset 0 2px #fff,0 8px 28px #153b6320;backdrop-filter:blur(10px) saturate(1.32)}
+#reader-modal #reader-topbar :is(button,a,span,strong,small){color:inherit;opacity:1}
+#reader-modal:is(.reader-theme-midnight,.reader-theme-night) #reader-topbar{background:#10283f;color:#f5f9ff;border-color:#8bb4cf}
+.reader-frontispiece{position:relative;isolation:isolate;padding:clamp(24px,5vw,60px);border-radius:28px;background:radial-gradient(ellipse at 90% 10%,#82c4e52b,transparent 65%);border-block:1px solid var(--ui-line)}
+#reader-edition-cover{transform:perspective(700px) rotateY(-12deg);box-shadow:5px 2px #d4cdbb,8px 5px #687b87,16px 24px 30px #12344a24}
+#reader-main-title{font-size:clamp(1.8rem,4vw,3.6rem);line-height:1.18;text-wrap:balance}
+#txk-afterglow-card .txk-afterglow-quote{font-family:var(--ui-serif),"Newsreader",serif;font-style:normal;font-synthesis:none;font-size:1.15rem;line-height:1.8;letter-spacing:normal}
+.txk-afterglow-btn{box-shadow:inset 0 1px #fff,0 5px 12px #143e5c14;border-radius:18px;font-size:1rem}
+.studio-os-topbar{background:rgba(255,255,255,.96);color:#0d2438;--glass-ink:#0d2438;border-bottom:1px solid #b5c9d9}
+.studio-os-topbar :is(.studio-os-title,button,span){color:#0d2438}
+#studio-modal,#local-studio-modal{box-sizing:border-box;height:100dvh}
+@media(min-width:1024px){html:not(.studio-os-collapsed) .tx-studio-workspace{grid-template-columns:236px minmax(0,1fr)}.tx-studio-rail .studio-os-nav-btn{font-weight:650}}
+.studio-os-pub-info{padding:18px;background:linear-gradient(110deg,#0b1b2bf5,#0b1b2be8);border-radius:18px}
+.studio-os-pub-info :is(h3,.studio-os-eyebrow){color:#f8fbff}.studio-os-pub-info p{color:#e2eefa}
+.studio-os-pub-actions button{background:#1d3a50;color:#f8fbff;border:1px solid #89aabd;box-shadow:inset 0 1px #cde7f44d}
+#txk-streak-card{background:#f5f9ff;color:#0e2438;border:1px solid #d0dfe9;box-shadow:inset 0 1px #fff,0 8px 22px #163a6014}
+.txk-v7-shell--sky{background:radial-gradient(ellipse at 20% 25%,#324564 0,transparent 55%),radial-gradient(ellipse at 85% 90%,#342347,transparent 65%),#071827}
+.txk-star-label{font:12px var(--interface);fill:#f5f9ff;pointer-events:none}
+#txk-companion-drawer{background:#f5f9ff;color:#132334;max-width:min(480px,100vw);box-sizing:border-box}
+#txk-companion-body :is(input,button){font:inherit;min-height:44px;border:1px solid #b8cad7;border-radius:12px;padding:9px 12px;color:#132334;background:#fff}
+.v9-result{padding:16px;margin-block:12px;border:1px solid #c7d9e6;border-radius:18px;background:#fff}.v9-result p{line-height:1.7}.v9-result small{color:#354f63}.v9-quick{display:flex;flex-wrap:wrap;gap:6px}
+#txk-live-action-pill{background:#f5f9ff;color:#0d2438;border:1px solid #cadce9;max-width:calc(100vw - 24px);box-sizing:border-box}
+html.v9-reader-open #txk-mini-player,html.v9-reader-open #reader-soundtrack-pill{display:none!important}
+#reader-scroll-area{scroll-padding-bottom:100px}#reader-body{padding-bottom:36px}
+html.txk-is-scrolling :is(.txk-star-node,.txk-afterglow-btn),html[data-txk-perf="eco"] :is(.txk-star-node,.txk-afterglow-btn){animation-play-state:paused!important}
+@media(max-width:540px){#reader-topbar{flex-wrap:wrap;height:auto;gap:6px}.reader-frontispiece{padding:20px 14px}.txk-lap-actions{gap:3px}#txk-live-action-pill{right:12px;bottom:12px}.txk-lap-actions button{font-size:13px}}
+html.v9-reader-night #txk-live-action-pill{background:#10283f;color:#f5f9ff}
+#txk-constellation-stage{overflow:auto;max-width:100%;overscroll-behavior:contain}
+#txk-constellation-stage .txk-constellation-svg{max-width:none}
+#reader-modal:is(.reader-theme-midnight,.reader-theme-night) .txk-afterglow-mood{background:#163c50;color:#e4f5ff}
+.v9-sculpture{width:25px;height:25px;display:inline-block;vertical-align:middle;flex:none;margin-inline-end:6px}
+#txk-constellation-modal button{background:#21405a;color:#f8fbff;border:1px solid #a9c1d5;border-radius:14px;padding:10px 16px;font:600 16px var(--interface)}
+#v9-star-detail{padding:16px;min-height:90px;border:1px solid #749bb657;border-radius:18px;background:#11263c;display:grid;gap:10px}
+#v9-star-detail :is(p,blockquote,summary){color:#f1f6ff;line-height:1.65}
+.v9-orb-halo.is-current{animation:v9-orb-breathe 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes v9-orb-breathe{50%{transform:scale(1.13);opacity:.34}}
+html.txk-is-scrolling .v9-orb-halo,html[data-txk-perf="eco"] .v9-orb-halo{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.v9-orb-halo{animation:none!important}}
+.v9-ai-config{display:grid;gap:12px}.v9-ai-config label{display:grid;gap:6px}.v9-ai-config input{border:1px solid #a7c0d2;border-radius:10px;padding:10px;font:inherit}.v9-ai-config input[type=checkbox]{width:20px;height:20px}.v9-ai-answer{white-space:pre-wrap;line-height:1.7;border-inline-start:3px solid #38718b;padding-inline-start:14px}
+.v9-front-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.v9-front-actions button,#v9-related-inline button{padding:10px 17px;min-height:44px;border:1px solid var(--ui-line,#b5c8d5);border-radius:20px;background:var(--ui-surface,#f5f9ff);color:var(--ui-text,#132334);box-shadow:inset 0 1px #fff7,0 6px 16px #12344a12;font:600 16px var(--interface);transition:transform .18s}
+.v9-front-actions button:active{transform:scale(.97)}
+#reader-topbar .icon[data-v9-sculpted] {width:24px;height:24px}
+#txk-companion-drawer[hidden]{display:none!important}
+.v9-document-hidden .v9-orb-halo{animation-play-state:paused!important}
+#txk-live-action-pill[hidden]{display:none!important}
+#txk-live-action-pill button{color:inherit!important;opacity:1!important;min-height:40px}
+#reader-modal #reader-topbar button:disabled{opacity:.65}
+#v9-related-inline{background:var(--ui-surface,#f5f9ff);color:var(--ui-text,#132334)}

@@ -113,7 +113,7 @@ function initLandingNavigation() {
             const { top, height } = element.getBoundingClientRect();
             return [element, paperAt(top + height / 2)];
         });
-        const shade = (Math.round(paper * 16) / 16).toFixed(4);
+        const shade = paper.toFixed(3);
         if (header.style.getPropertyValue('--masthead-paper') !== shade) header.style.setProperty('--masthead-paper', shade);
         for (const [element, amount] of [[header, paper], ...surfaceSamples]) {
             const surface = amount >= .43 ? 'paper' : 'scene';
@@ -122,6 +122,14 @@ function initLandingNavigation() {
         const scrolled = scrollY > 24;
         if (header.dataset.scrolled !== String(scrolled)) header.dataset.scrolled = String(scrolled);
         progress.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+        const timelineEl = byId('updates-timeline');
+        if (timelineEl) {
+            const tBox = timelineEl.getBoundingClientRect();
+            if (tBox.height > 40) {
+                const tProg = Math.max(0, Math.min(1, (innerHeight * .62 - tBox.top) / tBox.height));
+                timelineEl.style.setProperty('--chronicle-progress', (tProg * 100).toFixed(1) + '%');
+            }
+        }
     }
     function schedule() {
         if (!updateFrame) updateFrame = requestAnimationFrame(update);
@@ -155,6 +163,49 @@ function initLandingNavigation() {
         size.disconnect();
         cancelAnimationFrame(updateFrame);
         cancelAnimationFrame(lensFrame);
+    }, { signal });
+}
+
+function initOpticalMaterials() {
+    const abort = new AbortController();
+    const {signal} = abort;
+    let pointFrame, lastPoint, illuminated;
+    function clearLight() {
+        illuminated?.style.removeProperty('--optic-x');
+        illuminated?.style.removeProperty('--optic-y');
+        illuminated?.removeAttribute('data-lit');
+        illuminated = null;
+    }
+    function point(event) {
+        const modal = topModalId();
+        if (event.pointerType === 'touch' || motionPreference.matches || !finePointer.matches) return;
+        if (modal && !byId(modal)?.contains(event.target)) return;
+        lastPoint = event;
+        if (pointFrame) return;
+        pointFrame = requestAnimationFrame(() => {
+            pointFrame = 0;
+            const target = lastPoint.target.closest('[data-optic]');
+            if (illuminated !== target) clearLight();
+            if (!target) return;
+            illuminated = target;
+            const box = target.getBoundingClientRect();
+            if (!box.width || !box.height) return;
+            const x = Math.max(0, Math.min(100, (lastPoint.clientX - box.left) / box.width * 100));
+            const y = Math.max(0, Math.min(100, (lastPoint.clientY - box.top) / box.height * 100));
+            target.style.setProperty('--optic-x', `${x.toFixed(1)}%`);
+            target.style.setProperty('--optic-y', `${y.toFixed(1)}%`);
+            target.setAttribute('data-lit', '');
+        });
+    }
+    document.addEventListener('pointermove', point, { passive: true, signal });
+    document.addEventListener('pointerout', e => { if (!e.relatedTarget) clearLight(); }, { signal });
+    motionPreference.addEventListener('change', clearLight, { signal });
+    document.addEventListener('visibilitychange', clearLight, { signal });
+    addEventListener('pagehide', event => {
+        if (event.persisted) return;
+        abort.abort();
+        cancelAnimationFrame(pointFrame);
+        clearLight();
     }, { signal });
 }
 
@@ -225,7 +276,7 @@ function initEditorialMotion() {
             arrival.finished.catch(() => {}).finally(() => materialArrivals.delete(target));
         }
     }, { rootMargin: '0px 0px -10% 0px', threshold: .1 });
-    const arrivalSelector = '.section-illustration,.atmosphere-feature-frame,.colophon-signature,.publication-stage,.publication-leaf,.timeline-entry--featured';
+    const arrivalSelector = '.section-illustration,.chronicle-crest,.atmosphere-feature-frame,.colophon-signature,.publication-stage,.publication-leaf,.timeline-entry--featured';
     function register(root) {
         const found = [...root.querySelectorAll(arrivalSelector)];
         if (root.matches?.(arrivalSelector)) found.unshift(root);
@@ -258,13 +309,31 @@ function initEditorialMotion() {
     }
     motionPreference.addEventListener('change', syncAmbient, { signal });
     document.addEventListener('visibilitychange', syncAmbient, { signal });
-    window.addEventListener('txk:modal-change', syncAmbient, { signal });
-    document.addEventListener('click', event => {
-        const button = event.target.closest('button, .mast-nav a');
-        if (!button || button.disabled || motionPreference.matches) return;
-        const icon = button.querySelector(':scope > .icon, :scope > .live-icon, :scope > .sculpture');
-        if (icon) playEditorialAccent(icon, 'confirmation');
-    }, { passive:true, signal });
+    const modalVisibility = new MutationObserver(syncAmbient);
+    modalVisibility.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    const selectedIcons = new MutationObserver(records => {
+        if (motionPreference.matches) return;
+        for (const { target, oldValue } of records) {
+            if (!target.matches('button:not(#reader-bookmark-btn)') || oldValue !== 'false'
+                || target.getAttribute('aria-pressed') !== 'true' || !target.getClientRects().length) continue;
+            const icon = target.querySelector(':scope > .sculpture, :scope > .action-illustration, :scope > .live-icon > img');
+            if (!icon) {
+                if (!target.closest('.mast-nav,.spatial-rail')) playEditorialAccent(target.querySelector(':scope > .icon'), 'confirmation');
+                continue;
+            }
+            materialArrivals.get(icon)?.cancel();
+            const pulse = icon.animate([
+                { transform: 'translateY(1px) scale(.91)', opacity: .76 },
+                { transform: 'translateY(-2px) scale(1.08)', opacity: 1, offset:.62 },
+                { transform: 'none', opacity: 1 }
+            ], { duration: 260, easing: getComputedStyle(icon).getPropertyValue('--ease-surface').trim() });
+            materialArrivals.set(icon, pulse);
+            pulse.finished.catch(() => {}).finally(() => {
+                if (materialArrivals.get(icon) === pulse) materialArrivals.delete(icon);
+            });
+        }
+    });
+    selectedIcons.observe(document.body, { subtree:true, attributes:true, attributeOldValue:true, attributeFilter:['aria-pressed'] });
     if (!motionPreference.matches && scrollY < 65 && (!location.hash || location.hash === '#hero')) {
         const targets = ['.hero-identity', '.hero-cover-drift', '.hero-edition', '.hero-controls'];
         targets.forEach((selector, i) => {
@@ -338,6 +407,6 @@ function initEditorialMotion() {
     motionPreference.addEventListener('change', reset, { signal });
     document.addEventListener('visibilitychange', reset, { signal });
     addEventListener('pagehide', event => {
-        if (!event.persisted) { reset(); sections.disconnect(); ambient.disconnect(); additions.disconnect(); lifecycle.abort(); }
+        if (!event.persisted) { reset(); sections.disconnect(); ambient.disconnect(); additions.disconnect(); modalVisibility.disconnect(); selectedIcons.disconnect(); lifecycle.abort(); }
     }, { signal });
 }
