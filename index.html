@@ -12,16 +12,362 @@
   <link rel="icon" type="image/webp" href="assets/art/pearl.webp">
 
   <link rel="stylesheet" href="assets/vendor/layout.css?v=20261221.1">
-  <link rel="stylesheet" href="source/literary.css?v=20261222.1">
-  <link rel="stylesheet" href="source/foundation.css?v=20261222.1">
-  <link rel="stylesheet" href="source/shell.css?v=20261222.1">
-  <link rel="stylesheet" href="source/workspace.css?v=20261222.1">
-  <link rel="stylesheet" href="source/txk-v3.css?v=20261222.1">
-  <link rel="stylesheet" href="source/txk-v6.css?v=20261222.1">
-  <link rel="stylesheet" href="source/txk-v7.css?v=20261222.1">
+  <link rel="stylesheet" href="source/literary.css?v=20261222.3">
+  <link rel="stylesheet" href="source/foundation.css?v=20261222.3">
+  <link rel="stylesheet" href="source/shell.css?v=20261222.3">
+  <link rel="stylesheet" href="source/workspace.css?v=20261222.3">
+  <link rel="stylesheet" href="source/txk-v3.css?v=20261222.3">
+  <link rel="stylesheet" href="source/txk-v6.css?v=20261222.3">
+  <link rel="stylesheet" href="source/txk-v7.css?v=20261222.3">
   <style>:root{--world-pearl:#EBF3FB;--world-light:#C76DC0;--world-sky:#A8ADE1;--world-water:#68586F;--world-deep:#5F4F86}</style>
-<link rel="stylesheet" href="source/txk-v9-supreme.css?v=20261222.1">
-  <link rel="stylesheet" href="source/txk-v10-appfeel.css?v=20261222.1">
+<link rel="stylesheet" href="source/txk-v9-supreme.css?v=20261222.3">
+  <link rel="stylesheet" href="source/txk-v10-appfeel.css?v=20261222.3">
+
+  <style id="txk-liquid-glass-master">
+    /* =====================================================================
+       OPTICAL LIQUID GLASS ĐỈNH CẤP + READER FINE-PRESS EDITORIAL SPREAD
+       ===================================================================== */
+
+    /* 1. Xóa sạch dải nền trắng/xanh cắt ngang .masthead — chỉ giữ viên thuốc nổi */
+    .masthead,
+    .masthead[data-scrolled="true"],
+    .masthead[data-surface="scene"],
+    .masthead[data-surface="paper"] {
+      background: transparent !important;
+      background-image: none !important;
+      border-bottom: 0 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .masthead::before,
+    .masthead::after {
+      display: none !important;
+      content: none !important;
+    }
+
+    /* 2. Kính quang học Liquid Glass trên cảnh tối/ảnh nền (Hero & Scene) */
+    .masthead[data-surface="scene"] .mast-nav[data-optic="dock"],
+    .masthead[data-surface="scene"] .mast-actions[data-optic="dock"],
+    .spatial-rail[data-optic="dock"]:not([data-surface="paper"]),
+    #ocean-dock-trigger[data-optic="dock"] {
+      background: linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(190, 226, 255, 0.12) 48%,
+        rgba(255, 255, 255, 0.22) 100%
+      ) !important;
+      backdrop-filter: blur(22px) saturate(1.95) brightness(1.06) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(1.95) brightness(1.06) !important;
+      border: 1px solid rgba(255, 255, 255, 0.52) !important;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -1px 0 rgba(8, 22, 46, 0.28),
+        0 16px 36px -12px rgba(4, 14, 30, 0.48) !important;
+      color: #ffffff !important;
+    }
+    .masthead[data-surface="scene"] .mast-nav a[aria-current="page"],
+    .masthead[data-surface="scene"] .mast-nav a.is-active {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.16)) !important;
+      border: 1px solid rgba(255, 255, 255, 0.56) !important;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+        0 6px 18px -6px rgba(4, 16, 32, 0.4) !important;
+      color: #ffffff !important;
+    }
+
+    /* 3. Kính quang học Liquid Glass trên nền sáng (trong, bóng, KHÔNG trắng đục) */
+    .masthead[data-surface="paper"] .mast-nav[data-optic="dock"],
+    .masthead[data-surface="paper"] .mast-actions[data-optic="dock"],
+    .spatial-rail[data-optic="dock"][data-surface="paper"] {
+      background: linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.66) 0%,
+        rgba(236, 246, 255, 0.48) 52%,
+        rgba(255, 255, 255, 0.6) 100%
+      ) !important;
+      backdrop-filter: blur(22px) saturate(1.85) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(1.85) !important;
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(18, 56, 86, 0.12),
+        0 14px 32px -12px rgba(12, 36, 62, 0.22),
+        0 0 0 1px rgba(18, 56, 86, 0.08) !important;
+      color: #0d2438 !important;
+    }
+    .masthead[data-surface="paper"] .mast-nav a[aria-current="page"],
+    .masthead[data-surface="paper"] .mast-nav a.is-active {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(220, 238, 250, 0.65)) !important;
+      border: 1px solid rgba(255, 255, 255, 0.95) !important;
+      box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px -4px rgba(14, 52, 82, 0.18) !important;
+      color: #0b344d !important;
+    }
+    .spatial-rail[data-optic="dock"]:not([data-surface="paper"]) :is(a, button) {
+      color: rgba(244, 249, 255, 0.92) !important;
+    }
+    .spatial-rail[data-optic="dock"]:not([data-surface="paper"]) :is(a, button):hover,
+    .spatial-rail[data-optic="dock"]:not([data-surface="paper"]) :is(a, button)[aria-current="page"] {
+      background: rgba(255, 255, 255, 0.26) !important;
+      color: #ffffff !important;
+    }
+
+    /* 4. Reader Topbar Liquid Glass thích ứng 4 nền giấy */
+    #reader-modal #reader-topbar .reader-toolbar-inner[data-optic="reader"] {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.72), rgba(240, 248, 255, 0.56)) !important;
+      backdrop-filter: blur(20px) saturate(1.8) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(1.8) !important;
+      border: 1px solid rgba(255, 255, 255, 0.85) !important;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), 0 12px 30px -12px rgba(12, 34, 58, 0.22), 0 0 0 1px rgba(18, 56, 86, 0.08) !important;
+    }
+    #reader-modal.reader-theme-ivory #reader-topbar .reader-toolbar-inner[data-optic="reader"] {
+      background: linear-gradient(155deg, rgba(253, 248, 238, 0.78), rgba(246, 238, 222, 0.64)) !important;
+    }
+    #reader-modal.reader-theme-mist #reader-topbar .reader-toolbar-inner[data-optic="reader"] {
+      background: linear-gradient(155deg, rgba(238, 248, 253, 0.78), rgba(226, 241, 249, 0.64)) !important;
+    }
+    #reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-topbar .reader-toolbar-inner[data-optic="reader"] {
+      background: linear-gradient(155deg, rgba(20, 38, 60, 0.72), rgba(12, 24, 42, 0.62)) !important;
+      border-color: rgba(164, 212, 244, 0.34) !important;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.2), 0 14px 32px -12px rgba(0, 0, 0, 0.52) !important;
+    }
+
+    /* =====================================================================
+       5. READER HEADER CHUẨN FINE-PRESS EDITORIAL (SẮC BÉN, CÂN LỀ, SANG TRỌNG)
+       ===================================================================== */
+    #reader-modal .reader-frontispiece {
+      width: min(100%, var(--measure, 74ch)) !important;
+      margin: 4px auto 30px !important;
+      padding: 26px 30px 22px !important;
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) 178px !important;
+      grid-template-rows: auto auto auto !important;
+      gap: 18px 36px !important;
+      align-items: center !important;
+      border-radius: 22px !important;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.86) 0%, rgba(242, 248, 253, 0.74) 100%) !important;
+      border: 1px solid rgba(18, 56, 86, 0.11) !important;
+      box-shadow:
+        0 18px 42px -24px rgba(10, 32, 56, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+      -webkit-font-smoothing: antialiased;
+    }
+    #reader-modal.reader-theme-ivory .reader-frontispiece {
+      background: linear-gradient(160deg, rgba(253, 249, 240, 0.92) 0%, rgba(246, 237, 220, 0.82) 100%) !important;
+      border-color: rgba(132, 98, 52, 0.16) !important;
+    }
+    #reader-modal.reader-theme-mist .reader-frontispiece {
+      background: linear-gradient(160deg, rgba(244, 250, 253, 0.92) 0%, rgba(232, 243, 249, 0.84) 100%) !important;
+      border-color: rgba(24, 82, 108, 0.15) !important;
+    }
+    #reader-modal:is(.reader-theme-midnight, .reader-theme-night) .reader-frontispiece {
+      background: linear-gradient(160deg, rgba(20, 36, 56, 0.9) 0%, rgba(13, 25, 41, 0.94) 100%) !important;
+      border-color: rgba(146, 194, 228, 0.2) !important;
+      box-shadow: 0 22px 46px -22px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    }
+    #reader-modal .reader-frontispiece.no-edition-cover {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    /* Thanh đầu thẻ: Tên tác phẩm trái — Tác giả phải (1 đường chỉ mảnh phía dưới) */
+    #reader-modal .reader-edition-mark { display: contents !important; }
+    #reader-modal .reader-edition-credit {
+      grid-column: 1 / -1 !important;
+      grid-row: 1 !important;
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: baseline !important;
+      justify-content: space-between !important;
+      gap: 4px 16px !important;
+      padding-bottom: 12px !important;
+      margin: 0 !important;
+      border-bottom: 1px solid color-mix(in srgb, var(--ui-line, #c3d5e2) 65%, transparent) !important;
+    }
+    #reader-modal #reader-edition-title {
+      margin: 0 !important;
+      font: 700 0.72rem/1.3 var(--interface) !important;
+      letter-spacing: 0.14em !important;
+      text-transform: uppercase !important;
+      color: #165573 !important;
+    }
+    #reader-modal.reader-theme-ivory #reader-edition-title { color: #7c561e !important; }
+    #reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-edition-title { color: #8ec9e8 !important; }
+    #reader-modal #reader-edition-author {
+      margin: 0 !important;
+      font: italic 500 0.84rem/1.3 var(--serif, Georgia, serif) !important;
+      color: var(--ui-muted, #4f6880) !important;
+    }
+    #reader-modal #reader-edition-author::before { content: none !important; }
+    #reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-edition-author { color: #a7c0d6 !important; }
+
+    /* Bìa sách 3D sắc nét căn phải, cân xứng hoàn hảo với khối chữ */
+    #reader-modal #reader-edition-cover {
+      grid-column: 2 !important;
+      grid-row: 2 !important;
+      align-self: center !important;
+      justify-self: end !important;
+      width: 170px !important;
+      max-width: 100% !important;
+      height: auto !important;
+      aspect-ratio: 2 / 3 !important;
+      object-fit: cover !important;
+      object-position: center 18% !important;
+      border-radius: 3px 9px 9px 3px !important;
+      box-shadow:
+        inset 2px 0 0 rgba(255, 255, 255, 0.36),
+        inset -1px 0 0 rgba(0, 0, 0, 0.2),
+        5px 4px 0 #d9cdb9,
+        0 20px 36px -14px rgba(8, 22, 42, 0.46),
+        0 4px 10px -3px rgba(8, 22, 42, 0.22) !important;
+    }
+    #reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-edition-cover {
+      box-shadow:
+        inset 2px 0 0 rgba(255, 255, 255, 0.24),
+        5px 4px 0 #23374d,
+        0 22px 42px -12px rgba(0, 0, 0, 0.72) !important;
+    }
+
+    /* Cột chữ trái: Sắc bén, không chồng pill thô kệch */
+    #reader-modal .reader-opening-copy {
+      grid-column: 1 !important;
+      grid-row: 2 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 0 !important;
+      min-width: 0 !important;
+    }
+
+    /* Nhãn Quyển kiểu biên tập tinh tế (KHÔNG đóng khung pill xanh thô) */
+    #reader-modal #reader-part-label {
+      margin: 0 0 6px !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      font: 620 0.73rem/1.4 var(--interface) !important;
+      letter-spacing: 0.11em !important;
+      text-transform: uppercase !important;
+      color: var(--ui-muted, #4f6a82) !important;
+    }
+    #reader-modal #reader-part-label:empty { display: none !important; }
+    #reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-part-label { color: #9db8d0 !important; }
+
+    /* Chương số sắc bén bằng đường gạch vàng kim bên trái (kiểu sách xuất bản cao cấp) */
+    #reader-modal #reader-chapter-label {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      margin: 0 0 10px !important;
+      padding: 0 0 0 11px !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      border-left: 3px solid #c29645 !important;
+      font: 760 0.84rem/1.15 var(--interface) !important;
+      letter-spacing: 0.14em !important;
+      text-transform: uppercase !important;
+      color: #0e4a69 !important;
+    }
+    #reader-modal #reader-chapter-label:empty { display: none !important; }
+    #reader-modal.reader-theme-ivory #reader-chapter-label { color: #7a5219 !important; border-left-color: #b88433 !important; }
+    #reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-chapter-label { color: #e7c886 !important; border-left-color: #e7c886 !important; }
+
+    /* Tiêu đề chương: Thanh thoát, sắc nét, vừa mắt (hết thô nặng) */
+    #reader-modal #reader-main-title {
+      margin: 0 0 12px !important;
+      font: 580 clamp(1.38rem, 2.2vw, 1.92rem)/1.3 var(--display) !important;
+      letter-spacing: -0.012em !important;
+      color: #0b1f33 !important;
+      text-wrap: balance !important;
+    }
+    #reader-modal.reader-theme-ivory #reader-main-title { color: #24190e !important; }
+    #reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-main-title { color: #f6f1e7 !important; }
+
+    /* Thông số đọc: Gọn, thẳng hàng */
+    #reader-modal #reader-meta-pill {
+      margin: 0 0 12px !important;
+      font: 540 0.8rem/1.4 var(--interface) !important;
+      font-variant-numeric: tabular-nums !important;
+      letter-spacing: 0.02em !important;
+      color: var(--ui-muted, #536c82) !important;
+    }
+    #reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-meta-pill { color: #a8c1d6 !important; }
+
+    /* Hoa văn mảnh vàng kim */
+    #reader-modal .reader-frontispiece .reader-ornament {
+      color: #c29645 !important;
+      margin: 0 0 12px !important;
+      opacity: 0.9 !important;
+    }
+
+    /* Lời dẫn đầu chương: Đọc sướng mắt, thanh lịch */
+    #reader-modal #reader-author-note {
+      margin: 0 !important;
+      padding: 2px 0 2px 14px !important;
+      border-left: 2px solid rgba(194, 150, 69, 0.72) !important;
+      font: italic 400 0.95rem/1.68 var(--serif, Georgia, serif) !important;
+      color: color-mix(in srgb, var(--ui-text, #132334) 84%, transparent) !important;
+    }
+    #reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-author-note { color: #d6e3f0 !important; }
+
+    /* TRIỆT TIÊU 100% nút Bật nhạc nền xám trùng lặp */
+    #reader-modal .reader-frontispiece:has(.v9-front-actions) #chapter-soundtrack-btn {
+      display: none !important;
+    }
+
+    /* Dải nút thao tác thống nhất trải gọn ở chân thẻ */
+    #reader-modal .reader-frontispiece .v9-front-actions {
+      grid-column: 1 / -1 !important;
+      grid-row: 3 !important;
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 9px !important;
+      margin: 4px 0 0 !important;
+      padding-top: 16px !important;
+      border-top: 1px solid color-mix(in srgb, var(--ui-line, #c3d5e2) 60%, transparent) !important;
+    }
+    #reader-modal .reader-frontispiece .v9-front-actions button {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      padding: 7px 14px !important;
+      border-radius: 999px !important;
+      font: 600 0.8rem/1.2 var(--interface) !important;
+      background: rgba(255, 255, 255, 0.82) !important;
+      color: #102b42 !important;
+      border: 1px solid rgba(18, 60, 92, 0.16) !important;
+      box-shadow: 0 2px 8px -4px rgba(10, 32, 54, 0.14) !important;
+      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease !important;
+    }
+    #reader-modal .reader-frontispiece .v9-front-actions button:hover {
+      background: #ffffff !important;
+      border-color: #156280 !important;
+      transform: translateY(-1px);
+    }
+    #reader-modal:is(.reader-theme-midnight, .reader-theme-night) .reader-frontispiece .v9-front-actions button {
+      background: rgba(24, 46, 70, 0.82) !important;
+      color: #edf4fb !important;
+      border-color: rgba(146, 194, 228, 0.28) !important;
+    }
+
+    @media (max-width: 720px) {
+      #reader-modal .reader-frontispiece {
+        grid-template-columns: minmax(0, 1fr) 96px !important;
+        gap: 14px 16px !important;
+        padding: 18px 18px 16px !important;
+        border-radius: 18px !important;
+      }
+      #reader-modal #reader-edition-cover {
+        width: 92px !important;
+        align-self: start !important;
+      }
+      #reader-modal #reader-main-title {
+        font-size: clamp(1.2rem, 5vw, 1.56rem) !important;
+      }
+    }
+  </style>
 </head>
 <body data-scene="aurora-dream" data-hero-tone="night">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-definitions" aria-hidden="true">
@@ -1149,33 +1495,32 @@
     </div>
   </div>
   <script defer src="data/verified-worlds.js?v=20261221.1"></script>
-  <script defer src="source/assets.js?v=20261222.1"></script>
+  <script defer src="source/assets.js?v=20261222.3"></script>
   <script defer src="data/catalog.js?v=20261221.1"></script>
   <script defer src="data/scenes.js?v=20261221.1"></script>
   <script defer src="data/evolution-photos.js?v=20261221.1"></script>
   <script defer src="data/chromatic-worlds.js?v=20261221.1"></script>
   <script defer src="data/worlds.js?v=20261221.1"></script>
-  <script defer src="source/navigation.js?v=20261222.1"></script>
-  <script defer src="source/studio.js?v=20261222.1"></script>
-  <script defer src="source/local-studio.js?v=20261222.1"></script>
-  <script defer src="source/media-library.js?v=20261222.1"></script>
-  <script defer src="source/editorial.js?v=20261222.1"></script>
-  <script defer src="source/reading.js?v=20261222.1"></script>
-  <script defer src="source/environment.js?v=20261222.1"></script>
-  <script defer src="source/world.js?v=20261222.1"></script>
-  <script defer src="source/soundscape.js?v=20261222.1"></script>
-  <script defer src="source/controls.js?v=20261222.1"></script>
-  <script defer src="source/live-icons.js?v=20261222.1"></script>
-  <script defer src="source/core.js?v=20261222.1"></script>
-  <script defer src="source/studio-os.js?v=20261222.1"></script>
-  <script defer src="source/txk-v3-enhancements.js?v=20261222.1"></script>
-  <script defer src="source/txk-v6-suite.js?v=20261222.1"></script>
-  <script defer src="source/txk-v7-suite.js?v=20261222.1"></script>
-<script defer src="source/txk-v9-knowledge.js?v=20261222.1"></script>
-<script defer src="source/txk-v9-ai-connection.js?v=20261222.1"></script>
-<script defer src="source/txk-v9-ai-universe.js?v=20261222.1"></script>
-<script defer src="source/txk-v9-constellation.js?v=20261222.1"></script>
-<script defer src="source/txk-v9-surfaces.js?v=20261222.1"></script>
+  <script defer src="source/navigation.js?v=20261222.3"></script>
+  <script defer src="source/studio.js?v=20261222.3"></script>
+  <script defer src="source/local-studio.js?v=20261222.3"></script>
+  <script defer src="source/media-library.js?v=20261222.3"></script>
+  <script defer src="source/editorial.js?v=20261222.3"></script>
+  <script defer src="source/reading.js?v=20261222.3"></script>
+  <script defer src="source/environment.js?v=20261222.3"></script>
+  <script defer src="source/world.js?v=20261222.3"></script>
+  <script defer src="source/soundscape.js?v=20261222.3"></script>
+  <script defer src="source/controls.js?v=20261222.3"></script>
+  <script defer src="source/live-icons.js?v=20261222.3"></script>
+  <script defer src="source/core.js?v=20261222.3"></script>
+  <script defer src="source/studio-os.js?v=20261222.3"></script>
+  <script defer src="source/txk-v3-enhancements.js?v=20261222.3"></script>
+  <script defer src="source/txk-v6-suite.js?v=20261222.3"></script>
+  <script defer src="source/txk-v7-suite.js?v=20261222.3"></script>
+<script defer src="source/txk-v9-knowledge.js?v=20261222.3"></script>
+<script defer src="source/txk-v9-ai-connection.js?v=20261222.3"></script>
+<script defer src="source/txk-v9-ai-universe.js?v=20261222.3"></script>
+<script defer src="source/txk-v9-constellation.js?v=20261222.3"></script>
+<script defer src="source/txk-v9-surfaces.js?v=20261222.3"></script>
 </body>
 </html>
-
