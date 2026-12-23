@@ -119,8 +119,6 @@ function initLandingNavigation() {
             const surface = amount >= .43 ? 'paper' : 'scene';
             if (element.dataset.surface !== surface) element.dataset.surface = surface;
         }
-        const scrolled = scrollY > 24;
-        if (header.dataset.scrolled !== String(scrolled)) header.dataset.scrolled = String(scrolled);
         progress.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
         const timelineEl = byId('updates-timeline');
         if (timelineEl) {
@@ -167,9 +165,117 @@ function initLandingNavigation() {
 }
 
 function initOpticalMaterials() {
+    const surfaces = [...document.querySelectorAll('[data-optic="dock"], [data-optic="clear"], [data-optic="lens"], [data-optic="reader"]')];
+    const ns = 'http://www.w3.org/2000/svg';
     const abort = new AbortController();
-    const {signal} = abort;
-    let pointFrame, lastPoint, illuminated;
+    const { signal } = abort;
+    const sheet = document.createElementNS(ns, 'svg');
+    sheet.setAttribute('class', 'icon-definitions');
+    sheet.setAttribute('aria-hidden', 'true');
+    const defs = document.createElementNS(ns, 'defs');
+    sheet.append(defs);
+    const enableMaps = finePointer.matches && CSS.supports('backdrop-filter', 'url(#glass-test)') && (navigator.deviceMemory ?? 4) >= 4;
+    if (enableMaps) document.body.append(sheet);
+    const maps = new Map();
+    const queue = new Set();
+    let resizeFrame, pointFrame, lastPoint, illuminated;
+
+    function createMap(element) {
+        const w = element.offsetWidth, h = element.offsetHeight;
+        if (w < 5 || h < 5) return;
+        const radius = parseFloat(getComputedStyle(element).borderTopLeftRadius) || 15;
+        const variant = element.dataset.optic || 'dock';
+        const isActive = variant === 'lens';
+        const factor = Math.min(1, 380 / Math.max(w, h));
+        const width = Math.max(3, Math.round(w * factor)), height = Math.max(3, Math.round(h * factor));
+        const key = [width, height, w, h, Math.round(radius * 2) / 2, variant].join(':');
+        const previous = maps.get(element);
+        if (previous?.key === key) return;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (!context) return;
+        const data = context.createImageData(width, height);
+        const centerX = (width - 1) / 2, centerY = (height - 1) / 2;
+        const r = Math.min(centerX, centerY, radius * factor);
+        const bevel = Math.min((isActive ? 9 : 12) * factor, Math.min(centerX, centerY) * .66);
+        for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+                const dx = x - centerX, dy = y - centerY;
+                const qx = Math.abs(dx) - (centerX - r), qy = Math.abs(dy) - (centerY - r);
+                const u = Math.max(qx, 0), v = Math.max(qy, 0), normal = Math.hypot(u, v);
+                const t = (r - normal - Math.min(Math.max(qx, qy), 0)) / bevel;
+                // The curved edge's incidence is refracted from air into glass. The flat core is neutral.
+                let power = 0;
+                if (t > 0 && t < 1) {
+                    const incidence = Math.acos(Math.sqrt(t * (2 - t)));
+                    const transmission = Math.asin(Math.sin(incidence) / 1.48);
+                    power = Math.tan(incidence - transmission) * 106 * Math.min(1, t * 5);
+                }
+                const nx = Math.sign(dx) * (normal ? u / normal : Number(qx > qy));
+                const ny = Math.sign(dy) * (normal ? v / normal : Number(qy >= qx));
+                const i = (y * width + x) * 4;
+                data.data[i] = 128 - nx * power;
+                data.data[i + 1] = 128 - ny * power;
+                data.data[i + 2] = 128;
+                data.data[i + 3] = 255;
+            }
+        }
+        context.putImageData(data, 0, 0);
+        const id = previous?.node.id || 'optic-bevel-' + maps.size;
+        const filter = document.createElementNS(ns, 'filter');
+        filter.id = id;
+        for (const [name, value] of Object.entries({ x: '0%', y: '0%', width: '100%', height: '100%', 'color-interpolation-filters': 'sRGB' })) filter.setAttribute(name, value);
+        const texture = document.createElementNS(ns, 'feImage');
+        texture.setAttribute('href', canvas.toDataURL('image/png'));
+        texture.setAttribute('preserveAspectRatio', 'none');
+        texture.setAttribute('width', String(w));
+        texture.setAttribute('height', String(h));
+        texture.setAttribute('result', 'bevel');
+        filter.append(texture);
+        const baseScale = isActive ? 24 : variant === 'reader' ? 11 : 18;
+        const disperse = variant !== 'reader';
+        const svgEl = (tag, attrs) => {
+            const node = document.createElementNS(ns, tag);
+            for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+            return node;
+        };
+        if (disperse) {
+            // Subtle edge-only chromatic dispersion (neutral 128 interior remains razor sharp).
+            const spread = isActive ? 2 : 1.25;
+            filter.append(
+                svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'bevel', scale: (baseScale + spread).toFixed(1), xChannelSelector: 'R', yChannelSelector: 'G', result: 'dispR' }),
+                svgEl('feColorMatrix', { in: 'dispR', type: 'matrix', values: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', result: 'chR' }),
+                svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'bevel', scale: baseScale.toFixed(1), xChannelSelector: 'R', yChannelSelector: 'G', result: 'dispG' }),
+                svgEl('feColorMatrix', { in: 'dispG', type: 'matrix', values: '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', result: 'chG' }),
+                svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'bevel', scale: Math.max(0, baseScale - spread).toFixed(1), xChannelSelector: 'R', yChannelSelector: 'G', result: 'dispB' }),
+                svgEl('feColorMatrix', { in: 'dispB', type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0', result: 'chB' }),
+                svgEl('feBlend', { in: 'chR', in2: 'chG', mode: 'screen', result: 'chRG' }),
+                svgEl('feBlend', { in: 'chRG', in2: 'chB', mode: 'screen' })
+            );
+        } else {
+            filter.append(svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'bevel', scale: baseScale, xChannelSelector: 'R', yChannelSelector: 'G' }));
+        }
+        if (previous) previous.node.replaceWith(filter);
+        else defs.append(filter);
+        maps.set(element, { key, node: filter });
+        element.style.setProperty('--refraction-map', `url(#${id})`);
+        element.dataset.opticalMap = id;
+    }
+    function resize(entries) {
+        for (const entry of entries) queue.add(entry.target);
+        if (resizeFrame) return;
+        resizeFrame = requestAnimationFrame(() => {
+            resizeFrame = 0;
+            for (const el of queue) createMap(el);
+            queue.clear();
+        });
+    }
+    const sizes = new ResizeObserver(resize);
+    if (enableMaps) surfaces.forEach(s => sizes.observe(s));
+
     function clearLight() {
         illuminated?.style.removeProperty('--optic-x');
         illuminated?.style.removeProperty('--optic-y');
@@ -197,14 +303,17 @@ function initOpticalMaterials() {
             target.setAttribute('data-lit', '');
         });
     }
-    /* V10.1 zero-lag: disabled global pointermove specular loop */
+    document.addEventListener('pointermove', point, { passive: true, signal });
     document.addEventListener('pointerout', e => { if (!e.relatedTarget) clearLight(); }, { signal });
     motionPreference.addEventListener('change', clearLight, { signal });
     document.addEventListener('visibilitychange', clearLight, { signal });
     addEventListener('pagehide', event => {
         if (event.persisted) return;
         abort.abort();
+        sizes.disconnect();
+        cancelAnimationFrame(resizeFrame);
         cancelAnimationFrame(pointFrame);
+        sheet.remove();
         clearLight();
     }, { signal });
 }

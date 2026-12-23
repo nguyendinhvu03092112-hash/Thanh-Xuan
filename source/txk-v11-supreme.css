@@ -1,0 +1,437 @@
+/* ============================================================================
+   THANH XUÂN KÝ V11 SUPREME — ANTIGRAVITY CARBON LIQUID GLASS + 60FPS ENGINE
+   ============================================================================ */
+
+/* 1. ZERO-LAG 60FPS GPU BUDGET (Never kills floating Liquid Glass!) */
+#studio-modal, #studio-modal *,
+#local-studio-modal, #local-studio-modal *,
+.story-card, .work-card,
+.toc-drawer, .reader-settings-panel,
+#txk-companion-drawer, #txk-streak-card, #txk-afterglow-card,
+.reader-frontispiece {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#library, #timeline, #colophon {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+.chapter-body {
+  contain: layout style;
+}
+.live-icon, .txk-3d-icon, .story-card, .work-card {
+  will-change: auto !important;
+}
+.hero-ambient, .hero-glow, .ambient-orb, .chronicle-crest {
+  animation: none !important;
+}
+
+/* 2. STRICT ADMIN-ONLY & CONSTELLATION ELIMINATION */
+[data-admin-only="true"][hidden],
+.v9-toc-const,
+.txk-constellation-trigger,
+button[onclick*="Constellation"],
+#constellation-modal {
+  display: none !important;
+}
+
+/* 3. ANTIGRAVITY OPTICAL LIQUID GLASS (Crystal Hero + Frosted Paper + Clean Modal Layering) */
+.masthead,
+.masthead[data-scrolled="true"],
+.masthead[data-surface="scene"],
+.masthead[data-surface="paper"],
+body[data-hero-tone="day"] .masthead {
+  background: transparent !important;
+  background-image: none !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: opacity 150ms ease !important;
+}
+.masthead::before, .masthead::after { display: none !important; content: none !important; }
+body:has(#ocean-dock-panel[open]) .masthead,
+body:has(.spatial-modal.is-open) .masthead,
+body:has(#reader-modal.is-open) .masthead {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#floating-ocean-dock:has(#ocean-dock-panel[open]) { z-index: 160 !important; }
+#ocean-dock-panel[open] {
+  z-index: 165 !important;
+  background: rgba(246, 250, 255, 0.97) !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 30px 76px -20px rgba(6, 18, 36, 0.45) !important;
+}
+
+.masthead:not([data-scrolled="true"]) .mast-brand,
+.masthead[data-surface="scene"] .mast-brand,
+body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) .mast-brand {
+  color: #ffffff !important;
+  text-shadow: 0 2px 12px rgba(4, 14, 30, 0.65) !important;
+}
+.masthead:not([data-scrolled="true"]) .mast-brand .brand-mark,
+.masthead[data-surface="scene"] .mast-brand .brand-mark {
+  color: #ffffff !important;
+}
+.masthead:not([data-scrolled="true"]) :is(.mast-nav, .mast-actions)[data-optic="dock"],
+.masthead[data-surface="scene"] :is(.mast-nav, .mast-actions)[data-optic="dock"],
+body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) :is(.mast-nav, .mast-actions)[data-optic="dock"],
+.spatial-rail[data-optic="dock"]:not([data-surface="paper"]),
+#ocean-dock-trigger[data-optic="dock"] {
+  background: linear-gradient(155deg, rgba(255,255,255,0.20) 0%, rgba(185,224,255,0.08) 50%, rgba(255,255,255,0.15) 100%) !important;
+  backdrop-filter: blur(16px) saturate(1.85) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.85) brightness(1.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.48) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.84),
+    inset 0 -1px 0 rgba(6, 18, 38, 0.25),
+    0 14px 32px -12px rgba(4, 14, 30, 0.48) !important;
+  color: #ffffff !important;
+  --glass-ink: #ffffff;
+  transform: translateZ(0);
+}
+.masthead:not([data-scrolled="true"]) :is(.mast-nav, .mast-actions) :is(a, button),
+.masthead[data-surface="scene"] :is(.mast-nav, .mast-actions) :is(a, button),
+body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) :is(.mast-nav, .mast-actions) :is(a, button) {
+  color: #ffffff !important;
+  text-shadow: 0 1px 4px rgba(4, 14, 30, 0.48) !important;
+}
+.masthead:not([data-scrolled="true"]) .mast-nav :is(a[aria-current="page"], a.is-active),
+.masthead[data-surface="scene"] .mast-nav :is(a[aria-current="page"], a.is-active),
+body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) .mast-nav :is(a[aria-current="page"], a.is-active) {
+  background: linear-gradient(160deg, rgba(255,255,255,0.34), rgba(255,255,255,0.14)) !important;
+  border: 1px solid rgba(255,255,255,0.58) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.9), 0 6px 16px -6px rgba(4,14,30,0.36) !important;
+  color: #ffffff !important;
+}
+.masthead[data-scrolled="true"][data-surface="paper"] .mast-brand {
+  color: #0d2438 !important;
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.78) !important;
+}
+.masthead[data-scrolled="true"][data-surface="paper"] :is(.mast-nav, .mast-actions)[data-optic="dock"],
+.spatial-rail[data-optic="dock"][data-surface="paper"] {
+  background: linear-gradient(155deg, rgba(255,255,255,0.78), rgba(236,246,255,0.64)) !important;
+  backdrop-filter: blur(16px) saturate(1.75) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.75) !important;
+  border: 1px solid rgba(255,255,255,0.92) !important;
+  box-shadow: inset 0 1.5px 0 #ffffff, 0 12px 28px -12px rgba(10,32,56,0.22), 0 0 0 1px rgba(18,56,86,0.08) !important;
+  color: #0d2438 !important;
+  --glass-ink: #0d2438;
+}
+.masthead[data-scrolled="true"][data-surface="paper"] :is(.mast-nav, .mast-actions) :is(a, button) {
+  color: #0d2438 !important;
+  text-shadow: none !important;
+}
+
+/* 4. READING SPACE ATMOSPHERE PORTAL (Replaces fake AI glass-folio.webp book) */
+.txk-atmosphere-portal {
+  position: relative;
+  border-radius: 26px;
+  padding: 28px 30px;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  background: linear-gradient(145deg, rgba(14, 34, 56, 0.76), rgba(22, 62, 92, 0.56));
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.45), 0 24px 54px -22px rgba(6, 18, 36, 0.48);
+  color: #f4f9ff;
+  overflow: hidden;
+}
+.txk-atmosphere-portal::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20% auto auto;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(164, 218, 255, 0.28), transparent 70%);
+  pointer-events: none;
+}
+.txk-portal-eyebrow {
+  font: 700 0.72rem/1.3 var(--interface, system-ui, sans-serif);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9dd4f5;
+}
+.txk-portal-quote {
+  margin: 0;
+  font: italic 500 clamp(1.18rem, 1.8vw, 1.48rem)/1.55 var(--display, "Newsreader", Georgia, serif);
+  color: #ffffff;
+  max-width: 34ch;
+}
+.txk-portal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font: 550 0.8rem/1.3 var(--interface, system-ui, sans-serif);
+  color: rgba(232, 244, 255, 0.84);
+}
+.txk-portal-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+/* 5. CHRONICLE (BIÊN NIÊN CHƯƠNG) DEPTH UPGRADE — Escapes Flat 2D */
+#timeline .timeline-list > *,
+#timeline .chronicle-entry,
+#timeline .timeline-item {
+  border-radius: 18px !important;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(244, 250, 255, 0.78)) !important;
+  border: 1px solid rgba(20, 62, 92, 0.11) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 10px 26px -16px rgba(10, 32, 56, 0.18) !important;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease !important;
+}
+#timeline .timeline-list > *:hover,
+#timeline .chronicle-entry:hover,
+#timeline .timeline-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(22, 85, 115, 0.28) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 16px 34px -16px rgba(10, 36, 62, 0.24) !important;
+}
+
+/* 6. 3D SCULPTURAL ICONS (Tactile Spring Lift, Zero Emoji) */
+.txk-3d-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: middle;
+  flex: 0 0 auto;
+  transition: transform 200ms cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+:is(button, a):hover .txk-3d-icon { transform: translateY(-1.5px) scale(1.08); }
+
+/* 7. READER TOPBAR + FINE-PRESS SERIF OPENING SPREAD + CRISP MỤC LỤC */
+#reader-modal #reader-topbar .reader-toolbar-inner[data-optic="reader"] {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.78), rgba(235, 246, 255, 0.64)) !important;
+  backdrop-filter: blur(18px) saturate(1.75) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.75) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: inset 0 1.5px 0 #ffffff, 0 14px 32px -12px rgba(10, 32, 54, 0.22) !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-topbar .reader-toolbar-inner[data-optic="reader"] {
+  background: linear-gradient(155deg, rgba(16, 36, 58, 0.84), rgba(10, 24, 42, 0.72)) !important;
+  border-color: rgba(160, 208, 242, 0.3) !important;
+}
+
+#reader-modal .reader-frontispiece {
+  width: min(100%, var(--measure, 76ch)) !important;
+  margin: 4px auto 30px !important;
+  padding: 28px 32px 24px !important;
+  border-radius: 22px !important;
+  border: 1px solid rgba(20, 62, 92, 0.12) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 250, 255, 0.84) 100%) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 18px 42px -26px rgba(10, 34, 58, 0.22) !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 170px !important;
+  column-gap: 32px !important;
+  align-items: center !important;
+  overflow: visible !important;
+  -webkit-font-smoothing: antialiased;
+}
+#reader-modal.reader-theme-ivory .reader-frontispiece {
+  background: linear-gradient(160deg, rgba(255, 252, 244, 0.96), rgba(248, 240, 224, 0.88)) !important;
+  border-color: rgba(120, 88, 42, 0.16) !important;
+}
+#reader-modal.reader-theme-mist .reader-frontispiece {
+  background: linear-gradient(160deg, rgba(242, 249, 255, 0.94), rgba(228, 240, 250, 0.84)) !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) .reader-frontispiece {
+  background: linear-gradient(160deg, rgba(20, 42, 66, 0.92), rgba(12, 28, 46, 0.84)) !important;
+  border-color: rgba(164, 208, 240, 0.18) !important;
+}
+#reader-modal .reader-frontispiece.no-edition-cover { grid-template-columns: minmax(0, 1fr) !important; }
+#reader-modal .reader-edition-mark { display: contents !important; border: 0 !important; background: none !important; padding: 0 !important; }
+#reader-modal .reader-edition-credit {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  max-width: none !important;
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 6px 16px !important;
+  padding-bottom: 14px !important;
+  margin-bottom: 18px !important;
+  border-bottom: 1px solid rgba(20, 62, 92, 0.12) !important;
+}
+#reader-modal #reader-edition-title {
+  margin: 0 !important;
+  font: 700 0.76rem/1.35 var(--display, "Newsreader", Georgia, serif) !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: #165573 !important;
+}
+#reader-modal.reader-theme-ivory #reader-edition-title { color: #7c561e !important; }
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-edition-title { color: #8ec9e8 !important; }
+#reader-modal #reader-edition-author {
+  margin: 0 !important;
+  font: italic 500 0.88rem/1.3 var(--display, Georgia, serif) !important;
+  color: #546a7d !important;
+}
+#reader-modal #reader-edition-cover {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  justify-self: end !important;
+  align-self: center !important;
+  width: 170px !important;
+  aspect-ratio: 2 / 3 !important;
+  object-fit: cover !important;
+  border-radius: 5px 11px 11px 5px !important;
+  filter: none !important;
+  box-shadow: inset 1.5px 0 0 rgba(255,255,255,0.34), 5px 4px 0 #d9cdb9, 14px 18px 34px -14px rgba(8,24,44,0.44) !important;
+}
+#reader-modal .reader-opening-copy {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  padding: 0 !important;
+}
+#reader-modal #reader-part-label {
+  margin: 0 0 8px !important;
+  font: 650 0.76rem/1.45 var(--interface, system-ui, sans-serif) !important;
+  letter-spacing: 0.11em !important;
+  text-transform: uppercase !important;
+  color: #50697d !important;
+}
+#reader-modal #reader-chapter-label {
+  display: inline-flex !important;
+  margin: 0 0 12px !important;
+  padding: 2px 0 2px 11px !important;
+  border-left: 3px solid #c29645 !important;
+  font: 760 0.86rem/1.2 var(--display, Georgia, serif) !important;
+  letter-spacing: 0.13em !important;
+  text-transform: uppercase !important;
+  color: #0e4a69 !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-chapter-label { color: #e7c886 !important; border-left-color: #e7c886 !important; }
+#reader-modal #reader-main-title {
+  margin: 0 0 14px !important;
+  font: 600 clamp(1.48rem, 2.35vw, 2.08rem)/1.28 var(--display, "Newsreader", "Source Serif 4", Georgia, serif) !important;
+  letter-spacing: -0.014em !important;
+  text-wrap: balance !important;
+  max-width: 24ch !important;
+}
+#reader-modal #reader-meta-pill {
+  margin: 0 0 16px !important;
+  font: 540 0.84rem/1.4 var(--interface, system-ui, sans-serif) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#reader-modal #reader-author-note {
+  margin: 0 !important;
+  padding: 2px 0 2px 14px !important;
+  border-left: 2px solid rgba(194, 150, 69, 0.58) !important;
+  font: italic 400 0.98rem/1.68 var(--display, Georgia, serif) !important;
+  max-width: 50ch !important;
+}
+#reader-modal .reader-frontispiece:has(.v9-front-actions) #chapter-soundtrack-btn { display: none !important; }
+#reader-modal .reader-frontispiece .v9-front-actions {
+  grid-column: 1 / -1 !important;
+  grid-row: 3 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  margin-top: 20px !important;
+  padding-top: 16px !important;
+  border-top: 1px solid rgba(20, 62, 92, 0.1) !important;
+}
+
+/* Crisp Mục lục & Tùy chọn đọc Drawers (Zero lag, Zero double borders) */
+#reader-modal :is(.toc-drawer, .reader-settings-panel) {
+  background: color-mix(in srgb, var(--reader-paper-sheet) 98%, white) !important;
+  border: 1px solid color-mix(in oklab, var(--ui-line) 70%, transparent) !important;
+  box-shadow: 0 24px 60px -18px rgba(6, 18, 36, 0.34) !important;
+  padding: 20px 22px !important;
+}
+#reader-modal :is(.toc-header h2, .settings-heading h2) {
+  font: 600 1.44rem/1.2 var(--display, Georgia, serif) !important;
+}
+#reader-modal .toc-position progress {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  height: 4px !important;
+  border-radius: 99px !important;
+  background: color-mix(in srgb, var(--ui-line) 65%, transparent) !important;
+  overflow: hidden !important;
+}
+#reader-modal .reader-toc-list {
+  border-left: 0 !important;
+  padding: 6px 4px 14px 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+#reader-modal .reader-toc-list :is(li, button, a, .toc-item) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* 8. STUDIO OS: MODERN LIGHT EDITORIAL WORKSPACE (Escapes dark/flat 2D form feel) */
+#studio-modal, #local-studio-modal {
+  background: rgba(10, 22, 38, 0.42) !important;
+}
+#local-studio-modal .atelier,
+#studio-modal .studio-shell {
+  width: min(1580px, calc(100vw - 24px)) !important;
+  max-width: 100% !important;
+  min-height: min(92vh, 940px) !important;
+  background: #f6f9fc !important;
+  border-radius: 24px !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 32px 84px -22px rgba(6, 18, 36, 0.48) !important;
+}
+.txk-smart-import-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f0f7fc, #ffffff);
+  border: 1px solid rgba(22, 85, 115, 0.18);
+  box-shadow: 0 4px 14px -8px rgba(10, 34, 58, 0.16);
+}
+.txk-smart-import-stats { display: flex; align-items: center; gap: 6px; font-size: 0.88rem; color: #0e3a54; }
+.txk-smart-import-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.txk-vol-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  margin: 10px 0 6px;
+  border-radius: 12px;
+  background: rgba(22, 85, 115, 0.08);
+  border-left: 3px solid #165573;
+  font-weight: 700;
+  color: #0d2c42;
+}
+
+/* 9. REDESIGNED QUOTE CARD MODAL (Fine-Press Editorial Look) */
+#quote-card-modal .spatial-window {
+  background: linear-gradient(160deg, #ffffff, #f2f7fc) !important;
+  border: 1px solid rgba(20, 62, 92, 0.14) !important;
+  box-shadow: 0 32px 84px -22px rgba(6, 18, 36, 0.48) !important;
+}
+#quote-card-modal canvas, #quote-card-modal #quote-card-preview {
+  border-radius: 18px !important;
+  box-shadow: 0 20px 44px -18px rgba(8, 26, 46, 0.36) !important;
+}
+
+@media (max-width: 720px) {
+  #reader-modal .reader-frontispiece {
+    padding: 18px 18px 16px !important;
+    grid-template-columns: minmax(0, 1fr) 92px !important;
+    column-gap: 16px !important;
+  }
+  #reader-modal #reader-edition-cover { width: 92px !important; align-self: start !important; }
+}

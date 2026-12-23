@@ -118,6 +118,7 @@
         function isAdminUser() {
             return Boolean(SITE_LIBRARY_API && !privateLibrary && studioSession?.expires > Date.now());
         }
+        globalThis.isAdminUser = isAdminUser;
 
         function loadReaderProfile() {
             const profile = readLocal(READER_PROFILE_KEY, null);

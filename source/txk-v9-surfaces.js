@@ -67,7 +67,7 @@ function setup() {
   if (front && !front.querySelector('.v9-front-actions')) {
     const actions = document.createElement('div');
     actions.className = 'v9-front-actions';
-    actions.innerHTML = '<button type="button" id="v9-front-music"><img class="txk-3d-icon" src="assets/art/v10-music-note.webp" alt="" width="20" height="20" aria-hidden="true"><span>Nhạc nền</span></button><button type="button" id="v9-front-mood"><img class="txk-3d-icon" src="assets/art/v10-afterglow-quill.webp" alt="" width="20" height="20" aria-hidden="true"><span>Dư âm chương</span></button><button type="button" id="v9-front-stars"><img class="txk-3d-icon" src="assets/art/v10-constellation.webp" alt="" width="20" height="20" aria-hidden="true"><span>Chòm sao ký ức</span></button>';
+    actions.innerHTML = '<button type="button" id="v9-front-music"><img class="txk-3d-icon" src="assets/art/v10-music-note.webp" alt="" width="20" height="20" aria-hidden="true"><span>Nhạc nền</span></button><button type="button" id="v9-front-mood"><img class="txk-3d-icon" src="assets/art/v10-afterglow-quill.webp" alt="" width="20" height="20" aria-hidden="true"><span>Dư âm chương</span></button><button type="button" id="v9-front-stars"><img class="txk-3d-icon" src="assets/art/v10-constellation.webp" alt="" width="20" height="20" aria-hidden="true"><span></span></button>';
     front.append(actions);
     $('v9-front-music').onclick = () => {
       const hasAudio = typeof currentMiniPlayerAudio === 'function' && currentMiniPlayerAudio();

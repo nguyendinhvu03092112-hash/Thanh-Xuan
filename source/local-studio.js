@@ -280,6 +280,11 @@ function atelierChapters() {
 }
 
 async function openLocalStudio(storyId) {
+    /* TXK_ADMIN_GUARD: Strict Admin-Only Studio Lock */
+    if (typeof globalThis.isAdminUser === "function" && !globalThis.isAdminUser()) {
+      if (typeof globalThis.showToast === "function") globalThis.showToast("Studio chỉ dành cho Quản trị viên đã đăng nhập.", "warning");
+      return;
+    }
     const opening = topModalId() !== 'local-studio-modal';
     if (opening) openModal('local-studio-modal');
     byId('atelier-connected').hidden = !SITE_LIBRARY_API || Boolean(privateLibrary) || !navigator.onLine;
