@@ -474,28 +474,13 @@
   // 5. ENTRY TRIGGERS & BOOTSTRAP
   // ==========================================================================
   function injectEntryButtons() {
-    // A. Prominent Constellation card docked right under Reader TOC header
-    const tocHeader = document.querySelector('#reader-toc-drawer .toc-header');
-    if (tocHeader && !document.getElementById('txk-toc-constellation-btn')) {
-      const btn = document.createElement('button');
-      btn.id = 'txk-toc-constellation-btn';
-      btn.type = 'button';
-      btn.className = 'txk-constellation-trigger txk-toc-constellation-card';
-      btn.innerHTML = '<span><strong>✦ Chòm sao ký ức</strong><small>Mở bản đồ liên kết chương</small></span><span aria-hidden="true">↗</span>';
-      btn.addEventListener('click', () => {
-        const st = globalThis.txkGetReaderState?.();
-        openMemoryConstellation(st?.story, st?.index ?? -1);
-      });
-      tocHeader.insertAdjacentElement('afterend', btn);
-    }
-
-    // B. Letters Across Time quick button inside Streak Card (survives innerHTML re-renders)
+    // Letters Across Time quick button inside Streak Card (Constellation triggers removed for V11)
     const ensureStreakLetterBtn = card => {
       if (!card || card.querySelector('#txk-streak-letter-btn')) return;
       const btn = document.createElement('button');
       btn.id = 'txk-streak-letter-btn';
       btn.type = 'button';
-      btn.className = 'txk-constellation-trigger';
+      btn.className = 'txk-letter-trigger';
       btn.textContent = '✉ Thư thời gian';
       btn.addEventListener('click', () => openTimeLetterModal({ tab: 'vault' }));
       card.appendChild(btn);
@@ -508,27 +493,6 @@
         new MutationObserver(() => ensureStreakLetterBtn(streakCard))
           .observe(streakCard, { childList: true });
       }
-    }
-
-    // C. Story Detail Constellation trigger via MutationObserver
-    const detailContent = document.getElementById('story-detail-content');
-    if (detailContent && !detailContent.dataset.txkV7Observed) {
-      detailContent.dataset.txkV7Observed = '1';
-      new MutationObserver(() => {
-        const actions = detailContent.querySelector('.book-actions');
-        if (!actions || actions.querySelector('#txk-detail-constellation-btn')) return;
-        const btn = document.createElement('button');
-        btn.id = 'txk-detail-constellation-btn';
-        btn.type = 'button';
-        btn.className = 'txk-constellation-trigger';
-        btn.textContent = '✦ Chòm sao ký ức';
-        btn.addEventListener('click', () => {
-          const stId = detailContent.dataset.storyId;
-          const st = stId ? globalThis.txkGetStoryById?.(stId) : null;
-          openMemoryConstellation(st, -1);
-        });
-        actions.appendChild(btn);
-      }).observe(detailContent, { childList: true });
     }
   }
 

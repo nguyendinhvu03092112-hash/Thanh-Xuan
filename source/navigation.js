@@ -174,7 +174,7 @@ function initOpticalMaterials() {
     sheet.setAttribute('aria-hidden', 'true');
     const defs = document.createElementNS(ns, 'defs');
     sheet.append(defs);
-    const enableMaps = finePointer.matches && CSS.supports('backdrop-filter', 'url(#glass-test)') && (navigator.deviceMemory ?? 4) >= 4;
+    const enableMaps = false;
     if (enableMaps) document.body.append(sheet);
     const maps = new Map();
     const queue = new Set();

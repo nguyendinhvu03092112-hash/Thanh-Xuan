@@ -1148,7 +1148,7 @@ function txkMiniPlayerMute() {
 function txkMiniPlayerRepeat() {
     txkMiniRepeat = !txkMiniRepeat;
     const audioEl = currentMiniPlayerAudio();
-    if (audioEl) audioEl.loop = txkMiniRepeat;
+    if (audioEl && audioEl !== globalThis.txCueAudio) audioEl.loop = txkMiniRepeat;
     syncMiniPlayerUI();
 }
 

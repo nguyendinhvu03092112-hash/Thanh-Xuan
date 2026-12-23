@@ -97,7 +97,7 @@ globalThis.txkToggleCompanion = () => {
 let iconSerial = 0;
 function sculptIcon(kind = 'star') {
   const map = {
-    star: 'assets/art/v10-constellation.webp',
+    star: 'assets/art/v10-ai-spark.webp',
     letter: 'assets/art/v10-letter.webp',
     quote: 'assets/art/v10-afterglow-quill.webp',
     ai: 'assets/art/v10-ai-spark.webp',
@@ -109,7 +109,7 @@ function sculptIcon(kind = 'star') {
 }
 function enhanceSymbols(root) {
   if (!root?.querySelectorAll) return;
-  const sel = '[data-ag],.txk-afterglow-eyebrow,.txk-constellation-trigger,.txk-v7-head h3,#txk-streak-letter-btn';
+  const sel = '[data-ag],.txk-afterglow-eyebrow,.txk-letter-trigger,.txk-v7-head h3,#txk-streak-letter-btn';
   const items = root.matches?.(sel) ? [root, ...root.querySelectorAll(sel)] : [...root.querySelectorAll(sel)];
   for (const el of items) {
     if (el.querySelector('.v9-sculpture')) continue;
@@ -128,13 +128,23 @@ function enhanceSymbols(root) {
 }
 function boot() {
   enhanceSymbols(document);
+  let pendingNodes = new Set();
+  let enhanceRaf = 0;
   const observer = new MutationObserver(records => {
     for (const record of records) {
       for (const node of record.addedNodes) {
         if (node.nodeType === 1 && !node.closest?.('svg') && !node.classList?.contains('v9-sculpture')) {
-          enhanceSymbols(node);
+          pendingNodes.add(node);
         }
       }
+    }
+    if (pendingNodes.size && !enhanceRaf) {
+      enhanceRaf = requestAnimationFrame(() => {
+        enhanceRaf = 0;
+        const batch = Array.from(pendingNodes);
+        pendingNodes.clear();
+        for (const n of batch) enhanceSymbols(n);
+      });
     }
   });
   observer.observe(document.body, { childList: true, subtree: true });

@@ -12,16 +12,16 @@
   <link rel="icon" type="image/webp" href="assets/art/pearl.webp">
 
   <link rel="stylesheet" href="assets/vendor/layout.css">
-  <link rel="stylesheet" href="source/literary.css?v=20261223.1">
-  <link rel="stylesheet" href="source/foundation.css?v=20261223.1">
-  <link rel="stylesheet" href="source/shell.css?v=20261223.1">
-  <link rel="stylesheet" href="source/workspace.css?v=20261223.1">
+  <link rel="stylesheet" href="source/literary.css?v=20261223.5">
+  <link rel="stylesheet" href="source/foundation.css?v=20261223.5">
+  <link rel="stylesheet" href="source/shell.css?v=20261223.5">
+  <link rel="stylesheet" href="source/workspace.css?v=20261223.5">
   <style>:root{--world-pearl:#EBF3FB;--world-light:#C76DC0;--world-sky:#A8ADE1;--world-water:#68586F;--world-deep:#5F4F86}</style>
-  <link rel="stylesheet" href="source/txk-v3.css?v=20261223.1">
-  <link rel="stylesheet" href="source/txk-v6.css?v=20261223.1">
-  <link rel="stylesheet" href="source/txk-v7.css?v=20261223.1">
-  <link rel="stylesheet" href="source/txk-v9-supreme.css?v=20261223.1">
-  <link rel="stylesheet" href="source/txk-v11-supreme.css?v=20261223.1">
+  <link rel="stylesheet" href="source/txk-v3.css?v=20261223.5">
+  <link rel="stylesheet" href="source/txk-v6.css?v=20261223.5">
+  <link rel="stylesheet" href="source/txk-v7.css?v=20261223.5">
+  <link rel="stylesheet" href="source/txk-v9-supreme.css?v=20261223.5">
+  <link rel="stylesheet" href="source/txk-v11-supreme.css?v=20261223.5">
 </head>
 <body data-scene="aurora-dream" data-hero-tone="night">
   <svg xmlns="http://www.w3.org/2000/svg" class="icon-definitions" aria-hidden="true">
@@ -52,7 +52,7 @@
 
   <div id="ocean-stage" aria-hidden="true">
     <canvas id="ocean-webgl-canvas"></canvas>
-    <div id="ocean-photo-layer" class="photo-visible"><img id="ocean-photo-img" src="assets/worlds/aurora-dream.webp?v=20261223.1" alt="" decoding="async" fetchpriority="high"></div>
+    <div id="ocean-photo-layer" class="photo-visible"><img id="ocean-photo-img" src="assets/worlds/aurora-dream.webp?v=20261223.5" alt="" decoding="async" fetchpriority="high"></div>
     
   </div>
 
@@ -420,7 +420,10 @@
                         <button id="qc-ratio-story" onclick="setQuoteCardRatio('story')" class="px-3.5 py-1.5 rounded-full text-sm font-bold bg-[#162c3d] text-white">9:16 Story</button>
                         <button id="qc-ratio-post" onclick="setQuoteCardRatio('post')" class="px-3.5 py-1.5 rounded-full text-sm font-semibold text-slate-700">4:5 Bài đăng</button>
                     </div>
-                    <button id="quote-card-download" onclick="downloadQuoteCardPNG()" disabled class="ocean-btn">Tải Ảnh PNG ↓</button>
+                    <div class="flex items-center gap-2">
+                        <button id="quote-card-share" onclick="shareQuoteCardPNG()" disabled class="ghost-btn px-3.5 py-2 rounded-full text-sm font-semibold">Chia sẻ</button>
+                        <button id="quote-card-download" onclick="downloadQuoteCardPNG()" disabled class="ocean-btn">Tải Ảnh PNG ↓</button>
+                    </div>
                 </div>
                 <p id="quote-card-status" class="text-sm font-ui text-slate-700" role="status"></p>
                 <div class="flex justify-center rounded-2xl p-4" style="background:rgba(241,245,249,.75);border:1px solid rgba(20,52,78,.14)">
@@ -1141,34 +1144,34 @@
       <div id="command-list" class="command-list"></div>
     </div>
   </div>
-  <script defer src="data/verified-worlds.js?v=20261223.1"></script>
-  <script defer src="source/assets.js?v=20261223.1"></script>
+  <script defer src="data/verified-worlds.js?v=20261223.5"></script>
+  <script defer src="source/assets.js?v=20261223.5"></script>
   <script defer src="data/catalog.js"></script>
   <script defer src="data/scenes.js"></script>
   <script defer src="data/evolution-photos.js"></script>
   <script defer src="data/chromatic-worlds.js"></script>
   <script defer src="data/worlds.js"></script>
-  <script defer src="source/navigation.js?v=20261223.1"></script>
-  <script defer src="source/studio.js?v=20261223.1"></script>
-  <script defer src="source/local-studio.js?v=20261223.1"></script>
-  <script defer src="source/media-library.js?v=20261223.1"></script>
-  <script defer src="source/editorial.js?v=20261223.1"></script>
-  <script defer src="source/reading.js?v=20261223.1"></script>
-  <script defer src="source/environment.js?v=20261223.1"></script>
-  <script defer src="source/world.js?v=20261223.1"></script>
-  <script defer src="source/soundscape.js?v=20261223.1"></script>
-  <script defer src="source/controls.js?v=20261223.1"></script>
-  <script defer src="source/live-icons.js?v=20261223.1"></script>
-  <script defer src="source/core.js?v=20261223.1"></script>
-  <script defer src="source/studio-os.js?v=20261223.1"></script>
+  <script defer src="source/navigation.js?v=20261223.5"></script>
+  <script defer src="source/studio.js?v=20261223.5"></script>
+  <script defer src="source/local-studio.js?v=20261223.5"></script>
+  <script defer src="source/media-library.js?v=20261223.5"></script>
+  <script defer src="source/editorial.js?v=20261223.5"></script>
+  <script defer src="source/reading.js?v=20261223.5"></script>
+  <script defer src="source/environment.js?v=20261223.5"></script>
+  <script defer src="source/world.js?v=20261223.5"></script>
+  <script defer src="source/soundscape.js?v=20261223.5"></script>
+  <script defer src="source/controls.js?v=20261223.5"></script>
+  <script defer src="source/live-icons.js?v=20261223.5"></script>
+  <script defer src="source/core.js?v=20261223.5"></script>
+  <script defer src="source/studio-os.js?v=20261223.5"></script>
 
-  <script defer src="source/txk-v3-enhancements.js?v=20261223.1"></script>
-  <script defer src="source/txk-v6-suite.js?v=20261223.1"></script>
-  <script defer src="source/txk-v7-suite.js?v=20261223.1"></script>
-  <script defer src="source/txk-v9-knowledge.js?v=20261223.1"></script>
-  <script defer src="source/txk-v9-ai-connection.js?v=20261223.1"></script>
-  <script defer src="source/txk-v9-ai-universe.js?v=20261223.1"></script>
-  <script defer src="source/txk-v9-surfaces.js?v=20261223.1"></script>
+  <script defer src="source/txk-v3-enhancements.js?v=20261223.5"></script>
+  <script defer src="source/txk-v6-suite.js?v=20261223.5"></script>
+  <script defer src="source/txk-v7-suite.js?v=20261223.5"></script>
+  <script defer src="source/txk-v9-knowledge.js?v=20261223.5"></script>
+  <script defer src="source/txk-v9-ai-connection.js?v=20261223.5"></script>
+  <script defer src="source/txk-v9-ai-universe.js?v=20261223.5"></script>
+  <script defer src="source/txk-v9-surfaces.js?v=20261223.5"></script>
 </body>
 </html>
 

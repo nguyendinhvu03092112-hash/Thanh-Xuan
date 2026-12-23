@@ -1,65 +1,5 @@
-/* V9.1 Supreme optical surfaces: Red-Team hardened contrast, Liquid Glass & mobile ergonomics. */
-:root { --glass-light: #f5f9ff; --glass-dark: #10283f; }
+/* [V11.2 De-Collided] Kept ONLY V9 add-on surfaces (Afterglow serif, Streak ribbon, Companion drawer, Front actions). Removed colliding Reader Topbar, Frontispiece, Studio dark cards & Constellation CSS. */
 
-/* 1. Reader Topbar: theme-adaptive frosted inner pill + WCAG AAA contrast across all 4 themes */
-#reader-modal #reader-topbar {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  color: var(--ui-text, #0d2438);
-}
-#reader-modal #reader-topbar .reader-toolbar-inner {
-  background: color-mix(in srgb, var(--reader-paper-sheet, #f5f9ff) 92%, transparent);
-  color: var(--ui-text, #0d2438);
-  border: 1px solid color-mix(in oklab, var(--ui-line, #b5c8d5) 70%, #ffffff);
-  box-shadow: inset 0 1px rgba(255, 255, 255, 0.72), 0 8px 28px rgba(21, 59, 99, 0.12);
-  backdrop-filter: blur(12px) saturate(1.32);
-  -webkit-backdrop-filter: blur(12px) saturate(1.32);
-}
-#reader-modal #reader-topbar .reader-toolbar-inner :is(button, a, span, strong, small) {
-  opacity: 1;
-}
-#reader-modal #reader-topbar .reader-toolbar-inner :is(button, a):not([aria-pressed="true"]):not([aria-expanded="true"]) {
-  color: var(--ui-text, #0d2438);
-}
-#reader-modal #reader-topbar .reader-toolbar-inner :is([aria-pressed="true"], [aria-expanded="true"]) {
-  color: var(--ui-active-text, #ffffff) !important;
-  background: var(--ui-active-bg, #164863) !important;
-}
-#reader-modal #reader-topbar .reader-toolbar-inner svg.icon * {
-  stroke: currentColor !important;
-}
-#reader-modal #reader-topbar button:disabled { opacity: 0.65; }
-#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-topbar .reader-toolbar-inner {
-  background: rgba(16, 40, 63, 0.94);
-  color: #f5f9ff;
-  border-color: rgba(139, 180, 207, 0.55);
-  box-shadow: inset 0 1px rgba(255, 255, 255, 0.14), 0 10px 28px rgba(4, 12, 24, 0.45);
-}
-#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-topbar .reader-toolbar-inner :is(button, a):not([aria-pressed="true"]):not([aria-expanded="true"]) {
-  color: #f5f9ff;
-}
-
-/* 2. Cinematic Reader Frontispiece & full-width action row */
-.reader-frontispiece {
-  position: relative;
-  isolation: isolate;
-  padding: 0;
-  border-radius: 28px;
-  background: radial-gradient(ellipse at 90% 10%, rgba(130, 196, 229, 0.18), transparent 65%);
-  border-block: 1px solid var(--ui-line, rgba(20, 54, 82, 0.14));
-}
-#reader-edition-cover {
-  transform: perspective(700px) rotateY(-12deg);
-  box-shadow: 5px 2px #d4cdbb, 8px 5px #687b87, 16px 24px 30px rgba(18, 52, 74, 0.16);
-}
-#reader-main-title {
-  font-size: clamp(1.8rem, 4vw, 3.6rem);
-  line-height: 1.18;
-  text-wrap: balance;
-}
 .v9-front-actions {
   grid-column: 1 / -1;
   display: flex;
@@ -106,61 +46,6 @@
   color: #e4f5ff;
 }
 
-/* 4. Studio OS Daylight Topbar, Sidebar & Gallery Dark Cards */
-#studio-modal, #local-studio-modal {
-  box-sizing: border-box;
-  height: 100dvh;
-}
-#studio-modal .studio-os-topbar,
-#local-studio-modal .studio-os-topbar {
-  background: rgba(255, 255, 255, 0.96) !important;
-  color: #0d2438;
-  --glass-ink: #0d2438;
-  border-bottom: 1px solid #b5c9d9;
-}
-.studio-os-topbar :is(.studio-os-title, .studio-os-title em, button, span) {
-  color: #0d2438 !important;
-}
-.studio-os-topbar .studio-os-mode-pill.is-connected {
-  background: #dcfce7 !important;
-  border-color: #15803d !important;
-  color: #14532d !important;
-}
-.studio-os-topbar .studio-os-mode-pill.is-local {
-  background: #fef3c7 !important;
-  border-color: #b45309 !important;
-  color: #78350f !important;
-}
-@media (max-width: 900px) {
-  #studio-modal .studio-os-topbar,
-  #local-studio-modal .studio-os-topbar,
-  #studio-modal .studio-os-topbar-left,
-  #local-studio-modal .studio-os-topbar-left,
-  #studio-modal .studio-os-topbar-right,
-  #local-studio-modal .studio-os-topbar-right {
-    flex-wrap: wrap !important;
-  }
-}
-@media (min-width: 1024px) {
-  html:not(.studio-os-collapsed) #studio-modal .tx-studio-workspace,
-  html:not(.studio-os-collapsed) #local-studio-modal .tx-studio-workspace {
-    grid-template-columns: 236px minmax(0, 1fr) !important;
-  }
-  .tx-studio-rail .studio-os-nav-btn { font-weight: 650; }
-}
-.studio-os-pub-info {
-  padding: 18px;
-  background: linear-gradient(110deg, #0b1b2bf5, #0b1b2be8);
-  border-radius: 18px;
-}
-.studio-os-pub-info :is(h3, .studio-os-eyebrow) { color: #f8fbff !important; }
-.studio-os-pub-info p { color: #e2eefa !important; }
-.studio-os-pub-actions button {
-  background: #1d3a50;
-  color: #f8fbff;
-  border: 1px solid #89aabd;
-  box-shadow: inset 0 1px rgba(205, 231, 244, 0.3);
-}
 
 /* 5. Streak Card, Constellation 3D Planets & Companion Drawer */
 #txk-streak-card {
@@ -176,40 +61,6 @@
 }
 .txk-star-label { font: 12px var(--interface); fill: #f5f9ff; pointer-events: none; }
 #txk-constellation-stage { overflow: auto; max-width: 100%; overscroll-behavior: contain; }
-#txk-constellation-stage .txk-constellation-svg { max-width: none; }
-#txk-constellation-modal button {
-  background: #21405a;
-  color: #f8fbff;
-  border: 1px solid #a9c1d5;
-  border-radius: 14px;
-  padding: 10px 16px;
-  min-height: 44px;
-  font: 600 15px var(--interface);
-}
-#v9-star-detail {
-  padding: 16px;
-  min-height: 90px;
-  border: 1px solid rgba(116, 155, 182, 0.34);
-  border-radius: 18px;
-  background: #11263c;
-  display: grid;
-  gap: 10px;
-}
-#v9-star-detail :is(p, blockquote, summary, strong) { color: #f1f6ff; line-height: 1.65; }
-.v9-orb-halo.is-current {
-  animation: v9-orb-breathe 3.2s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-@keyframes v9-orb-breathe { 50% { transform: scale(1.13); opacity: 0.34; } }
-html.txk-is-scrolling :is(.txk-star-node, .txk-afterglow-btn, .v9-orb-halo),
-html[data-txk-perf="eco"] :is(.txk-star-node, .txk-afterglow-btn, .v9-orb-halo),
-.v9-document-hidden .v9-orb-halo {
-  animation-play-state: paused !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .v9-orb-halo { animation: none !important; }
-}
 
 /* 6. Companion AI Drawer & Unified Reader Capsule */
 #txk-companion-drawer {

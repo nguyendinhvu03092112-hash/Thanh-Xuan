@@ -1236,6 +1236,12 @@ globalThis.parseStudioRoute = parseStudioRoute;
     }
 
     async function navigateStudioOS(section = 'dashboard', options = {}) {
+        if (!globalThis.isAdminUser?.()) {
+            clearStudioHash();
+            if (studioOSActive) exitStudioOS();
+            if (typeof openAccountModal === 'function') openAccountModal(true);
+            return;
+        }
         const cleanSection = LEGACY_TAB_TO_SECTION[section] || (STUDIO_OS_SECTIONS.includes(section) ? section : 'dashboard');
         if (!studioOSActive) savedPageScrollY = window.scrollY || 0;
         studioOSActive = true;
@@ -1274,6 +1280,11 @@ globalThis.parseStudioRoute = parseStudioRoute;
     }
 
     function switchStudioOSMode() {
+        if (!globalThis.isAdminUser?.()) {
+            exitStudioOS();
+            if (typeof openAccountModal === 'function') openAccountModal(true);
+            return;
+        }
         if (studioOSMode === 'connected') {
             navigateStudioOS(studioOSSection, { forceLocal: true });
             return;
@@ -1321,6 +1332,10 @@ globalThis.parseStudioRoute = parseStudioRoute;
     };
 
     globalThis.openLocalStudio = async function migratedOpenLocalStudio(storyId) {
+        if (!globalThis.isAdminUser?.()) {
+            if (typeof openAccountModal === 'function') openAccountModal(true);
+            return;
+        }
         await navigateStudioOS(studioOSActive ? studioOSSection : 'write', { forceLocal: true, storyId });
     };
 
@@ -1377,6 +1392,11 @@ globalThis.parseStudioRoute = parseStudioRoute;
         if (suppressHashSync) return;
         const route = parseStudioRoute(location.hash);
         if (route) {
+            if (!globalThis.isAdminUser?.()) {
+                clearStudioHash();
+                if (studioOSActive) exitStudioOS();
+                return;
+            }
             navigateStudioOS(route.section, { forceLocal: route.forceLocal, fromHash: true });
         } else if (studioOSActive) {
             exitStudioOS();

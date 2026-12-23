@@ -892,6 +892,7 @@
                 const el = byId(id);
                 if (el) el.classList.toggle('hidden', !admin);
             });
+            document.querySelectorAll('[data-admin-only="true"]').forEach(el => { el.hidden = !admin; });
             document.documentElement.toggleAttribute('data-txk-admin', admin);
             const label = byId('account-nav-label');
             label.textContent = admin ? 'Quản trị' : currentUser?.name?.slice(0, 13) || 'Tài khoản';
@@ -2227,27 +2228,54 @@
             const top = border + 152;
             const byline = photoTop - 32;
             for (; size >= 25; size -= 2) {
-                ctx.font = `italic ${size}px "Times New Roman", Times, serif`;
+                ctx.font = `italic ${size}px "Newsreader", "Source Serif 4", Georgia, serif`;
                 lines = canvasLines(ctx, quotation, bodyWidth);
                 if (lines.length * size * 1.23 < byline - top - 94) break;
             }
             if (size < 25) {
                 ctx.fillStyle = '#162c3d';
-                ctx.font = '38px "Times New Roman", Times, serif';
+                ctx.font = '38px "Newsreader", "Source Serif 4", Georgia, serif';
                 ctx.fillText('Hãy chọn một đoạn trích ngắn hơn.', left, top + 40);
                 status.textContent = 'Đoạn trích quá dài để dàn trang. Chọn đoạn ngắn hơn hoặc dùng khổ 9:16.';
                 return false;
             }
             ctx.fillStyle = '#162c3d';
             lines.forEach((line, index) => ctx.fillText(line, left, top + size + index * size * 1.23));
-            ctx.font = 'bold 31px "Times New Roman", Times, serif';
+            ctx.font = '600 31px "Newsreader", "Source Serif 4", Georgia, serif';
             const titleLines = canvasLines(ctx, state.title, bodyWidth).slice(0, 2);
             titleLines.forEach((line, index) => ctx.fillText(line, left, byline - 42 + 34 * (index - titleLines.length + 1)));
             ctx.font = '24px "Source Serif 4", Georgia, serif';
             ctx.fillText([state.author, state.chapter].filter(Boolean).join(' · '), left, byline, bodyWidth);
             button.disabled = false;
+            const shareBtn = byId('quote-card-share');
+            if (shareBtn) shareBtn.disabled = false;
             return true;
         }
+
+        async function shareQuoteCardPNG() {
+            const canvas = byId('quote-card-canvas');
+            if (!canvas) return;
+            try {
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                if (!blob) throw new Error('Không tạo được tệp ảnh.');
+                const file = new File([blob], 'thanh-xuan-ky-trich-dan.png', { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: quoteCardState?.title || 'Thanh Xuân Ký',
+                        text: quoteCardState?.quote || ''
+                    });
+                    return;
+                }
+                await downloadQuoteCardPNG();
+                showToast('Trình duyệt chưa hỗ trợ chia sẻ tệp trực tiếp; đã tải ảnh PNG về máy.', 'info');
+            } catch (err) {
+                if (err?.name !== 'AbortError') {
+                    await downloadQuoteCardPNG();
+                }
+            }
+        }
+        globalThis.shareQuoteCardPNG = shareQuoteCardPNG;
 
         async function downloadQuoteCardPNG() {
             if (!await quoteRender) return;
@@ -2651,12 +2679,12 @@
 
 
         function handleStudioAccess(tab = 'manage', preselectStoryId = null) {
-            if (!SITE_LIBRARY_API || privateLibrary || !navigator.onLine || (!catalogConnected && sharedSyncError)) {
-                openLocalStudio(preselectStoryId);
-                return;
-            }
             if (!isAdminUser()) {
                 openAccountModal(true);
+                return;
+            }
+            if (!SITE_LIBRARY_API || privateLibrary || !navigator.onLine || (!catalogConnected && sharedSyncError)) {
+                openLocalStudio(preselectStoryId);
                 return;
             }
             byId('word-publish-date').value ||= getTodayISO();
@@ -4235,7 +4263,7 @@
             const consumedIndices = new Set();
 
             const volRe = /^\s*(?:QUYỂN|PHẦN|TẬP)\s*(\d+|[IVXLCDM]+)\s*(?:[:：–—.-]\s*(.+))?$/iu;
-            const chapRe = /^\s*(?:CHƯƠNG|HỒI|CH\.?)\s*(\d+)\s*(?:[:：–—.-]\s*(.+))?$/iu;
+            const chapRe = /^\s*(?:CHƯƠNG|HỒI|CH\.?)\s*(\d+)\s*(?:[:：–—.-]\s*(.*))?$/iu;
             const storyTitleFold = String(story?.title || '').trim().toLowerCase();
 
             // Scan top up to 8 non-empty lines for Work Title, Volume/Part, Chapter, and Opening Epigraph
@@ -4290,9 +4318,9 @@
             while (bodyLines.length && !bodyLines[0].trim()) bodyLines.shift();
 
             // Strip trailing out-of-universe notes: "— Hết Chương X —", "GÓC GIẢI MÃ NHANH", "Mã màu nhân vật:"
-            const endMarkerRe = /^\s*(?:[-–—―=*]{1,4}\s*Hết\s+(?:Chương|Hồi|Phần|Quyển)\b.*|GÓC\s+GIẢI\s+MÃ\b.*|GHI\s+CHÚ\s+(?:CANON|HẬU\s+TRƯỜNG|TÁC\s+GIẢ)\b.*|MÃ\s+MÀU\s+NHÂN\s+VẬT\s*:.*|BẢNG\s+CHÚ\s+THÍCH\s+CUỐI\s+CHƯƠNG\b.*)$/iu;
+            const endMarkerRe = /^\s*(?:[-–—―=*]{1,4}\s*Hết\s+(?:Chương|Hồi|Phần|Quyển)(?:\s|$|[:：–—―=*-]).*|GÓC\s+GIẢI\s+MÃ(?:\s|$|[:：–—-]).*|GHI\s+CHÚ\s+(?:CANON|HẬU\s+TRƯỜNG|TÁC\s+GIẢ)(?:\s|$|[:：–—-]).*|MÃ\s+MÀU\s+NHÂN\s+VẬT\s*:.*|BẢNG\s+CHÚ\s+THÍCH\s+CUỐI\s+CHƯƠNG(?:\s|$|[:：–—-]).*)$/iu;
             let cutIndex = bodyLines.length;
-            const searchStart = Math.max(2, Math.floor(bodyLines.length * 0.45));
+            const searchStart = Math.min(bodyLines.length, 1);
             for (let i = searchStart; i < bodyLines.length; i++) {
                 if (endMarkerRe.test(bodyLines[i].trim())) {
                     cutIndex = i;
@@ -5036,7 +5064,7 @@
                 return {
                     world: 'ngan-nga',
                     stage: 'assets/art/v2-stage-ngan-nga.jpg',
-                    seal: 'assets/art/v2-atlas-timepiece.png',
+                    seal: 'assets/art/txk-celestial-seal.png',
                     sealSize: [512, 512],
                     tag: 'Dạ khúc Ngũ sắc · Tản văn & Âm nhạc',
                     eyebrow: 'Không gian ấn phẩm · Giai điệu ký ức'
@@ -5046,7 +5074,7 @@
                 return {
                     world: 'thanh-xuan',
                     stage: 'assets/art/v2-stage-thanh-xuan.jpg',
-                    seal: 'assets/art/chronicle-memory-crest.png',
+                    seal: 'assets/art/hourglass.webp',
                     sealSize: [440, 440],
                     tag: 'Hoài niệm Ánh vàng · Mùa hạ biển',
                     eyebrow: 'Không gian ấn phẩm · Ký ức mùa phượng'
@@ -5055,7 +5083,7 @@
             return {
                 world: 'sanctuary',
                 stage: 'assets/art/v2-stage-sanctuary.jpg',
-                seal: 'assets/art/v2-atlas-timepiece.png',
+                seal: 'assets/art/hourglass.webp',
                 sealSize: [512, 512],
                 tag: 'Thánh địa Ngọc bích · Ấn bản tuyển chọn',
                 eyebrow: 'Không gian ấn phẩm · Lưu trữ đặc biệt'
@@ -5501,6 +5529,7 @@ function initEditorialControls() {
         };
 
         globalThis.txkAddSuggestedCue = function txkAddSuggestedCue({ anchor, title, volume = 0.65 }) {
+            if (!isAdminUser()) return false;
             if (!anchor) return false;
             txCueDraft = txReadCues();
             if (txCueDraft.some(c => c.anchor === anchor)) {

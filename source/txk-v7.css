@@ -34,7 +34,6 @@
     opacity: 0;
     transform: translate3d(-42%, 0, 0);
     transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
-    will-change: transform, opacity;
   }
   .book-cover:not(.book-3d-front .book-cover):hover .book-face::after,
   .book-cover.text-cover:hover > .txk-cover-sheen,
@@ -50,7 +49,6 @@
   html.txk-is-scrolling .book-cover .book-face::after,
   html[data-txk-perf="eco"] .book-cover .book-face::after {
     opacity: 0 !important;
-    will-change: auto;
   }
 }
 
@@ -95,31 +93,17 @@ html[data-sync-live] [data-live-icon="sync"] > .live-icon::before {
 #reader-modal.txk-mood-mystery { --txk-mood-accent: #3d5a80; --txk-mood-end: #7ca5c8; --txk-mood-aura: rgba(58, 92, 136, 0.12); }
 #reader-modal.txk-mood-lyrical { --txk-mood-accent: #2c7a7b; --txk-mood-end: #d8c290; --txk-mood-aura: rgba(56, 146, 138, 0.10); }
 
-#reader-modal.reader-theme-midnight.txk-mood-combat  { --txk-mood-accent: #e5836e; --txk-mood-aura: rgba(218, 94, 68, 0.15); }
-#reader-modal.reader-theme-midnight.txk-mood-emotion { --txk-mood-accent: #df9cb0; --txk-mood-aura: rgba(212, 128, 152, 0.14); }
-#reader-modal.reader-theme-midnight.txk-mood-mystery { --txk-mood-accent: #8cb4e0; --txk-mood-aura: rgba(96, 142, 204, 0.16); }
-#reader-modal.reader-theme-midnight.txk-mood-lyrical { --txk-mood-accent: #7ecbc2; --txk-mood-aura: rgba(88, 186, 174, 0.14); }
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night).txk-mood-combat  { --txk-mood-accent: #e5836e; --txk-mood-aura: rgba(218, 94, 68, 0.15); }
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night).txk-mood-emotion { --txk-mood-accent: #df9cb0; --txk-mood-aura: rgba(212, 128, 152, 0.14); }
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night).txk-mood-mystery { --txk-mood-accent: #8cb4e0; --txk-mood-aura: rgba(96, 142, 204, 0.16); }
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night).txk-mood-lyrical { --txk-mood-accent: #7ecbc2; --txk-mood-aura: rgba(88, 186, 174, 0.14); }
 
 #reader-modal[class*="txk-mood-"] #reader-progress {
   background: linear-gradient(90deg, var(--txk-mood-accent), var(--txk-mood-end));
 }
 #reader-modal[class*="txk-mood-"] .literary-ornament-svg .ornament-accent-fill { fill: var(--txk-mood-accent); }
 #reader-modal[class*="txk-mood-"] .literary-ornament-svg .ornament-accent-stroke { stroke: var(--txk-mood-accent); }
-#reader-modal::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0;
-  background:
-    radial-gradient(ellipse 68% 36% at 50% 0%, var(--txk-mood-aura, transparent), transparent 72%),
-    radial-gradient(ellipse 46% 55% at 0% 50%, var(--txk-mood-aura, transparent), transparent 70%),
-    radial-gradient(ellipse 46% 55% at 100% 50%, var(--txk-mood-aura, transparent), transparent 70%);
-  transition: opacity 720ms ease;
-}
-#reader-modal[class*="txk-mood-"]::before { opacity: 1; }
-html[data-txk-perf="eco"] #reader-modal::before { display: none !important; }
+/* [V11.2 De-Collided] Removed #reader-modal::before mood veil so all 4 paper themes stay 100% crisp. */
 
 /* 4. CHAPTER AFTERGLOW CARD (Dư âm chương truyện) */
 #txk-afterglow-card {
@@ -133,7 +117,7 @@ html[data-txk-perf="eco"] #reader-modal::before { display: none !important; }
   box-shadow: 0 16px 38px -18px rgba(14, 38, 60, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.78);
   contain: layout style;
 }
-#reader-modal.reader-theme-midnight #txk-afterglow-card {
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #txk-afterglow-card {
   background: rgba(16, 29, 44, 0.76);
   border-color: rgba(164, 212, 236, 0.18);
   color: #e8f2fa;
@@ -195,7 +179,7 @@ html[data-txk-perf="eco"] #reader-modal::before { display: none !important; }
 }
 .txk-afterglow-btn--primary:hover { background: linear-gradient(135deg, #124d60, #1c6a80); }
 .txk-afterglow-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-#reader-modal.reader-theme-midnight .txk-afterglow-btn:not(.txk-afterglow-btn--primary) {
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) .txk-afterglow-btn:not(.txk-afterglow-btn--primary) {
   background: rgba(255, 255, 255, 0.09);
   border-color: rgba(164, 212, 236, 0.22);
   color: #e4f0fa;
@@ -203,7 +187,7 @@ html[data-txk-perf="eco"] #reader-modal::before { display: none !important; }
 
 /* 5. LETTERS ACROSS TIME MODAL (Thư xuyên thời gian) */
 #txk-time-letter-modal,
-#txk-constellation-modal {
+#txk-removed-constellation {
   position: fixed;
   inset: 0;
   display: flex;
@@ -214,10 +198,10 @@ html[data-txk-perf="eco"] #reader-modal::before { display: none !important; }
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
-#txk-constellation-modal { z-index: 200; }
+#txk-removed-constellation { z-index: 200; }
 #txk-time-letter-modal { z-index: 205; }
 #txk-time-letter-modal[hidden],
-#txk-constellation-modal[hidden] { display: none !important; }
+#txk-removed-constellation[hidden] { display: none !important; }
 
 .txk-v7-shell {
   width: min(680px, 100%);
@@ -304,76 +288,3 @@ html[data-txk-perf="eco"] #reader-modal::before { display: none !important; }
   to   { opacity: 1; transform: none; }
 }
 
-/* 6. MEMORY CONSTELLATION SVG STAR-MAP */
-.txk-constellation-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  font-size: 0.78rem;
-  opacity: 0.86;
-}
-.txk-constellation-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 14px;
-  background: radial-gradient(circle at 50% 45%, rgba(44, 92, 138, 0.22), rgba(7, 14, 26, 0.6));
-  border: 1px solid rgba(142, 206, 236, 0.16);
-}
-.txk-star-node { cursor: pointer; }
-.txk-star-node:hover circle.txk-star-core,
-.txk-star-node:focus circle.txk-star-core {
-  r: 7.5;
-}
-#txk-star-tooltip {
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(142, 206, 236, 0.2);
-  font-size: 0.84rem;
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.txk-constellation-trigger {
-  padding: 7px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(226, 179, 86, 0.42);
-  background: linear-gradient(135deg, rgba(22, 92, 114, 0.14), rgba(226, 179, 86, 0.18));
-  color: inherit;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-
-/* V8: Prominent Memory Constellation card docked right under Reader TOC header */
-#txk-toc-constellation-btn.txk-toc-constellation-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  min-height: 46px;
-  padding: 10px 14px;
-  margin: 0;
-  border-radius: 14px;
-  border: 1px solid color-mix(in oklab, #e2b356 48%, transparent);
-  background: linear-gradient(135deg, rgba(22, 92, 114, 0.14), rgba(226, 179, 86, 0.2));
-  text-align: left;
-}
-#txk-toc-constellation-btn.txk-toc-constellation-card > span:first-child {
-  display: grid;
-  gap: 1px;
-}
-#txk-toc-constellation-btn.txk-toc-constellation-card strong {
-  font-size: 0.86rem;
-  font-weight: 700;
-}
-#txk-toc-constellation-btn.txk-toc-constellation-card small {
-  font-size: 0.72rem;
-  font-weight: 500;
-  opacity: 0.78;
-}

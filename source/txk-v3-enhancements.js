@@ -961,22 +961,33 @@
 
     // Auto-slim on downward scroll (Apple Music / Contacts feel)
     let lastY = window.scrollY || 0;
+    let lastTabH = '54px';
+    let scrollTick = 0;
     window.addEventListener('scroll', () => {
-      if (window.innerWidth > 800) {
-        nav.classList.remove('is-slim');
-        document.documentElement.style.setProperty('--txk-tabbar-h', '54px');
-        return;
-      }
-      const y = window.scrollY || 0;
-      const dy = y - lastY;
-      lastY = y;
-      if (dy > 14 && y > 130) {
-        nav.classList.add('is-slim');
-        document.documentElement.style.setProperty('--txk-tabbar-h', '42px');
-      } else if (dy < -10 || y < 80) {
-        nav.classList.remove('is-slim');
-        document.documentElement.style.setProperty('--txk-tabbar-h', '54px');
-      }
+      if (scrollTick) return;
+      scrollTick = requestAnimationFrame(() => {
+        scrollTick = 0;
+        if (window.innerWidth > 800) {
+          if (lastTabH !== '54px') {
+            nav.classList.remove('is-slim');
+            document.documentElement.style.setProperty('--txk-tabbar-h', '54px');
+            lastTabH = '54px';
+          }
+          return;
+        }
+        const y = window.scrollY || 0;
+        const dy = y - lastY;
+        lastY = y;
+        if (dy > 14 && y > 130 && lastTabH !== '42px') {
+          nav.classList.add('is-slim');
+          document.documentElement.style.setProperty('--txk-tabbar-h', '42px');
+          lastTabH = '42px';
+        } else if ((dy < -10 || y < 80) && lastTabH !== '54px') {
+          nav.classList.remove('is-slim');
+          document.documentElement.style.setProperty('--txk-tabbar-h', '54px');
+          lastTabH = '54px';
+        }
+      });
     }, { passive: true });
   }
 
@@ -1323,10 +1334,14 @@
     // Global keyboard shortcuts
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
+        const comp = document.getElementById('txk-companion-drawer');
+        if (comp && !comp.hidden) {
+          comp.hidden = true;
+          e.stopPropagation();
+          return;
+        }
         hideHighlightPopover();
         setZenMode(false);
-        const comp = document.getElementById('txk-companion-drawer');
-        if (comp && !comp.hidden) comp.hidden = true;
       }
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 's') {
         e.preventDefault();

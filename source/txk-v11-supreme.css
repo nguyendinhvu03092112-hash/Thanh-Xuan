@@ -2,13 +2,8 @@
    THANH XUÂN KÝ V11 SUPREME — ANTIGRAVITY CARBON LIQUID GLASS + 60FPS ENGINE
    ============================================================================ */
 
-/* 1. ZERO-LAG 60FPS GPU BUDGET (Never kills floating Liquid Glass!) */
-#studio-modal, #studio-modal *,
-#local-studio-modal, #local-studio-modal *,
-.story-card, .work-card,
-.toc-drawer, .reader-settings-panel,
-#txk-companion-drawer, #txk-streak-card, #txk-afterglow-card,
-.reader-frontispiece {
+/* 1. ZERO-LAG 60FPS GPU BUDGET (95 legacy blurs -> ONLY 5 compact floating Liquid Glass pills!) */
+*, *::before, *::after {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -26,18 +21,31 @@
   animation: none !important;
 }
 
+/* 1b. FULL-BLEED 3D BOOK COVERS (Eliminates dark #1f4046 bars on Tủ truyện virtual books!) */
+.book-cover.with-image .book-face {
+  background: transparent !important;
+}
+.book-cover.with-image .book-sea,
+.book-cover.with-image img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 20% !important;
+  display: block !important;
+}
+
 /* 2. STRICT ADMIN-ONLY & CONSTELLATION ELIMINATION */
 [data-admin-only="true"][hidden],
 .v9-toc-const,
 .txk-constellation-trigger,
 button[onclick*="Constellation"],
-#constellation-modal {
+#constellation-modal,
+#txk-constellation-modal {
   display: none !important;
 }
 
-/* 3. ANTIGRAVITY OPTICAL LIQUID GLASS (Crystal Hero + Frosted Paper + Clean Modal Layering) */
+/* 3. ANTIGRAVITY OPTICAL LIQUID GLASS (Strict data-surface="scene" vs data-surface="paper" — Zero white-on-white!) */
 .masthead,
-.masthead[data-scrolled="true"],
 .masthead[data-surface="scene"],
 .masthead[data-surface="paper"],
 body[data-hero-tone="day"] .masthead {
@@ -45,38 +53,37 @@ body[data-hero-tone="day"] .masthead {
   background-image: none !important;
   border-bottom: 0 !important;
   box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
   transition: opacity 150ms ease !important;
 }
 .masthead::before, .masthead::after { display: none !important; content: none !important; }
 body:has(#ocean-dock-panel[open]) .masthead,
-body:has(.spatial-modal.is-open) .masthead,
-body:has(#reader-modal.is-open) .masthead {
+body:has(.spatial-modal:is(.open, .is-open)) .masthead,
+body:has(#reader-modal:is(.open, .is-open)) .masthead,
+body:has(#studio-modal:is(.open, .is-open)) .masthead,
+body:has(#local-studio-modal:is(.open, .is-open)) .masthead {
   opacity: 0 !important;
   pointer-events: none !important;
 }
 #floating-ocean-dock:has(#ocean-dock-panel[open]) { z-index: 160 !important; }
 #ocean-dock-panel[open] {
   z-index: 165 !important;
-  background: rgba(246, 250, 255, 0.97) !important;
+  background: rgba(246, 250, 255, 0.98) !important;
   border: 1px solid rgba(255, 255, 255, 0.92) !important;
   box-shadow: 0 30px 76px -20px rgba(6, 18, 36, 0.45) !important;
 }
 
-.masthead:not([data-scrolled="true"]) .mast-brand,
+/* 3a. SCENE (Over Dark Hero): Crystal Refractive Glass + Crisp White Brand & Nav Text */
 .masthead[data-surface="scene"] .mast-brand,
-body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) .mast-brand {
+.masthead:not([data-surface="paper"]) .mast-brand {
   color: #ffffff !important;
   text-shadow: 0 2px 12px rgba(4, 14, 30, 0.65) !important;
 }
-.masthead:not([data-scrolled="true"]) .mast-brand .brand-mark,
-.masthead[data-surface="scene"] .mast-brand .brand-mark {
+.masthead[data-surface="scene"] .mast-brand .brand-mark,
+.masthead:not([data-surface="paper"]) .mast-brand .brand-mark {
   color: #ffffff !important;
 }
-.masthead:not([data-scrolled="true"]) :is(.mast-nav, .mast-actions)[data-optic="dock"],
 .masthead[data-surface="scene"] :is(.mast-nav, .mast-actions)[data-optic="dock"],
-body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) :is(.mast-nav, .mast-actions)[data-optic="dock"],
+.masthead:not([data-surface="paper"]) :is(.mast-nav, .mast-actions)[data-optic="dock"],
 .spatial-rail[data-optic="dock"]:not([data-surface="paper"]),
 #ocean-dock-trigger[data-optic="dock"] {
   background: linear-gradient(155deg, rgba(255,255,255,0.20) 0%, rgba(185,224,255,0.08) 50%, rgba(255,255,255,0.15) 100%) !important;
@@ -91,37 +98,49 @@ body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) :is(.mast-nav, 
   --glass-ink: #ffffff;
   transform: translateZ(0);
 }
-.masthead:not([data-scrolled="true"]) :is(.mast-nav, .mast-actions) :is(a, button),
 .masthead[data-surface="scene"] :is(.mast-nav, .mast-actions) :is(a, button),
-body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) :is(.mast-nav, .mast-actions) :is(a, button) {
+.masthead:not([data-surface="paper"]) :is(.mast-nav, .mast-actions) :is(a, button) {
   color: #ffffff !important;
   text-shadow: 0 1px 4px rgba(4, 14, 30, 0.48) !important;
 }
-.masthead:not([data-scrolled="true"]) .mast-nav :is(a[aria-current="page"], a.is-active),
 .masthead[data-surface="scene"] .mast-nav :is(a[aria-current="page"], a.is-active),
-body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) .mast-nav :is(a[aria-current="page"], a.is-active) {
+.masthead:not([data-surface="paper"]) .mast-nav :is(a[aria-current="page"], a.is-active) {
   background: linear-gradient(160deg, rgba(255,255,255,0.34), rgba(255,255,255,0.14)) !important;
   border: 1px solid rgba(255,255,255,0.58) !important;
   box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.9), 0 6px 16px -6px rgba(4,14,30,0.36) !important;
   color: #ffffff !important;
 }
-.masthead[data-scrolled="true"][data-surface="paper"] .mast-brand {
+
+/* 3b. PAPER (Over Light Tủ truyện / Biên niên): Frosted Crystal Glass + Crisp Deep-Ink Brand & Nav Text */
+.masthead[data-surface="paper"] .mast-brand,
+body[data-hero-tone="day"] .masthead[data-surface="paper"] .mast-brand {
   color: #0d2438 !important;
-  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.78) !important;
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.8) !important;
 }
-.masthead[data-scrolled="true"][data-surface="paper"] :is(.mast-nav, .mast-actions)[data-optic="dock"],
+.masthead[data-surface="paper"] .mast-brand .brand-mark,
+body[data-hero-tone="day"] .masthead[data-surface="paper"] .mast-brand .brand-mark {
+  color: #0e4a69 !important;
+}
+.masthead[data-surface="paper"] :is(.mast-nav, .mast-actions)[data-optic="dock"],
 .spatial-rail[data-optic="dock"][data-surface="paper"] {
-  background: linear-gradient(155deg, rgba(255,255,255,0.78), rgba(236,246,255,0.64)) !important;
+  background: linear-gradient(155deg, rgba(255,255,255,0.82), rgba(236,246,255,0.70)) !important;
   backdrop-filter: blur(16px) saturate(1.75) !important;
   -webkit-backdrop-filter: blur(16px) saturate(1.75) !important;
-  border: 1px solid rgba(255,255,255,0.92) !important;
-  box-shadow: inset 0 1.5px 0 #ffffff, 0 12px 28px -12px rgba(10,32,56,0.22), 0 0 0 1px rgba(18,56,86,0.08) !important;
+  border: 1px solid rgba(255,255,255,0.94) !important;
+  box-shadow: inset 0 1.5px 0 #ffffff, 0 12px 28px -12px rgba(10,32,56,0.22), 0 0 0 1px rgba(18,56,86,0.09) !important;
   color: #0d2438 !important;
   --glass-ink: #0d2438;
+  transform: translateZ(0);
 }
-.masthead[data-scrolled="true"][data-surface="paper"] :is(.mast-nav, .mast-actions) :is(a, button) {
+.masthead[data-surface="paper"] :is(.mast-nav, .mast-actions) :is(a, button) {
   color: #0d2438 !important;
   text-shadow: none !important;
+}
+.masthead[data-surface="paper"] .mast-nav :is(a[aria-current="page"], a.is-active) {
+  background: linear-gradient(160deg, rgba(220,238,250,0.92), rgba(255,255,255,0.96)) !important;
+  border: 1px solid rgba(22,85,115,0.22) !important;
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px -4px rgba(14,52,82,0.16) !important;
+  color: #0a3552 !important;
 }
 
 /* 4. READING SPACE ATMOSPHERE PORTAL (Replaces fake AI glass-folio.webp book) */
@@ -220,7 +239,7 @@ body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) .mast-nav :is(a
 }
 
 #reader-modal .reader-frontispiece {
-  width: min(100%, var(--measure, 76ch)) !important;
+  width: min(100%, var(--measure, 68ch)) !important;
   margin: 4px auto 30px !important;
   padding: 28px 32px 24px !important;
   border-radius: 22px !important;
@@ -435,3 +454,246 @@ body[data-hero-tone="day"] .masthead:not([data-scrolled="true"]) .mast-nav :is(a
   }
   #reader-modal #reader-edition-cover { width: 92px !important; align-self: start !important; }
 }
+/* ============================================================================
+   10. V11.2 DE-COLLISION: 100% OPAQUE CRISP READER (ZERO DARK-HERO BLEED)
+       + FULL 4-THEME CONTRAST LOCK + COHESIVE LIGHT EDITORIAL STUDIO OS
+   ============================================================================ */
+
+/* Fix #reader-modal 12% transparency bleed over dark 4K Hero */
+#reader-modal {
+  background:
+    radial-gradient(ellipse 980px 460px at 18% -6%, color-mix(in srgb, var(--reader-bg) 82%, #d8eef8), transparent 72%),
+    radial-gradient(ellipse 880px 560px at 100% 18%, color-mix(in srgb, var(--reader-bg) 86%, #faebd7), transparent 74%),
+    var(--reader-bg, #eef3f7) !important;
+  color: var(--ui-text, #132334) !important;
+}
+#reader-modal.reader-theme-ivory {
+  background:
+    radial-gradient(ellipse 980px 460px at 18% -6%, #f4e8d1, transparent 72%),
+    #ebe0cb !important;
+}
+#reader-modal.reader-theme-mist {
+  background:
+    radial-gradient(ellipse 980px 460px at 18% -6%, #e6f3f6, transparent 72%),
+    #dce9ec !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) {
+  background:
+    radial-gradient(ellipse 980px 460px at 18% -6%, rgba(28, 66, 98, 0.34), transparent 72%),
+    #08111e !important;
+  color: #ece6da !important;
+}
+
+/* Pure opaque paper sheet & high-contrast body typography */
+#reader-modal .reader-article {
+  background: var(--reader-paper-sheet, #fafbfd) !important;
+  color: var(--ui-text, #132334) !important;
+  border: 1px solid color-mix(in oklab, var(--ui-line, #b5c8d5) 62%, transparent) !important;
+  box-shadow: 0 28px 72px -34px rgba(6, 16, 30, 0.28) !important;
+}
+#reader-modal .reader-body,
+#reader-modal .reader-body p {
+  color: var(--ui-text, #132334) !important;
+  opacity: 1 !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) .reader-article {
+  background: #0e192a !important;
+  color: #ece6da !important;
+  border-color: rgba(140, 184, 218, 0.22) !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) .reader-body,
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) .reader-body p {
+  color: #ece6da !important;
+}
+
+/* Single-source Reader Topbar contrast across all 4 paper themes */
+#reader-modal #reader-topbar {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#reader-modal #reader-topbar .reader-toolbar-inner :is(button, a, span, strong, small) {
+  opacity: 1 !important;
+}
+#reader-modal #reader-topbar .reader-toolbar-inner :is(button, a):not([aria-pressed="true"]):not([aria-expanded="true"]) {
+  color: var(--ui-text, #0d2438) !important;
+}
+#reader-modal #reader-topbar .reader-toolbar-inner :is([aria-pressed="true"], [aria-expanded="true"]) {
+  color: var(--ui-active-text, #ffffff) !important;
+  background: var(--ui-active-bg, #164863) !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-topbar .reader-toolbar-inner :is(button, a):not([aria-pressed="true"]):not([aria-expanded="true"]) {
+  color: #f4f8ff !important;
+}
+
+/* Explicit 4-theme contrast lock on Frontispiece / Opening Spread */
+#reader-modal #reader-main-title { color: var(--ui-text, #102436) !important; opacity: 1 !important; }
+#reader-modal #reader-meta-pill { color: var(--ui-muted, #465d72) !important; opacity: 1 !important; }
+#reader-modal #reader-author-note { color: color-mix(in srgb, var(--ui-text, #132334) 86%, var(--ui-muted, #465d72)) !important; opacity: 1 !important; }
+#reader-modal.reader-theme-ivory #reader-main-title { color: #26190f !important; }
+#reader-modal.reader-theme-ivory #reader-chapter-label { color: #7a3422 !important; border-left-color: #b4782e !important; }
+#reader-modal.reader-theme-ivory #reader-part-label,
+#reader-modal.reader-theme-ivory #reader-edition-author { color: #5f4936 !important; }
+#reader-modal.reader-theme-mist #reader-main-title { color: #0e2534 !important; }
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-main-title { color: #f5f2ea !important; }
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-edition-author,
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-part-label,
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-meta-pill { color: #b5cbe0 !important; }
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-author-note { color: #dde6f0 !important; border-left-color: #e7c886 !important; }
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) .v9-front-actions button {
+  background: #172a42 !important;
+  color: #f2f7fc !important;
+  border-color: rgba(154, 196, 228, 0.34) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,0.12), 0 6px 16px rgba(4,12,24,0.34) !important;
+}
+
+/* 100% Opaque Mục lục, Tùy chọn đọc & Ghi chú drawers (Zero dim/muddy bleed) */
+#reader-modal :is(.toc-drawer, .reader-settings-panel) {
+  background: var(--reader-paper-sheet, #fafbfd) !important;
+  color: var(--ui-text, #132334) !important;
+  border: 1px solid color-mix(in oklab, var(--ui-line, #b5c8d5) 75%, transparent) !important;
+}
+#reader-modal .reader-settings-panel > .settings-heading {
+  background: var(--reader-paper-sheet, #fafbfd) !important;
+}
+#reader-modal .reader-notes {
+  background: var(--ui-surface, #edf2f7) !important;
+  color: var(--ui-text, #132334) !important;
+  border: 1px solid color-mix(in oklab, var(--ui-line, #b5c8d5) 60%, transparent) !important;
+}
+#reader-modal .reader-running-header {
+  background: var(--reader-paper-sheet, #fafbfd) !important;
+  color: var(--ui-text, #132334) !important;
+}
+
+/* Cohesive Light Editorial Studio OS (Eliminates dark pub card & dim labels) */
+#studio-modal .studio-os-topbar,
+#local-studio-modal .studio-os-topbar {
+  background: #ffffff !important;
+  color: #0d2438 !important;
+  border-bottom: 1px solid rgba(20, 56, 86, 0.12) !important;
+}
+#studio-modal .studio-os-topbar :is(.studio-os-title, .studio-os-title em, button, span),
+#local-studio-modal .studio-os-topbar :is(.studio-os-title, .studio-os-title em, button, span) {
+  color: #0d2438 !important;
+}
+#studio-modal .tx-studio-rail .studio-os-nav-btn,
+#local-studio-modal .tx-studio-rail .studio-os-nav-btn {
+  color: #16334a !important;
+  opacity: 1 !important;
+}
+#studio-modal .tx-studio-rail .studio-os-nav-btn[aria-pressed="true"],
+#local-studio-modal .tx-studio-rail .studio-os-nav-btn[aria-pressed="true"] {
+  background: #e6f2fa !important;
+  color: #0a3552 !important;
+  border-color: rgba(22, 85, 115, 0.24) !important;
+}
+.studio-os-pub-info {
+  padding: 18px !important;
+  background: linear-gradient(135deg, #f2f8fc, #ffffff) !important;
+  border: 1px solid rgba(20, 62, 92, 0.14) !important;
+  border-radius: 18px !important;
+  color: #0d2438 !important;
+}
+.studio-os-pub-info :is(h3, .studio-os-eyebrow) { color: #0d2438 !important; }
+.studio-os-pub-info p { color: #3d566c !important; }
+.studio-os-pub-actions button {
+  background: #164863 !important;
+  color: #ffffff !important;
+  border: 1px solid #164863 !important;
+}
+/* ============================================================================
+   11. V11.3 MOLECULAR RED-TEAM PATCHES (Mobile Tab Glass + Full Light Studio OS)
+   ============================================================================ */
+:root {
+  --txk-glass-bg: rgba(255, 255, 255, 0.84);
+}
+@media (max-width: 800px) {
+  .mast-nav {
+    background: rgba(248, 252, 255, 0.88) !important;
+    backdrop-filter: blur(16px) saturate(1.75) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.75) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    box-shadow: inset 0 1px 0 #ffffff, 0 12px 30px -10px rgba(8, 26, 46, 0.28) !important;
+  }
+  .mast-nav :is(a, button) {
+    color: #0d2438 !important;
+  }
+}
+/* Full-bleed Light Editorial Studio OS (Zero dark outer frame, pub card, or status bar) */
+#studio-modal.studio-os-host,
+#local-studio-modal.studio-os-host {
+  background: #f4f8fc !important;
+}
+#studio-modal.studio-os-host .studio-window,
+#studio-modal.studio-os-host .studio-shell,
+#local-studio-modal.studio-os-host .atelier {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  min-height: 100dvh !important;
+  height: 100dvh !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: #f6f9fc !important;
+}
+#studio-modal .studio-os-nav,
+#local-studio-modal .studio-os-nav {
+  background: #eff5fa !important;
+  border-right: 1px solid rgba(20, 56, 86, 0.1) !important;
+}
+#studio-modal .studio-os-split-btn[aria-pressed="true"],
+#local-studio-modal .studio-os-split-btn[aria-pressed="true"] {
+  background: #164863 !important;
+  color: #ffffff !important;
+  border-color: #164863 !important;
+}
+#studio-modal .studio-os-split-btn[aria-pressed="true"] *,
+#local-studio-modal .studio-os-split-btn[aria-pressed="true"] * {
+  color: #ffffff !important;
+}
+.studio-os-topbar .studio-os-mode-pill.is-connected {
+  background: #dcfce7 !important;
+  color: #065f46 !important;
+  border-color: #86efac !important;
+}
+.studio-os-topbar .studio-os-mode-pill.is-local {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  border-color: #fcd34d !important;
+}
+.studio-os-pub-card,
+.studio-os-pub-content {
+  background: #f4f8fc !important;
+  color: #0d2438 !important;
+  border: 1px solid rgba(20, 56, 86, 0.12) !important;
+}
+.studio-os-statusbar {
+  background: #eef4fa !important;
+  color: #2b455c !important;
+  border-top: 1px solid rgba(20, 56, 86, 0.12) !important;
+}
+.txk-letter-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(22, 85, 115, 0.22);
+  background: #ffffff;
+  color: #0e3a54;
+  font: 600 0.85rem/1.2 var(--interface, system-ui, sans-serif);
+  cursor: pointer;
+}
+/* ============================================================================
+   12. V11.4 CANON Z-INDEX LADDER LOCK (30 -> 110 -> 120 -> 140 -> 160 -> 165)
+   ============================================================================ */
+.masthead { z-index: 30 !important; }
+#reader-modal { z-index: 110 !important; }
+#studio-modal,
+#local-studio-modal { z-index: 120 !important; }
+#confirm-modal,
+#account-modal,
+#quote-card-modal { z-index: 140 !important; }
+#floating-ocean-dock:has(#ocean-dock-panel[open]) { z-index: 160 !important; }
+#ocean-dock-panel[open] { z-index: 165 !important; }

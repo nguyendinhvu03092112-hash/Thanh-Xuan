@@ -67,7 +67,7 @@ function setup() {
   if (front && !front.querySelector('.v9-front-actions')) {
     const actions = document.createElement('div');
     actions.className = 'v9-front-actions';
-    actions.innerHTML = '<button type="button" id="v9-front-music"><img class="txk-3d-icon" src="assets/art/v10-music-note.webp" alt="" width="20" height="20" aria-hidden="true"><span>Nhạc nền</span></button><button type="button" id="v9-front-mood"><img class="txk-3d-icon" src="assets/art/v10-afterglow-quill.webp" alt="" width="20" height="20" aria-hidden="true"><span>Dư âm chương</span></button><button type="button" id="v9-front-stars"><img class="txk-3d-icon" src="assets/art/v10-constellation.webp" alt="" width="20" height="20" aria-hidden="true"><span></span></button>';
+    actions.innerHTML = '<button type="button" id="v9-front-music"><img class="txk-3d-icon" src="assets/art/v10-music-note.webp" alt="" width="20" height="20" aria-hidden="true"><span>Nhạc nền</span></button><button type="button" id="v9-front-mood"><img class="txk-3d-icon" src="assets/art/v10-afterglow-quill.webp" alt="" width="20" height="20" aria-hidden="true"><span>Dư âm chương</span></button>';
     front.append(actions);
     $('v9-front-music').onclick = () => {
       const hasAudio = typeof currentMiniPlayerAudio === 'function' && currentMiniPlayerAudio();
@@ -77,10 +77,7 @@ function setup() {
       else globalThis.showToast?.('Chương này chưa gắn nhạc nền.');
     };
     $('v9-front-mood').onclick = () => $('txk-afterglow-card')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth', block: 'center' });
-    $('v9-front-stars').onclick = () => {
-      const s = globalThis.txkGetReaderState?.();
-      globalThis.txkV9Constellation?.(s?.story, s?.index);
-    };
+    /* Constellation temporarily eliminated for Antigravity V2 */
   }
 
   const native = $('txk-mp-toggle');
