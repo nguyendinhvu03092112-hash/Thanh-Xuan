@@ -995,7 +995,7 @@ body:not([data-hero-tone="night"]) .hero-actions .hero-toc {
 /* Ensure floating Ocean trigger stays legible even when resting over bright light paper */
 .dock-trigger .sculpture { width: 28px; height: 28px; filter: drop-shadow(0 2px 4px rgba(6, 18, 34, .4)); }
 .has-ocean-dock #ocean-dock-trigger,
-body:has(#ocean-dock-panel[open]) #ocean-dock-trigger { opacity: 0; pointer-events: none; transform: scale(.9); }
+html.txk-dock-open #ocean-dock-trigger { opacity: 0; pointer-events: none; transform: scale(.9); }
 .dock-trigger:hover { translate: 0 -1.5px; }
 .dock-trigger:active { scale: .962; }
 
@@ -1423,12 +1423,12 @@ body:has(#ocean-dock-panel[open]) #ocean-dock-trigger { opacity: 0; pointer-even
   padding: 6px 12px;
 }
 /* Inside Reader: dock bottom-right cleanly and reserve bottom clearance on manuscript */
-body:has(#reader-modal.open) .txk-mini-player {
+html.txk-reader-open .txk-mini-player {
   right: max(18px, env(safe-area-inset-right));
   bottom: max(14px, env(safe-area-inset-bottom));
   z-index: 88;
 }
-body:has(#reader-modal.open):has(#txk-mini-player:not([hidden])) #reader-article-container {
+html.txk-reader-open.txk-mini-open #reader-article-container {
   padding-bottom: 96px;
 }
 /* Inside Studio OS: tuck cleanly above statusbar and reserve scroll clearance in .studio-body */
@@ -1438,7 +1438,7 @@ body:has(#reader-modal.open):has(#txk-mini-player:not([hidden])) #reader-article
   bottom: 42px;
   z-index: 98;
 }
-:root.has-studio-os:has(#txk-mini-player:not([hidden])) .studio-body {
+:root.has-studio-os.txk-mini-open .studio-body {
   padding-bottom: 92px;
 }
 .toast-repeat {
@@ -1591,10 +1591,10 @@ body:has(#reader-modal.open):has(#txk-mini-player:not([hidden])) #reader-article
     left: 12px; right: 68px; width: auto;
     bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px));
   }
-  body:has(#txk-mini-player:not([hidden])) .hero-canvas {
+  html.txk-mini-open .hero-canvas {
     padding-bottom: 152px;
   }
-  body:has(#reader-modal.open) .txk-mini-player {
+  html.txk-reader-open .txk-mini-player {
     left: 12px; right: 12px; width: auto;
     bottom: max(10px, env(safe-area-inset-bottom));
   }

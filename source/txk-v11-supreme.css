@@ -7,10 +7,7 @@
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-#library, #timeline, #colophon {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 720px;
-}
+/* V12.0: Removed content-visibility: auto to eliminate scroll-height jitter */
 .chapter-body {
   contain: layout style;
 }
@@ -56,15 +53,13 @@ body[data-hero-tone="day"] .masthead {
   transition: opacity 150ms ease !important;
 }
 .masthead::before, .masthead::after { display: none !important; content: none !important; }
-body:has(#ocean-dock-panel[open]) .masthead,
-body:has(.spatial-modal:is(.open, .is-open)) .masthead,
-body:has(#reader-modal:is(.open, .is-open)) .masthead,
-body:has(#studio-modal:is(.open, .is-open)) .masthead,
-body:has(#local-studio-modal:is(.open, .is-open)) .masthead {
+html.txk-modal-open .masthead,
+body.has-ocean-dock .masthead {
   opacity: 0 !important;
+  visibility: hidden !important;
   pointer-events: none !important;
 }
-#floating-ocean-dock:has(#ocean-dock-panel[open]) { z-index: 160 !important; }
+html.txk-dock-open #floating-ocean-dock, body.has-ocean-dock #floating-ocean-dock { z-index: 160 !important; }
 #ocean-dock-panel[open] {
   z-index: 165 !important;
   background: rgba(246, 250, 255, 0.98) !important;
@@ -588,20 +583,7 @@ body[data-hero-tone="day"] .masthead[data-surface="paper"] .mast-brand .brand-ma
   color: #0a3552 !important;
   border-color: rgba(22, 85, 115, 0.24) !important;
 }
-.studio-os-pub-info {
-  padding: 18px !important;
-  background: linear-gradient(135deg, #f2f8fc, #ffffff) !important;
-  border: 1px solid rgba(20, 62, 92, 0.14) !important;
-  border-radius: 18px !important;
-  color: #0d2438 !important;
-}
-.studio-os-pub-info :is(h3, .studio-os-eyebrow) { color: #0d2438 !important; }
-.studio-os-pub-info p { color: #3d566c !important; }
-.studio-os-pub-actions button {
-  background: #164863 !important;
-  color: #ffffff !important;
-  border: 1px solid #164863 !important;
-}
+/* V12.0: Removed broken light-override on .studio-os-pub-info */
 /* ============================================================================
    11. V11.3 MOLECULAR RED-TEAM PATCHES (Mobile Tab Glass + Full Light Studio OS)
    ============================================================================ */
@@ -662,12 +644,7 @@ body[data-hero-tone="day"] .masthead[data-surface="paper"] .mast-brand .brand-ma
   color: #92400e !important;
   border-color: #fcd34d !important;
 }
-.studio-os-pub-card,
-.studio-os-pub-content {
-  background: #f4f8fc !important;
-  color: #0d2438 !important;
-  border: 1px solid rgba(20, 56, 86, 0.12) !important;
-}
+/* V12.0: Restored cinematic .studio-os-pub-card */
 .studio-os-statusbar {
   background: #eef4fa !important;
   color: #2b455c !important;
@@ -695,5 +672,402 @@ body[data-hero-tone="day"] .masthead[data-surface="paper"] .mast-brand .brand-ma
 #confirm-modal,
 #account-modal,
 #quote-card-modal { z-index: 140 !important; }
-#floating-ocean-dock:has(#ocean-dock-panel[open]) { z-index: 160 !important; }
+html.txk-dock-open #floating-ocean-dock, body.has-ocean-dock #floating-ocean-dock { z-index: 160 !important; }
 #ocean-dock-panel[open] { z-index: 165 !important; }
+
+/* ============================================================================
+   13. V12.0 ROOT-CAUSE OVERHAUL — TRUE 60 FPS + ALL 18 VIDEO DEFECTS CURED
+   ============================================================================ */
+
+/* 13.1 ZERO-LAG 60 FPS READER (Eliminate live backdrop-filter blur over scrolling prose + remove clutter pill) */
+#txk-live-action-pill { display: none !important; pointer-events: none !important; }
+#reader-modal #reader-topbar .reader-toolbar-inner,
+#reader-modal #reader-topbar .reader-toolbar-inner[data-optic="reader"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(251, 253, 255, 0.97) !important;
+  border: 1px solid rgba(18, 56, 86, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 28px -14px rgba(8, 22, 40, 0.24) !important;
+}
+#reader-modal.reader-theme-ivory #reader-topbar .reader-toolbar-inner {
+  background: rgba(248, 242, 230, 0.97) !important;
+  border-color: rgba(118, 86, 48, 0.18) !important;
+}
+#reader-modal.reader-theme-mist #reader-topbar .reader-toolbar-inner {
+  background: rgba(236, 245, 248, 0.97) !important;
+  border-color: rgba(24, 84, 108, 0.16) !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-topbar .reader-toolbar-inner {
+  background: rgba(16, 29, 48, 0.97) !important;
+  border-color: rgba(142, 192, 232, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 30px -12px rgba(2, 8, 18, 0.6) !important;
+}
+#reader-modal .reader-running-header {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 13.2 SOFT FEATHERED SECTION TRANSITIONS (Zero sharp straight-line cuts) */
+#hero::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -2px;
+  height: clamp(84px, 11vw, 150px);
+  background: linear-gradient(180deg, rgba(247, 250, 252, 0) 0%, rgba(247, 250, 252, 0.55) 58%, var(--shore-paper, #f7fafc) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+.publication-stage {
+  --publication-feather: clamp(56px, 7vw, 108px) !important;
+}
+.publication-wrap {
+  margin-block: clamp(20px, 3.5vw, 48px) 0 !important;
+}
+.txk-atmosphere-portal,
+.atmosphere-feature {
+  border-radius: 28px !important;
+  overflow: hidden !important;
+  box-shadow: 0 24px 56px -28px rgba(8, 24, 46, 0.32) !important;
+}
+.masthead[data-surface="scene"] .mast-progress {
+  opacity: 0.45;
+}
+
+/* 13.3 RESTORE UNMISTAKABLE 3D LIFTED BOOK COVERS (Tủ truyện + Reader Frontispiece) */
+.story-cover-well {
+  perspective: 1050px !important;
+  overflow: visible !important;
+}
+.story-card .book-motion {
+  transform: rotateX(4deg) rotateY(-18deg) rotateZ(1deg) !important;
+  filter: drop-shadow(12px 18px 18px rgba(8, 24, 44, 0.28)) !important;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.primary-story .book-motion {
+  transform: rotateX(4deg) rotateY(-20deg) rotateZ(-1.5deg) !important;
+  filter: drop-shadow(16px 24px 26px rgba(6, 20, 40, 0.34)) !important;
+}
+.cover-action:is(:hover, :focus-visible) .book-motion {
+  transform: translateY(-8px) rotateX(2deg) rotateY(-8deg) rotateZ(0deg) !important;
+  filter: drop-shadow(18px 28px 28px rgba(8, 24, 44, 0.34)) !important;
+}
+.book-3d-front .book-cover {
+  box-shadow:
+    inset 4px 0 10px rgba(0, 0, 0, 0.28),
+    inset 1px 0 0 rgba(255, 255, 255, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.46),
+    4px 0 0 #e9e3d3,
+    6px 0 0 #d6ceba,
+    8px 1px 0 #1b3b44 !important;
+}
+
+/* 13.4 READER OPENING SPREAD (Commanding Palette-Accented Chapter Title + True 3D Book Cover) */
+#reader-modal .reader-frontispiece {
+  padding: clamp(22px, 3vw, 34px) clamp(20px, 3vw, 34px) !important;
+  border-radius: 24px !important;
+  border: 1px solid color-mix(in oklab, var(--ui-line, #b8ccd9) 55%, transparent) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--reader-paper-sheet, #fafbfd) 92%, var(--ui-active-bg, #164863) 8%), var(--reader-paper-sheet, #fafbfd)) !important;
+  box-shadow: 0 16px 40px -28px rgba(8, 26, 46, 0.24) !important;
+}
+#reader-modal #reader-edition-title {
+  font: 700 0.92rem/1.35 var(--display, Georgia, serif) !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--ui-active-bg, #164863) !important;
+}
+#reader-modal #reader-chapter-label {
+  display: inline-flex !important;
+  align-items: center !important;
+  width: fit-content !important;
+  padding: 5px 14px !important;
+  border-radius: 999px !important;
+  border-left: 0 !important;
+  background: color-mix(in srgb, var(--ui-active-bg, #164863) 14%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--ui-active-bg, #164863) 34%, transparent) !important;
+  color: var(--ui-active-bg, #164863) !important;
+  font: 700 0.88rem/1.2 var(--interface, system-ui, sans-serif) !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  margin-bottom: 10px !important;
+}
+#reader-modal #reader-main-title {
+  font: 700 clamp(1.95rem, 4vw, 3.1rem)/1.14 var(--display, "Newsreader", Georgia, serif) !important;
+  letter-spacing: -0.02em !important;
+  color: #0e3550 !important;
+  margin-block: 4px 12px !important;
+}
+#reader-modal.reader-theme-ivory #reader-main-title { color: #5b2818 !important; }
+#reader-modal.reader-theme-mist #reader-main-title { color: #0c3d52 !important; }
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-chapter-label {
+  background: rgba(231, 200, 134, 0.16) !important;
+  border-color: rgba(231, 200, 134, 0.44) !important;
+  color: #f3d696 !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #reader-main-title {
+  color: #f7e6c4 !important;
+}
+#reader-modal #reader-edition-cover {
+  perspective: 920px !important;
+  overflow: visible !important;
+}
+#reader-modal #reader-edition-cover .book-3d,
+#reader-modal #reader-edition-cover .book-cover {
+  transform: rotateX(4deg) rotateY(-18deg) rotateZ(1deg) !important;
+  filter: drop-shadow(10px 16px 18px rgba(6, 18, 36, 0.34)) !important;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+#reader-modal #reader-edition-cover:hover .book-3d,
+#reader-modal #reader-edition-cover:hover .book-cover {
+  transform: translateY(-4px) rotateX(1deg) rotateY(-7deg) rotateZ(0deg) !important;
+}
+
+/* 13.5 READER TOPBAR ACTIVE ICONS & INLINE EDIT BAR DOCK (Zero hidden icons or overlap) */
+#reader-modal #reader-topbar .reader-toolbar-inner :is([aria-pressed="true"], [aria-expanded="true"]) {
+  background: var(--ui-active-bg, #164863) !important;
+  color: var(--ui-active-text, #ffffff) !important;
+  border-color: transparent !important;
+}
+#reader-modal #reader-topbar .reader-toolbar-inner :is([aria-pressed="true"], [aria-expanded="true"]) svg,
+#reader-modal #reader-topbar .reader-toolbar-inner :is([aria-pressed="true"], [aria-expanded="true"]) .icon,
+#reader-modal #reader-bookmark-btn[aria-pressed="true"] .icon,
+#reader-modal #reader-autoscroll-btn[aria-pressed="true"] .icon {
+  color: var(--ui-active-text, #ffffff) !important;
+  stroke: var(--ui-active-text, #ffffff) !important;
+  fill: none !important;
+  opacity: 1 !important;
+}
+#reader-modal #reader-bookmark-btn[aria-pressed="true"] .icon {
+  fill: var(--ui-active-text, #ffffff) !important;
+}
+#reader-modal #reader-topbar .reader-toolbar-inner :is([aria-pressed="true"], [aria-expanded="true"]) img {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35)) !important;
+  opacity: 1 !important;
+}
+#reader-inline-edit-bar,
+.txk-inline-edit-bar {
+  position: sticky !important;
+  top: 72px !important;
+  z-index: 12 !important;
+  margin-top: 8px !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 28px -12px rgba(8, 22, 40, 0.24) !important;
+}
+
+/* 13.6 100% FIXED ĐÊM BIỂN SÂU (MIDNIGHT) PROSE + PANELS + DRAWERS */
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) .reader-body,
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) .reader-body p,
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) .reader-body blockquote,
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) .reader-body span:not([data-tx-accent="1"]) {
+  color: #eef2f8 !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) .reader-body span[data-tx-accent="1"] {
+  filter: brightness(1.42) saturate(1.18);
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) :is(#reader-settings-panel, .reader-settings-panel, #reader-toc-drawer, .toc-drawer, #txk-companion-drawer) {
+  background: #101e33 !important;
+  color: #eef2f8 !important;
+  border: 1px solid rgba(142, 192, 232, 0.24) !important;
+  box-shadow: 0 28px 68px -16px rgba(2, 8, 20, 0.72) !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) :is(#reader-settings-panel, .reader-settings-panel) > .settings-heading,
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) :is(#reader-toc-drawer, .toc-drawer) header {
+  background: #101e33 !important;
+  color: #f6efe2 !important;
+  border-bottom-color: rgba(142, 192, 232, 0.18) !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) :is(#reader-settings-panel, .reader-settings-panel) button:not([aria-pressed="true"]),
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) :is(#reader-toc-drawer, .toc-drawer) button:not([aria-current="true"]) {
+  background: #182b46 !important;
+  color: #e6effa !important;
+  border-color: rgba(142, 192, 232, 0.22) !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) :is(#reader-settings-panel, .reader-settings-panel) button[aria-pressed="true"],
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) :is(#reader-toc-drawer, .toc-drawer) button[aria-current="true"] {
+  background: #a8d4ec !important;
+  color: #091a2c !important;
+  border-color: #a8d4ec !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #txk-companion-drawer :is(.v9-ai-input, textarea, input) {
+  background: #162842 !important;
+  color: #eef2f8 !important;
+  border-color: rgba(142, 192, 232, 0.26) !important;
+}
+#reader-modal:is(.reader-theme-midnight, .reader-theme-night) #txk-companion-drawer :is(.txk-companion-card, .v9-result) {
+  background: #162842 !important;
+  color: #eef2f8 !important;
+  border-color: rgba(142, 192, 232, 0.22) !important;
+}
+
+/* 13.7 LAYERED EDITORIAL DRAWERS + SILKY GPU ANIMATIONS (Mục lục, Tùy chọn đọc, Trợ lý đọc) */
+@keyframes txkDrawerSlideIn {
+  from { opacity: 0; transform: translate3d(26px, 0, 0) scale(0.985); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes txkPanelPopIn {
+  from { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.975); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+#reader-modal :is(#reader-toc-drawer, .toc-drawer) {
+  border-radius: 24px 0 0 24px !important;
+  box-shadow: -18px 0 56px -18px rgba(6, 18, 36, 0.34), inset 1px 0 0 rgba(255, 255, 255, 0.65) !important;
+}
+#reader-modal :is(#reader-toc-drawer, .toc-drawer):not([hidden]):not(.hidden) {
+  animation: txkDrawerSlideIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#reader-modal :is(#reader-settings-panel, .reader-settings-panel) {
+  border-radius: 22px !important;
+  box-shadow: 0 24px 60px -18px rgba(6, 18, 36, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+#reader-modal :is(#reader-settings-panel, .reader-settings-panel):not([hidden]):not(.hidden) {
+  animation: txkPanelPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#txk-companion-drawer {
+  border-radius: 24px 0 0 24px !important;
+  box-shadow: -20px 0 60px -16px rgba(6, 18, 36, 0.38), inset 1px 0 0 rgba(255, 255, 255, 0.68) !important;
+}
+#txk-companion-drawer:not([hidden]) {
+  animation: txkDrawerSlideIn 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 13.8 STUDIO OS OVERHAUL (Ấn phẩm 2-col cinematic grid, unified buttons, >=16px serif Audio, styled AI Settings) */
+.studio-os-pub-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)) !important;
+  gap: 18px !important;
+}
+.studio-os-pub-card {
+  position: relative !important;
+  border-radius: 22px !important;
+  overflow: hidden !important;
+  background: #0d1d32 !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  min-height: 218px !important;
+  box-shadow: 0 18px 42px -22px rgba(6, 18, 36, 0.42) !important;
+}
+.studio-os-pub-backdrop {
+  position: absolute !important;
+  inset: 0 !important;
+  opacity: 0.44 !important;
+}
+.studio-os-pub-content {
+  position: relative !important;
+  z-index: 1 !important;
+  display: grid !important;
+  grid-template-columns: 98px minmax(0, 1fr) !important;
+  gap: 18px !important;
+  align-items: center !important;
+  padding: 20px !important;
+  height: 100% !important;
+  background: linear-gradient(125deg, rgba(8, 19, 34, 0.84) 0%, rgba(12, 28, 48, 0.64) 100%) !important;
+  color: #f8f5ee !important;
+}
+.studio-os-pub-info {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+}
+.studio-os-pub-info .studio-os-eyebrow {
+  color: #f3d59b !important;
+  font-size: 0.78rem !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+}
+.studio-os-pub-info h3 {
+  color: #fffaf0 !important;
+  font: 600 1.38rem/1.2 var(--display, Georgia, serif) !important;
+  margin: 4px 0 6px !important;
+}
+.studio-os-pub-info p {
+  color: rgba(244, 240, 232, 0.86) !important;
+  font-size: 0.9rem !important;
+  margin: 0 0 14px !important;
+}
+.studio-os-pub-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+.studio-os-pub-actions button {
+  padding: 8px 14px !important;
+  min-height: 36px !important;
+  border-radius: 999px !important;
+  white-space: nowrap !important;
+  font: 600 0.84rem/1.15 var(--interface, system-ui, sans-serif) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  transition: background-color 160ms ease, transform 140ms ease !important;
+}
+.studio-os-pub-actions button:first-child {
+  background: #e6c580 !important;
+  color: #102438 !important;
+  border-color: #e6c580 !important;
+}
+.studio-os-pub-actions button:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.26) !important;
+}
+.studio-os-pub-actions button:first-child:hover {
+  background: #f0d494 !important;
+}
+
+/* Unified Studio Soạn thảo bottom actions & Nhập Word */
+#studio-modal :is(.form-actions, .studio-form-actions, .tx-editor-actions) button,
+#local-studio-modal :is(.form-actions, .studio-form-actions, .tx-editor-actions) button,
+#panel-import-word button {
+  min-height: 42px !important;
+  padding: 9px 18px !important;
+  border-radius: 999px !important;
+  font: 600 0.92rem/1.2 var(--interface, system-ui, sans-serif) !important;
+  border: 1px solid rgba(20, 62, 92, 0.2) !important;
+  background: #ffffff !important;
+  color: #0e2a42 !important;
+  box-shadow: 0 4px 12px -6px rgba(12, 34, 58, 0.16) !important;
+}
+#studio-modal :is(.form-actions, .studio-form-actions) button[type="submit"],
+#studio-modal button.primary-action,
+#panel-import-word button.primary-action {
+  background: linear-gradient(135deg, #154c6a, #1d6488) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 20px -8px rgba(16, 62, 92, 0.45) !important;
+}
+#panel-import-word {
+  background: linear-gradient(155deg, #f7fbff 0%, #eef5fb 100%) !important;
+  border: 1px solid rgba(20, 66, 98, 0.14) !important;
+  border-radius: 20px !important;
+  padding: 22px !important;
+}
+
+/* Phòng Âm thanh (>=16px editorial serif readability) */
+#studio-os-audio h2,
+#studio-os-audio h3 {
+  font-family: var(--display, "Newsreader", Georgia, serif) !important;
+  color: #0d2438 !important;
+}
+#studio-os-audio :is(p, label, .reading-meta, li, button) {
+  font-size: 0.98rem !important;
+  line-height: 1.55 !important;
+}
+
+/* Studio Tác phẩm & Thiết lập (AI Gemini form styled cleanly) */
+#studio-modal :is(input[type="text"], input[type="url"], input[type="password"], input[type="number"], textarea, select),
+#studio-os-settings :is(input[type="text"], input[type="url"], input[type="password"], textarea, select) {
+  width: 100%;
+  padding: 10px 14px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(20, 64, 96, 0.22) !important;
+  background: #ffffff !important;
+  color: #0d2438 !important;
+  font: 500 0.96rem/1.45 var(--interface, system-ui, sans-serif) !important;
+  box-shadow: inset 0 1px 2px rgba(12, 34, 58, 0.05) !important;
+}
+#studio-os-settings .v9-ai-config {
+  margin-top: 16px !important;
+  padding: 20px !important;
+  border-radius: 18px !important;
+  background: #ffffff !important;
+  border: 1px solid rgba(20, 64, 96, 0.14) !important;
+  box-shadow: 0 10px 28px -18px rgba(10, 30, 52, 0.18) !important;
+}

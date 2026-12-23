@@ -147,7 +147,7 @@ function boot() {
       });
     }
   });
-  observer.observe(document.body, { childList: true, subtree: true });
+  /* V12.0 60FPS: Disabled document.body subtree MutationObserver; run once on boot */
 
   const pop = $('selection-popover');
   if (pop && !pop.querySelector('[data-v9-ask-btn]')) {

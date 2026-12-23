@@ -758,7 +758,7 @@
   let isSyncingLive = false;
   const RING_CIRCUM = 2 * Math.PI * 8.5;
 
-  function ensureLivePill() {
+  function ensureLivePill() { return null; /* V12.0 60FPS: removed clutter pill */ 
     if (pillEl) return pillEl;
     pillEl = document.createElement('div');
     pillEl.id = 'txk-live-action-pill';

@@ -1107,7 +1107,7 @@ globalThis.parseStudioRoute = parseStudioRoute;
             for (const modeBtn of host.querySelectorAll('[data-os-mode-switch]')) {
                 if (studioOSMode === 'connected') {
                     modeBtn.hidden = false;
-                    modeBtn.textContent = 'Bản nháp cục bộ';
+                    modeBtn.textContent = 'Nháp ngoại tuyến'; modeBtn.title = 'Chuyển sang phòng nháp lưu cục bộ trên máy này (không ảnh hưởng bản đã xuất bản)';
                 } else if (canUseConnectedAdmin()) {
                     modeBtn.hidden = false;
                     modeBtn.textContent = 'Chuyển sang Studio Xuất bản';
@@ -1299,6 +1299,13 @@ globalThis.parseStudioRoute = parseStudioRoute;
     }
 
     function toggleStudioSplitPreview(force) {
+        if (typeof force !== 'boolean' && studioOSSection !== 'write') {
+            splitPreviewEnabled = true;
+            writeLocal('txk_studio_split_preview', true);
+            navigateStudioOS('write');
+            syncStudioChromeState();
+            return;
+        }
         splitPreviewEnabled = typeof force === 'boolean' ? force : !splitPreviewEnabled;
         writeLocal('txk_studio_split_preview', splitPreviewEnabled);
         syncStudioChromeState();

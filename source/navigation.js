@@ -113,10 +113,22 @@ function initLandingNavigation() {
             const { top, height } = element.getBoundingClientRect();
             return [element, paperAt(top + height / 2)];
         });
-        const shade = paper.toFixed(3);
+        const headerRect = header.getBoundingClientRect();
+        const darkStages = document.querySelectorAll('.publication-stage:not([hidden])');
+        let overDarkStage = false;
+        for (const st of darkStages) {
+            const sr = st.getBoundingClientRect();
+            if (sr.height > 80 && sr.top < headerRect.bottom - 6 && sr.bottom > headerRect.top + 10) {
+                overDarkStage = true;
+                break;
+            }
+        }
+        const effPaper = overDarkStage ? 0 : paper;
+        const shade = effPaper.toFixed(3);
         if (header.style.getPropertyValue('--masthead-paper') !== shade) header.style.setProperty('--masthead-paper', shade);
-        for (const [element, amount] of [[header, paper], ...surfaceSamples]) {
-            const surface = amount >= .43 ? 'paper' : 'scene';
+        for (const [element, amount] of [[header, effPaper], ...surfaceSamples]) {
+            const effAmt = overDarkStage ? 0 : amount;
+            const surface = effAmt >= .43 ? 'paper' : 'scene';
             if (element.dataset.surface !== surface) element.dataset.surface = surface;
         }
         progress.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
@@ -519,3 +531,46 @@ function initEditorialMotion() {
         if (!event.persisted) { reset(); sections.disconnect(); ambient.disconnect(); additions.disconnect(); modalVisibility.disconnect(); selectedIcons.disconnect(); lifecycle.abort(); }
     }, { signal });
 }
+
+;(function txkSyncHtmlStateClasses() {
+    const root = document.documentElement;
+    function sync() {
+        const reader = document.getElementById('reader-modal');
+        const studio = document.getElementById('studio-modal');
+        const localStudio = document.getElementById('local-studio-modal');
+        const dock = document.getElementById('ocean-dock-panel');
+        const mini = document.getElementById('txk-mini-player');
+        const readerOpen = !!(reader && (reader.classList.contains('open') || reader.classList.contains('is-open')));
+        const studioOpen = !!(studio && (studio.classList.contains('open') || studio.classList.contains('is-open')));
+        const localOpen = !!(localStudio && (localStudio.classList.contains('open') || localStudio.classList.contains('is-open')));
+        const dockOpen = !!(dock && dock.open) || document.body.classList.contains('has-ocean-dock');
+        const anySpatialOpen = !!document.querySelector('.spatial-modal.open, .spatial-modal.is-open');
+        const miniOpen = !!(mini && !mini.hidden);
+        const zen = !!(reader && reader.getAttribute('data-zen-mode') === 'true');
+        root.classList.toggle('txk-reader-open', readerOpen);
+        root.classList.toggle('txk-dock-open', dockOpen);
+        root.classList.toggle('txk-mini-open', miniOpen);
+        root.classList.toggle('txk-zen-mode', zen);
+        root.classList.toggle('txk-modal-open', readerOpen || studioOpen || localOpen || dockOpen || anySpatialOpen);
+    }
+    let raf = 0;
+    const sched = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; sync(); }); };
+    window.addEventListener('DOMContentLoaded', () => {
+        sync();
+        const targets = [
+            document.body,
+            document.getElementById('reader-modal'),
+            document.getElementById('studio-modal'),
+            document.getElementById('local-studio-modal'),
+            document.getElementById('ocean-dock-panel'),
+            document.getElementById('txk-mini-player'),
+            document.getElementById('account-modal'),
+            document.getElementById('confirm-modal')
+        ].filter(Boolean);
+        const mo = new MutationObserver(sched);
+        for (const el of targets) {
+            mo.observe(el, { attributes: true, attributeFilter: ['class', 'open', 'hidden', 'data-zen-mode'] });
+        }
+    });
+    globalThis.txkSyncHtmlStateClasses = sync;
+})();

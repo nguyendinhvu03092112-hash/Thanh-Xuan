@@ -330,7 +330,7 @@ a{-webkit-tap-highlight-color: transparent;}
 .icon-button:hover{background: var(--ui-surface);border-color: var(--ui-line);}
 .icon-button[aria-pressed="true"]{background: var(--ui-surface);border-color: var(--ui-line);}
 .icon-button[aria-expanded="true"]{background: var(--ui-surface);border-color: var(--ui-line);}
-#reader-bookmark-btn[aria-pressed="true"] .icon{fill: var(--ui-active-bg);stroke: var(--ui-active-bg);}
+#reader-bookmark-btn[aria-pressed="true"] .icon{fill: currentColor;stroke: currentColor;}
 .reader-body{font-size: inherit;line-height: var(--reader-leading);text-align: start;}
 .reader-body > :is(p, blockquote){position: relative;margin: 0 0 .98em;white-space: pre-wrap;}
 .reader-body .author-aside{border: 1px solid var(--ui-line);border-radius: 9px;padding: .79em .9em;background: var(--ui-surface);}

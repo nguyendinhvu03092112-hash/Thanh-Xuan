@@ -61,7 +61,7 @@ function setup() {
         iconQueue.clear();
       });
     }
-  }).observe(document.body, { childList: true, subtree: true });
+  }); /* V12.0 60FPS: Disabled document.body subtree MutationObserver */
 
   const front = document.querySelector('.reader-frontispiece');
   if (front && !front.querySelector('.v9-front-actions')) {

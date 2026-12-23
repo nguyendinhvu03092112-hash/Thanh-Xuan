@@ -290,7 +290,7 @@
   background: #edf5f8;
 }
 
-body:has(#txk-mini-player:not([hidden])) #txk-scrub-sheet {
+html.txk-mini-open #txk-scrub-sheet {
   bottom: calc(max(14px, env(safe-area-inset-bottom)) + 128px);
 }
 
